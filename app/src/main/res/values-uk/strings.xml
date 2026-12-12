@@ -767,4 +767,56 @@
     <string name="settings_import_not_a_backup">Цей файл не містить експортованих налаштувань.</string>
     <string name="settings_import_newer">Цей файл створено новішою версією застосунку. Спочатку оновіть застосунок.</string>
     <string name="settings_no_file_picker">На цьому телефоні не знайдено застосунку для вибору файлів.</string>
+
+    <!-- Weather conditions by their code (0-47, the codes of the weather icons) -->
+    <string-array name="weather_conditions">
+        <item>Торнадо</item>
+        <item>Тропічний шторм</item>
+        <item>Ураган</item>
+        <item>Сильні грози</item>
+        <item>Грози</item>
+        <item>Дощ зі снігом</item>
+        <item>Дощ зі снігом</item>
+        <item>Сніг з дощем</item>
+        <item>Крижана мряка</item>
+        <item>Мряка</item>
+        <item>Крижаний дощ</item>
+        <item>Зливи</item>
+        <item>Зливи</item>
+        <item>Невеликий сніг</item>
+        <item>Слабкий короткочасний сніг</item>
+        <item>Хуртовина</item>
+        <item>Сніг</item>
+        <item>Град</item>
+        <item>Мокрий сніг</item>
+        <item>Пил</item>
+        <item>Туман</item>
+        <item>Серпанок</item>
+        <item>Дим</item>
+        <item>Поривчастий вітер</item>
+        <item>Вітряно</item>
+        <item>Холодно</item>
+        <item>Хмарно</item>
+        <item>Переважно хмарно</item>
+        <item>Переважно хмарно</item>
+        <item>Мінлива хмарність</item>
+        <item>Мінлива хмарність</item>
+        <item>Ясно</item>
+        <item>Сонячно</item>
+        <item>Малохмарно</item>
+        <item>Малохмарно</item>
+        <item>Дощ із градом</item>
+        <item>Спекотно</item>
+        <item>Місцями грози</item>
+        <item>Подекуди грози</item>
+        <item>Подекуди грози</item>
+        <item>Місцями зливи</item>
+        <item>Сильний снігопад</item>
+        <item>Місцями снігопади</item>
+        <item>Сильний снігопад</item>
+        <item>Мінлива хмарність</item>
+        <item>Грозові зливи</item>
+        <item>Короткочасний сніг</item>
+        <item>Місцями грозові зливи</item>
+    </string-array>
 </resources>

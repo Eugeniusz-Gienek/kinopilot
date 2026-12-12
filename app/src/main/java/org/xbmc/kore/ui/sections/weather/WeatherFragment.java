@@ -47,9 +47,12 @@ import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.utils.ArtLoader;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -84,6 +87,10 @@ public class WeatherFragment extends Fragment {
     private MaterialButton statusAction;
     /** Only the latest status lookup gets shown */
     private int statusLookup;
+    /** Kodi's language (e.g. "pl_pl"), null until known: Kodi's words are shown as they are until then */
+    @Nullable private String kodiLanguage;
+    private boolean kodiLanguageAsked;
+    @Nullable private WeatherData shown;
 
     private final Runnable periodicRefresh = () -> load(false);
 
@@ -165,6 +172,7 @@ public class WeatherFragment extends Fragment {
         handler.removeCallbacks(periodicRefresh);
         HostManager hostManager = HostManager.getInstance(requireContext());
         if (hostManager.getHostInfo() == null) return;
+        askKodiLanguage(hostManager);
         if (!everShown) refresh.setRefreshing(true);
         List<String> labels = new ArrayList<>(Arrays.asList(WeatherData.labels()));
         labels.add(KODI_LAST_UPDATED);
@@ -203,6 +211,68 @@ public class WeatherFragment extends Fragment {
                 }, handler);
     }
 
+    /** Kodi's language: when it isn't the app's, recognized words are shown in the app's language */
+    private void askKodiLanguage(HostManager hostManager) {
+        if (kodiLanguageAsked) return;
+        kodiLanguageAsked = true;
+        new GenericApiMethod("Settings.GetSettingValue").param("setting", "locale.language")
+                .execute(hostManager.getConnection(), new ApiCallback<JsonNode>() {
+                    @Override
+                    public void onSuccess(JsonNode result) {
+                        kodiLanguage = WeatherText.kodiLanguage(result.path("value").asText(null));
+                        if (shown != null && kodiLanguage != null && isAdded() && getView() != null) show(shown);
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) {
+                        // Asked again with the next refresh
+                        kodiLanguageAsked = false;
+                    }
+                }, handler);
+    }
+
+    private Locale appLocale() {
+        return getResources().getConfiguration().getLocales().get(0);
+    }
+
+    /** Whether Kodi writes in another language than the app's */
+    private boolean translate() {
+        return !WeatherText.sameLanguage(kodiLanguage, appLocale());
+    }
+
+    /** Kodi's text for a condition, or the app's own name for its code when Kodi writes in another language */
+    private String condition(int code, String kodiText) {
+        if (code >= 0 && translate()) {
+            String[] names = getResources().getStringArray(R.array.weather_conditions);
+            if (code < names.length) return names[code];
+        }
+        return kodiText;
+    }
+
+    /** The wind: speed and direction, the direction in the app's language when Kodi writes in another one */
+    private String wind(String kodiWind, String kodiDirection, Double degrees) {
+        if (!translate()) return WeatherText.withDirection(kodiWind, kodiDirection);
+        Locale app = appLocale();
+        String speed = WeatherText.windSpeed(kodiWind);
+        if (speed == null) {
+            // No speed: calm, or a text that's left as it is
+            if (WeatherText.compassIndexOf(kodiWind, kodiLanguage) == KodiCompass.CALM)
+                return WeatherText.compassWord(KodiCompass.CALM, app);
+            return WeatherText.withDirection(kodiWind, kodiDirection);
+        }
+        int index = degrees != null ? WeatherText.compassPoint(degrees)
+                                    : WeatherText.compassIndexOf(kodiDirection, kodiLanguage);
+        return WeatherText.withDirection(speed, index >= 0 ? WeatherText.compassWord(index, app) : kodiDirection);
+    }
+
+    /** The weekday, days from today, in the app's language */
+    private static String weekday(int daysFromToday, Locale locale) {
+        Calendar day = Calendar.getInstance();
+        day.add(Calendar.DAY_OF_MONTH, daysFromToday);
+        String name = new SimpleDateFormat("EEEE", locale).format(day.getTime());
+        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+    }
+
     private void showMessage(@Nullable String message) {
         empty.setText(message);
         empty.setVisibility(message == null ? View.GONE : View.VISIBLE);
@@ -216,6 +286,8 @@ public class WeatherFragment extends Fragment {
 
     private void show(WeatherData w) {
         everShown = true;
+        shown = w;
+        boolean translate = translate();
         empty.setVisibility(View.GONE);
 
         // Current
@@ -224,19 +296,19 @@ public class WeatherFragment extends Fragment {
         icon.setText(WeatherIcons.emoji(w.icon));
         icon.setVisibility(TextUtils.isEmpty(icon.getText()) ? View.GONE : View.VISIBLE);
         setOrHide(temperature, w.temperature);
-        setOrHide(condition, w.condition);
+        setOrHide(condition, condition(w.code, w.condition));
         setOrHide(feelsLike, w.feelsLike == null ? null : getString(R.string.weather_feels_like, w.feelsLike));
 
         details.removeAllViews();
         addDetail(R.string.weather_humidity, w.humidity);
-        addDetail(R.string.weather_wind, join(w.wind, w.windDirection));
+        addDetail(R.string.weather_wind, wind(w.wind, w.windDirection, w.windDegrees));
         addDetail(R.string.weather_precipitation, w.precipitation);
         addDetail(R.string.weather_cloudiness, w.cloudiness);
         addDetail(R.string.weather_pressure, w.pressure);
         addDetail(R.string.weather_dew_point, w.dewPoint);
         addDetail(R.string.weather_uv_index, w.uvIndex);
-        addDetail(R.string.weather_sunrise, w.sunrise);
-        addDetail(R.string.weather_sunset, w.sunset);
+        addDetail(R.string.weather_sunrise, WeatherText.withoutSeconds(w.sunrise));
+        addDetail(R.string.weather_sunset, WeatherText.withoutSeconds(w.sunset));
         details.setVisibility(details.getChildCount() == 0 ? View.GONE : View.VISIBLE);
 
         // Hourly
@@ -245,7 +317,8 @@ public class WeatherFragment extends Fragment {
         String lastDate = null;
         for (WeatherData.Hour h : w.hours) {
             View item = inflater.inflate(R.layout.item_weather_hour, hourly, false);
-            ((TextView) item.findViewById(R.id.hour_time)).setText(h.time);
+            String time = WeatherText.withoutSeconds(h.time);
+            ((TextView) item.findViewById(R.id.hour_time)).setText(time);
             // The date only where it changes, so the strip shows where tomorrow starts
             TextView date = item.findViewById(R.id.hour_date);
             boolean newDate = h.date != null && !h.date.equals(lastDate);
@@ -255,25 +328,33 @@ public class WeatherFragment extends Fragment {
             ((TextView) item.findViewById(R.id.hour_icon)).setText(WeatherIcons.emoji(h.icon));
             ((TextView) item.findViewById(R.id.hour_temperature)).setText(h.temperature);
             setOrHide(item.findViewById(R.id.hour_extra), lines(h.precipitation, h.wind));
-            item.setContentDescription(join(h.time, h.temperature, h.outlook));
+            item.setContentDescription(join(time, h.temperature, condition(h.code, h.outlook)));
             hourly.addView(item);
         }
         boolean hasHours = hourly.getChildCount() > 0;
         hourlyTitle.setVisibility(hasHours ? View.VISIBLE : View.GONE);
         hourlyScroll.setVisibility(hasHours ? View.VISIBLE : View.GONE);
 
-        // Daily
+        // Daily: Kodi's weekday names, or the app's when Kodi writes in another language and the dates show
+        // which days they are
         daily.removeAllViews();
+        int firstDay = -1;
+        if (translate) {
+            List<String> dates = new ArrayList<>();
+            for (WeatherData.Day d : w.days) dates.add(d.date);
+            firstDay = WeatherText.firstDayOffset(dates, Calendar.getInstance());
+        }
         for (int i = 0; i < w.days.size(); i++) {
             WeatherData.Day d = w.days.get(i);
             if (i > 0) daily.addView(divider());
             View item = inflater.inflate(R.layout.item_weather_day, daily, false);
             ((TextView) item.findViewById(R.id.day_icon)).setText(WeatherIcons.emoji(d.icon));
-            ((TextView) item.findViewById(R.id.day_name)).setText(join(d.name, d.date));
-            setOrHide(item.findViewById(R.id.day_outlook), d.outlook);
+            String name = firstDay >= 0 ? weekday(firstDay + i, appLocale()) : d.name;
+            ((TextView) item.findViewById(R.id.day_name)).setText(join(name, d.date));
+            setOrHide(item.findViewById(R.id.day_outlook), condition(d.code, d.outlook));
             String temps = d.high != null && d.low != null ? d.high + " / " + d.low : join(d.high, d.low);
             ((TextView) item.findViewById(R.id.day_temperatures)).setText(temps);
-            setOrHide(item.findViewById(R.id.day_extra), lines(d.precipitation, join(d.wind, d.windDirection)));
+            setOrHide(item.findViewById(R.id.day_extra), lines(d.precipitation, wind(d.wind, d.windDirection, d.windDegrees)));
             daily.addView(item);
         }
         boolean hasDays = daily.getChildCount() > 0;
@@ -366,7 +447,7 @@ public class WeatherFragment extends Fragment {
 
         switch (status) {
             case OK:
-                setOrHide(statusState, join(data.location, data.temperature, data.condition));
+                setOrHide(statusState, join(data.location, data.temperature, condition(data.code, data.condition)));
                 break;
             case NO_PROVIDER:
                 setOrHide(statusState, getString(R.string.weather_status_no_provider));

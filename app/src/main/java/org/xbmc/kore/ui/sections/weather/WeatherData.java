@@ -39,14 +39,21 @@ public final class WeatherData {
 
     public static final class Hour {
         public String time, date, temperature, outlook, icon, precipitation, wind, humidity, feelsLike;
+        /** The weather condition code (0-47, as the icons use), -1 if unknown */
+        public int code = -1;
     }
 
     public static final class Day {
         public String name, date, high, low, outlook, icon, precipitation, wind, windDirection;
+        public int code = -1;
+        /** The wind direction in degrees, if the add-on gives it (WindDegree), else null */
+        public Double windDegrees;
     }
 
     public String location, condition, temperature, feelsLike, humidity, wind, windDirection, uvIndex,
             precipitation, pressure, dewPoint, cloudiness, sunrise, sunset, updated, provider, icon;
+    public int code = -1;
+    public Double windDegrees;
     public final List<Hour> hours = new ArrayList<>();
     public final List<Day> days = new ArrayList<>();
 
@@ -55,15 +62,16 @@ public final class WeatherData {
     }
 
     private static final String[] CURRENT = {"Condition", "Temperature", "FeelsLike", "Humidity", "Wind",
-            "WindDirection", "UVIndex", "Precipitation", "Pressure", "DewPoint", "Cloudiness", "OutlookIcon",
-            "Location"};
+            "WindDirection", "WindDegree", "UVIndex", "Precipitation", "Pressure", "DewPoint", "Cloudiness",
+            "OutlookIcon", "FanartCode", "Location"};
     private static final String[] GENERAL = {"Location", "Location1", "Updated", "Forecast.Updated",
             "WeatherProvider", "Today.Sunrise", "Today.Sunset", "Forecast.City"};
     private static final String[] HOURLY = {"Time", "ShortDate", "Temperature", "Outlook", "OutlookIcon",
-            "Precipitation", "WindSpeed", "Humidity", "FeelsLike"};
+            "FanartCode", "Precipitation", "WindSpeed", "Humidity", "FeelsLike"};
     private static final String[] DAILY = {"LongDay", "ShortDay", "ShortDate", "HighTemperature", "LowTemperature",
-            "Outlook", "OutlookIcon", "Precipitation", "WindSpeed", "WindDirection"};
-    private static final String[] DAY_COMPAT = {"Title", "HighTemp", "LowTemp", "Outlook", "OutlookIcon"};
+            "Outlook", "OutlookIcon", "FanartCode", "Precipitation", "WindSpeed", "WindDirection", "WindDegree"};
+    private static final String[] DAY_COMPAT = {"Title", "HighTemp", "LowTemp", "Outlook", "OutlookIcon",
+            "FanartCode"};
 
     /** Every info label to ask Kodi for (one XBMC.GetInfoLabels call) */
     public static String[] labels() {
@@ -95,6 +103,8 @@ public final class WeatherData {
         w.dewPoint = temperature(get(v, prop("Current.DewPoint")), "°C");
         w.cloudiness = get(v, prop("Current.Cloudiness"));
         w.icon = get(v, prop("Current.OutlookIcon"));
+        w.code = WeatherText.conditionCode(get(v, prop("Current.FanartCode")), w.icon);
+        w.windDegrees = WeatherText.degrees(get(v, prop("Current.WindDegree")));
         w.sunrise = get(v, prop("Today.Sunrise"));
         w.sunset = get(v, prop("Today.Sunset"));
         w.updated = first(get(v, prop("Forecast.Updated")), get(v, prop("Updated")));
@@ -109,6 +119,7 @@ public final class WeatherData {
             hour.date = get(v, prop(p + "ShortDate"));
             hour.outlook = get(v, prop(p + "Outlook"));
             hour.icon = get(v, prop(p + "OutlookIcon"));
+            hour.code = WeatherText.conditionCode(get(v, prop(p + "FanartCode")), hour.icon);
             hour.precipitation = get(v, prop(p + "Precipitation"));
             hour.wind = get(v, prop(p + "WindSpeed"));
             hour.humidity = percent(get(v, prop(p + "Humidity")));
@@ -126,9 +137,11 @@ public final class WeatherData {
             day.date = get(v, prop(p + "ShortDate"));
             day.outlook = get(v, prop(p + "Outlook"));
             day.icon = get(v, prop(p + "OutlookIcon"));
+            day.code = WeatherText.conditionCode(get(v, prop(p + "FanartCode")), day.icon);
             day.precipitation = get(v, prop(p + "Precipitation"));
             day.wind = get(v, prop(p + "WindSpeed"));
             day.windDirection = get(v, prop(p + "WindDirection"));
+            day.windDegrees = WeatherText.degrees(get(v, prop(p + "WindDegree")));
             w.days.add(day);
         }
         // Add-ons that only set the older DayN.* properties (temperatures in °C there)
@@ -142,6 +155,7 @@ public final class WeatherData {
                 if (day.name == null && day.high == null && day.low == null) continue;
                 day.outlook = get(v, prop(p + "Outlook"));
                 day.icon = get(v, prop(p + "OutlookIcon"));
+                day.code = WeatherText.conditionCode(get(v, prop(p + "FanartCode")), day.icon);
                 w.days.add(day);
             }
         }

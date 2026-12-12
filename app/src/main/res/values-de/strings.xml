@@ -737,4 +737,56 @@
     <string name="settings_import_not_a_backup">Diese Datei enthält keine exportierten Einstellungen.</string>
     <string name="settings_import_newer">Diese Datei stammt aus einer neueren Version der App. Bitte aktualisiere zuerst die App.</string>
     <string name="settings_no_file_picker">Auf diesem Telefon wurde keine App zum Auswählen von Dateien gefunden.</string>
+
+    <!-- Weather conditions by their code (0-47, the codes of the weather icons) -->
+    <string-array name="weather_conditions">
+        <item>Tornado</item>
+        <item>Tropensturm</item>
+        <item>Hurrikan</item>
+        <item>Schwere Gewitter</item>
+        <item>Gewitter</item>
+        <item>Schneeregen</item>
+        <item>Regen und Graupel</item>
+        <item>Schnee und Graupel</item>
+        <item>Gefrierender Nieselregen</item>
+        <item>Nieselregen</item>
+        <item>Gefrierender Regen</item>
+        <item>Schauer</item>
+        <item>Schauer</item>
+        <item>Schneegestöber</item>
+        <item>Leichte Schneeschauer</item>
+        <item>Schneetreiben</item>
+        <item>Schnee</item>
+        <item>Hagel</item>
+        <item>Graupel</item>
+        <item>Staub</item>
+        <item>Nebel</item>
+        <item>Dunst</item>
+        <item>Rauch</item>
+        <item>Stürmisch</item>
+        <item>Windig</item>
+        <item>Kalt</item>
+        <item>Bewölkt</item>
+        <item>Überwiegend bewölkt</item>
+        <item>Überwiegend bewölkt</item>
+        <item>Teilweise bewölkt</item>
+        <item>Teilweise bewölkt</item>
+        <item>Klar</item>
+        <item>Sonnig</item>
+        <item>Heiter</item>
+        <item>Heiter</item>
+        <item>Regen und Hagel</item>
+        <item>Heiß</item>
+        <item>Vereinzelte Gewitter</item>
+        <item>Verstreute Gewitter</item>
+        <item>Verstreute Gewitter</item>
+        <item>Vereinzelte Schauer</item>
+        <item>Starker Schneefall</item>
+        <item>Vereinzelte Schneeschauer</item>
+        <item>Starker Schneefall</item>
+        <item>Teilweise bewölkt</item>
+        <item>Gewitterschauer</item>
+        <item>Schneeschauer</item>
+        <item>Vereinzelte Gewitterschauer</item>
+    </string-array>
 </resources>

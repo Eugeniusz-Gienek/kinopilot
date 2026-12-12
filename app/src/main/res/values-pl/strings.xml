@@ -794,4 +794,56 @@
     <string name="settings_import_not_a_backup">Ten plik nie zawiera wyeksportowanych ustawień.</string>
     <string name="settings_import_newer">Ten plik pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację.</string>
     <string name="settings_no_file_picker">Na tym telefonie nie znaleziono aplikacji do wybierania plików.</string>
+
+    <!-- Weather conditions by their code (0-47, the codes of the weather icons) -->
+    <string-array name="weather_conditions">
+        <item>Tornado</item>
+        <item>Burza tropikalna</item>
+        <item>Huragan</item>
+        <item>Gwałtowne burze</item>
+        <item>Burze</item>
+        <item>Deszcz ze śniegiem</item>
+        <item>Deszcz ze śniegiem</item>
+        <item>Śnieg z deszczem</item>
+        <item>Marznąca mżawka</item>
+        <item>Mżawka</item>
+        <item>Marznący deszcz</item>
+        <item>Przelotne opady deszczu</item>
+        <item>Przelotne opady deszczu</item>
+        <item>Przelotny śnieg</item>
+        <item>Słabe przelotne opady śniegu</item>
+        <item>Zamieć śnieżna</item>
+        <item>Śnieg</item>
+        <item>Grad</item>
+        <item>Deszcz ze śniegiem</item>
+        <item>Pył</item>
+        <item>Mgła</item>
+        <item>Zamglenie</item>
+        <item>Dym</item>
+        <item>Porywisty wiatr</item>
+        <item>Wietrznie</item>
+        <item>Zimno</item>
+        <item>Pochmurno</item>
+        <item>Przeważnie pochmurno</item>
+        <item>Przeważnie pochmurno</item>
+        <item>Częściowe zachmurzenie</item>
+        <item>Częściowe zachmurzenie</item>
+        <item>Bezchmurnie</item>
+        <item>Słonecznie</item>
+        <item>Pogodnie</item>
+        <item>Pogodnie</item>
+        <item>Deszcz z gradem</item>
+        <item>Upał</item>
+        <item>Lokalne burze</item>
+        <item>Miejscami burze</item>
+        <item>Miejscami burze</item>
+        <item>Miejscami przelotne opady</item>
+        <item>Intensywne opady śniegu</item>
+        <item>Miejscami przelotne opady śniegu</item>
+        <item>Intensywne opady śniegu</item>
+        <item>Częściowe zachmurzenie</item>
+        <item>Burze z deszczem</item>
+        <item>Przelotne opady śniegu</item>
+        <item>Lokalne burze z deszczem</item>
+    </string-array>
 </resources>
