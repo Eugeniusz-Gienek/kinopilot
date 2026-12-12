@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+Kinopilot 1.0.0
+---------------
+First release of Kinopilot, based on Kore. See the README for what's different.
+
+Kore's own history follows.
+
 Version 3.1.0
 -------------
 Minor update, primarily aimed at ensuring Kore remains up to date with the latest Android versions, while also addressing a few bugs along the way.

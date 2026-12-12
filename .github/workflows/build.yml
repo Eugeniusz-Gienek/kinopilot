@@ -1,22 +1,115 @@
-name: Build App
+# Build, lint and unit tests on every push and pull request.
+#
+# Releases: push a tag like v1.0.0 (it has to match versionName in app/build.gradle). The APK is
+# signed and attached to a GitHub release, with the notes from
+# fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.
+# "Run workflow" in the Actions tab builds a signed APK as a download of that run, without a release.
+#
+# Signing uses two repository secrets: KINOPILOT_KEYSTORE_BASE64 (the PKCS12 keystore, base64,
+# key alias "kinopilot") and KINOPILOT_KEYSTORE_PASSWORD.
+name: Build
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build, lint and tests
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'adopt'
+          distribution: temurin
           java-version: '17'
 
-      - name: Validate Gradle Wrapper
-        uses: gradle/actions/wrapper-validation@v4
-        
-      - name: Build
-        run: bash gradlew assembleRelease lintRelease testDebugUnitTest
+      - uses: gradle/actions/wrapper-validation@v4
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, lint and unit tests
+        run: ./gradlew --no-daemon assembleRelease lintRelease testDebugUnitTest
+
+      - name: Upload lint report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-release.html
+          if-no-files-found: ignore
+
+  signed:
+    name: Signed APK
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      KINOPILOT_KEYSTORE_BASE64: ${{ secrets.KINOPILOT_KEYSTORE_BASE64 }}
+      KINOPILOT_KEYSTORE_PASSWORD: ${{ secrets.KINOPILOT_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read the version
+        run: |
+          name=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' app/build.gradle)
+          code=$(sed -n 's/^ *versionCode \([0-9]*\)$/\1/p' app/build.gradle)
+          if [ -z "$name" ] || [ -z "$code" ]; then
+            echo "::error::versionName or versionCode not found in app/build.gradle"; exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $name"; exit 1
+          fi
+          echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+
+      - name: Build the signed APK
+        run: |
+          if [ -z "$KINOPILOT_KEYSTORE_BASE64" ] || [ -z "$KINOPILOT_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing secrets KINOPILOT_KEYSTORE_BASE64 and KINOPILOT_KEYSTORE_PASSWORD aren't set"; exit 1
+          fi
+          echo "$KINOPILOT_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kinopilot.p12"
+          export KINOPILOT_STORE_FILE="$RUNNER_TEMP/kinopilot.p12"
+          export KINOPILOT_STORE_PASSWORD="$KINOPILOT_KEYSTORE_PASSWORD"
+          export KINOPILOT_KEY_PASSWORD="$KINOPILOT_KEYSTORE_PASSWORD"
+          export KINOPILOT_KEY_ALIAS=kinopilot
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$RUNNER_TEMP/kinopilot.p12"
+          mkdir -p out
+          suffix=""
+          [ "$GITHUB_REF_TYPE" = tag ] || suffix="-${GITHUB_SHA::7}"
+          cp app/build/outputs/apk/release/app-release.apk "out/kinopilot-${VERSION_NAME}${suffix}.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kinopilot-${{ env.VERSION_NAME }}
+          path: out/*
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
+          if [ -f "$notes" ]; then
+            gh release create "$GITHUB_REF_NAME" out/* --title "Kinopilot $VERSION_NAME" --notes-file "$notes" --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" out/* --title "Kinopilot $VERSION_NAME" --generate-notes --verify-tag
+          fi

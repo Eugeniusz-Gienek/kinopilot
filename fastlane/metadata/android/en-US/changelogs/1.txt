@@ -1,0 +1,1 @@
+First release. Based on Kore, plus: a play or queue choice in Files instead of a replaced playlist, previews for files without artwork, sort, filter and A–Z in Files, technical details in Now playing, Weather, Music videos and Playlists sections, a start screen setting and crash details on the next start.
