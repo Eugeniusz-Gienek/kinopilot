@@ -32,6 +32,17 @@ APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilo
 
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopilot)
 
+## Checking the APK
+
+All Kinopilot release APKs are signed with the same key. To check one with [AppVerifier](https://github.com/soupslurpr/AppVerifier), copy this:
+
+```
+io.github.eugeniusz_gienek.kinopilot
+F3:F0:45:42:59:C5:5B:57:EE:6A:0A:31:3E:79:C4:F0:0A:81:BE:73:89:B0:EF:2C:75:1D:A8:1C:CA:3B:2B:AF
+```
+
+Or on a computer: `apksigner verify --print-certs kinopilot-*.apk` should show the SHA-256 digest `f3f0454259c55b57ee6a0a313e79c4f00a81be7389b0ef2c751da81cca3b2baf`.
+
 ## Building
 
 1. Install the Android SDK; the SDK and build tools versions are in `app/build.gradle`
