@@ -28,7 +28,9 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 
 ## Download
 
-APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases).
+APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases). If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you:
+
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/Eugeniusz-Gienek/kinopilot)
 
 ## Building
 
