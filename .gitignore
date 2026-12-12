@@ -16,9 +16,11 @@
 local.properties
 app/keystore.properties
 
-# Keystores
+# Keystores and signing keys
 *.keystore
 *.jks
+*.p12
+*.pfx
 
 # Windows
 .DS_Store
