@@ -7,6 +7,11 @@
 #
 # Signing uses two repository secrets: KINOPILOT_KEYSTORE_BASE64 (the PKCS12 keystore, base64,
 # key alias "kinopilot") and KINOPILOT_KEYSTORE_PASSWORD.
+#
+# F-Droid builds each release itself and ships this signed APK only if its own build is identical
+# (reproducible builds). So keep release builds on JDK 17 and keep the asset name
+# kinopilot-<versionName>.apk. If the Java version or the build tools change, F-Droid's recipe
+# (metadata/io.github.eugeniusz_gienek.kinopilot.yml in fdroiddata) needs the same change.
 name: Build
 
 on:
