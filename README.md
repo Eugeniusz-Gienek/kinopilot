@@ -41,6 +41,10 @@ Tests: `./gradlew testDebugUnitTest`. Release builds are signed when the `KINOPI
 
 Please open an [issue](https://github.com/Eugeniusz-Gienek/kinopilot/issues). For a crash, the app shows the details on its next start – paste them into the issue.
 
+## Privacy
+
+Nothing is collected or sent anywhere, the app talks only to your Kodi. Details in [PRIVACY.md](PRIVACY.md).
+
 ## Credits and license
 
 Kinopilot is a modified version of [Kore](https://github.com/xbmc/Kore) by the XBMC Foundation and the Kore contributors. Both are licensed under the [Apache License 2.0](LICENSE.txt); see [NOTICE](NOTICE).
