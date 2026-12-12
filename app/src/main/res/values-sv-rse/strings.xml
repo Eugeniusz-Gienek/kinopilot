@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -107,7 +107,7 @@
     <string name="error_play_local_file">Det gick inte att spela upp lokal mediafil.\nFelmeddelande: %1$s</string>
     <string name="error_queue_media_file">Det gick inte att kölägga mediafil.\nFelmeddelande: %1$s</string>
     <string name="error_share_video">Kunde inte dela video till Kodi.</string>
-    <string name="error_reading_local_storage">Kunde inte läsa den lokala lagringen. Har du gett Kore tillåtelse att komma åt fillagring?</string>
+    <string name="error_reading_local_storage">Kunde inte läsa den lokala lagringen. Har du gett Kinopilot tillåtelse att komma åt fillagring?</string>
     <string name="error_starting_http_server">Det gick inte att skapa eller starta HTTP-servern.</string>
     <string name="directors">Regissörer:</string>
     <string name="studio">Studio:</string>
@@ -353,7 +353,7 @@
     <string name="language">Språk</string>
     <string name="wifi_network">Wi-Fi</string>
     <string name="mobile_network">Mobil</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">När Kore är i förgrunden</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">När Kinopilot är i förgrunden</string>
     <string name="send_text">Skicka text till mediacenter</string>
     <string name="clean_audio_library">Städa ljudbiblioteket</string>
     <string name="back">Bakåt</string>
@@ -409,11 +409,6 @@
     <string name="error_starting_recording">Ett fel inträffade vid uppspelning av en inspelning\nBeskrivning: %1$s</string>
     <string name="download_file_exists">Filen finns redan.\n Vill du skriva över den eller hämta med ett nytt namn?</string>
     <string name="theme_color_system_colors">Systemfärger</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Betygsätt oss på <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-        Om du behöver hjälp, kolla in vårt <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>
-    ]]></string>
     <string name="Refreshing_not_implemented_for_this_item">Uppdatering inte implementerat för detta objekt</string>
     <string name="theme_variant_auto">Systemets standard</string>
     <string name="switch_to_remote">Visa vid mediastart</string>

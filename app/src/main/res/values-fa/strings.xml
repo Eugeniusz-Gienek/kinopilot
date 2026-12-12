@@ -435,11 +435,6 @@
     <string name="download_network_types_summary">انتخاب نوع شبکه‌هایی که اجازه دریافت رسانه‌ها را دارند</string>
   
     <string name="about">درباره</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 بنیاد XBMC<br><br>
-        لطفاً ما را در <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b> امتیاز دهید<br><br>
-        اگر به کمک نیاز دارید، <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">انجمن</a> ما را بررسی کنید.
-    ]]></string>
   
     <string name="play_on_kodi">پخش در کودی</string>
     <string name="queue_on_kodi">صف در کودی</string>
@@ -504,7 +499,7 @@
     <string name="use_hardware_volume_keys">استفاده از کلیدهای حجم دستگاه</string>
     <string name="use_hardware_volume_keys_never">هرگز</string>
     <string name="use_hardware_volume_keys_always">همیشه</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">هنگامی که Kore یاز شده است</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">هنگامی که Kinopilot یاز شده است</string>
   
     <!-- Strings for the Preferred YouTube addon setting -->
     <string name="preferred_youtube_addon">افزونه YouTube ترجیحی</string>

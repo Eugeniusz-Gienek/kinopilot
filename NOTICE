@@ -1,0 +1,13 @@
+Kinopilot
+Copyright 2026 Eugeniusz-Gienek
+
+This product is a modified version of Kore, the Kodi remote for Android
+(https://github.com/xbmc/Kore), Copyright the XBMC Foundation and the Kore
+contributors, licensed under the Apache License, Version 2.0.
+
+The files that came from Kore and were changed for Kinopilot are listed in the
+git history of this repository, from the commit after "refactor: playlist
+position tracking using player properties (#1054)" onwards.
+
+Kodi® is a registered trademark of the XBMC Foundation. Kinopilot is not
+affiliated with or endorsed by the XBMC Foundation.

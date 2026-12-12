@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -50,7 +50,7 @@
     <string name="studio">Stuudio:</string>
     <string name="directors">Lavastajad:</string>
     <string name="error_starting_http_server">HTTP serveri loomine või käivitamine nurjus.</string>
-    <string name="error_reading_local_storage">Kohalikku salvestusruumi lugemine nurjus. Kas Kore on saanud failidele ligipääsuks loa\?</string>
+    <string name="error_reading_local_storage">Kohalikku salvestusruumi lugemine nurjus. Kas Kinopilot on saanud failidele ligipääsuks loa\?</string>
     <string name="error_share_video">Video jagamine Kodiga nurjus.</string>
     <string name="error_get_active_player">Aktiivse pleieri leidmine nurjus.
 \nViga: %1$s</string>
@@ -339,7 +339,6 @@
     <string name="theme_color_system_colors">Süsteemi värvid</string>
     <string name="read_storage_permission_denied">Luba ei antud. Faile ei saa lugeda.</string>
     <string name="wifi_network">Wi-Fi</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Palun hinda meid &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play poes&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Kui vajad abi, uuri meie &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;foorumist&lt;/a&gt;</string>
     <string name="confirm_album_download">Kas soovid selle albumi alla laadida?\n Album laaditakse alla taustal, kuid see võib veidi aega võtta.</string>
     <string name="addon_enabled">Lisamoodul on lubatud</string>
     <string name="download_dir_exists">Allalaadimise kataloog on juba olemas.\n Kui mõnel failil on sama nimi, kas soovid need üle kirjutada või uue nimega alla laadida?</string>
@@ -380,6 +379,6 @@
     <string name="write_storage_permission_denied">Luba ei antud. Faile ei saa alla laadida.</string>
     <string name="use_hardware_volume_keys_never">Mitte kunagi</string>
     <string name="use_hardware_volume_keys_always">Alati</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Kui Kore on esiplaanil</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Kui Kinopilot on esiplaanil</string>
     <string name="preferred_youtube_addon">Eelistatud YouTube lisamoodul</string>
 </resources>

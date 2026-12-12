@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -52,7 +52,7 @@
     <string name="studio">Студыя:</string>
     <string name="directors">Рэжысёры:</string>
     <string name="error_starting_http_server">Не ўдалося стварыць або запусціць HTTP-сервер.</string>
-    <string name="error_reading_local_storage">Не ўдалося атрымаць доступ да лакальнага сховішча. Вы далі Kore дазвол на доступ да сховішча файлаў\?</string>
+    <string name="error_reading_local_storage">Не ўдалося атрымаць доступ да лакальнага сховішча. Вы далі Kinopilot дазвол на доступ да сховішча файлаў\?</string>
     <string name="error_share_video">Не ўдалося адправіць відэа ў Kodi.</string>
     <string name="error_get_active_player">Не ўдалося атрымаць актыўны прайгравальнік.
 \n Паведамленне памылкі: %1$s</string>
@@ -302,7 +302,6 @@
     <string name="pause_call_incoming_title">Уваходны выклік</string>
     <string name="queue_on_kodi">Адправіць у чаргу ў Kodi</string>
     <string name="play_on_kodi">Прайграць у Kodi</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Калі ласка, ацаніце нас у &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Калі вам патрэбная дапамога, наведайце &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;форум&lt;/a&gt;</string>
     <string name="about">Пра праграму</string>
     <string name="nav_drawer_items">Значкі бакавой панэлі</string>
     <string name="remote_bar_items">Значкі ніжняй панэлі</string>
@@ -394,7 +393,7 @@
     <string name="theme_color_green">Зялёная міля</string>
     <string name="theme_color_yellow">Жоўтая субмарына</string>
     <string name="use_hardware_volume_keys_never">Ніколі</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Калі Kore працуе на першым плане</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Калі Kinopilot працуе на першым плане</string>
     <string name="theme_variant_auto">Прадвызначаная сістэмная</string>
     <string name="use_hardware_volume_keys_always">Заўсёды</string>
     <string name="theme_color">Схема колераў</string>

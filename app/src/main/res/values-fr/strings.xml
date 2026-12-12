@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Paramètres</string>
     <string name="action_options">Options</string>
     <string name="loading">Chargement en cours…</string>
@@ -188,7 +188,7 @@
     <string name="error_get_active_player">Impossible d’obtenir un lecteur actif.
 \nMessage d’erreur : %1$s</string>
     <string name="error_share_video">Impossible de partager la vidéo avec Kodi.</string>
-    <string name="error_reading_local_storage">Impossible de lire le stockage local. Avez-vous autorisé Kore à accéder au stockage de fichiers \?</string>
+    <string name="error_reading_local_storage">Impossible de lire le stockage local. Avez-vous autorisé Kinopilot à accéder au stockage de fichiers \?</string>
     <string name="error_starting_http_server">Impossible de créer ou de démarrer le serveur HTTP.</string>
     <string name="directors">Réalisateur :</string>
     <string name="studio">Studio :</string>
@@ -308,7 +308,6 @@
     <string name="remote_bar_items">Raccourcis de la barre inférieure</string>
     <string name="nav_drawer_items">Raccourcis du volet de navigation</string>
     <string name="about">À propos</string>
-    <string name="about_desc">\\0A9 2018 Fondation&lt;br&gt;&lt;br&gt; XBMC Veuillez nous évaluer sur &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Si vous avez besoin d’aide, consulter notre &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;</string>
     <string name="play_on_kodi">Lire sur Kodi</string>
     <string name="queue_on_kodi">Ajouter à la liste de lecture sur Kodi</string>
     <string name="pause_call_incoming_title">Appel entrant</string>
@@ -369,7 +368,7 @@
     <string name="queue_action">Ajouter à la queue</string>
     <string name="theme_variant_dark">Sombre</string>
     <string name="theme_variant_light">Claire</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Quand Kore est au premier plan</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Quand Kinopilot est au premier plan</string>
     <string name="use_hardware_volume_keys_always">Toujours</string>
     <string name="web_search">Recherche sur le Web</string>
     <string name="theme_variant_auto">Système par défaut</string>

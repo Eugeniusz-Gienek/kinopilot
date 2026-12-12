@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Nastavení</string>
     <string name="action_options">Možnosti</string>
     <string name="loading">Načítá se…</string>
@@ -283,7 +283,6 @@
     <string name="remote_bar_items">Zástupci na spodní liště</string>
     <string name="nav_drawer_items">Zástupci v boční nabídce</string>
     <string name="about">O programu</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Žádáme o hodnocení &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Pokud potřebujete pomoc, navštivte &lt;b&gt;&lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;&lt;/b&gt;</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -362,7 +361,7 @@
     <string name="item_sent_to_kodi">Odesláno do Kodi</string>
     <string name="no_cast_info">Žádné informace o obsazení k zobrazení</string>
     <string name="error_starting_http_server">Nelze vytvořit nebo spustit HTTP server.</string>
-    <string name="error_reading_local_storage">Nelze načíst místní úložiště. Dali jste Kore oprávnění k přístupu k úložišti souborů\?</string>
+    <string name="error_reading_local_storage">Nelze načíst místní úložiště. Dali jste Kinopilot oprávnění k přístupu k úložišti souborů\?</string>
     <string name="error_play_local_file">Nelze přehrát místní multimediální soubor.
 \nChyba: %1$s</string>
     <string name="wizard_invalid_es_port_specified">Prosím, zadejte platný EventServer port tohoto multimediálního centra.</string>
@@ -385,7 +384,7 @@
     <string name="unwatched_status">Nezhlédnuto</string>
     <string name="watched_status">Zhlédnuto</string>
     <string name="not_connected">Nepřipojeno</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Pokud je Kore v popředí</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Pokud je Kinopilot v popředí</string>
     <string name="use_hardware_volume_keys_always">Vždy</string>
     <string name="theme_variant_dark">Tmavá</string>
     <string name="theme_variant_auto">Systémová</string>

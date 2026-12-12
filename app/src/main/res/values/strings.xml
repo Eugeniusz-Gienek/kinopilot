@@ -16,7 +16,7 @@
 -->
 <resources>
 
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <string name="settings">Settings</string>
     <string name="action_options">Options</string>
 
@@ -257,7 +257,7 @@
     <string name="error_queue_media_file">Couldn\'t queue media file.\nError message: %1$s</string>
     <string name="error_get_active_player">Couldn\'t get active player.\nError message: %1$s</string>
     <string name="error_share_video">Couldn\'t share video to Kodi.</string>
-    <string name="error_reading_local_storage">Couldn\'t read the local storage. Did you give Kore permission to access file storage?</string>
+    <string name="error_reading_local_storage">Couldn\'t read the local storage. Did you give Kinopilot permission to access file storage?</string>
     <string name="error_starting_http_server">Couldn\'t create or start HTTP server.</string>
 
     <string name="directors">Directors:</string>
@@ -427,9 +427,10 @@
 
     <string name="about">About</string>
     <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Please rate us on <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-        If you need help, check our <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>
+        \u00A9 2026 Eugeniusz-Gienek<br>
+        Based on Kore, \u00A9 XBMC Foundation<br><br>
+        Source code, issues and ideas: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
+        Kodi\u00AE is a registered trademark of the XBMC Foundation. Kinopilot is not affiliated with or endorsed by the XBMC Foundation.
     ]]></string>
 
     <string name="play_on_kodi">Play on Kodi</string>
@@ -490,7 +491,7 @@
     <string name="use_hardware_volume_keys">Use device volume keys</string>
     <string name="use_hardware_volume_keys_never">Never</string>
     <string name="use_hardware_volume_keys_always">Always</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">When Kore is in the foreground</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">When Kinopilot is in the foreground</string>
 
     <!-- Strings for the Preferred YouTube addon setting -->
     <string name="preferred_youtube_addon">Preferred YouTube addon</string>

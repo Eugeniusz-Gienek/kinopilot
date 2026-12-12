@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Настройки</string>
     <string name="action_options">Опции</string>
     <string name="loading">Зареждане…</string>
@@ -271,12 +271,6 @@
     <string name="vibrate_on_remote">Вибриране при натискане на бутон</string>
     <string name="nav_drawer_items">Преки пътища в страничното меню</string>
     <string name="about">За приложението</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Моля, оценете ни в <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-
-        Ако се нуждаете от помощ посетете форума: <b><a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a></b>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Почерпете ме с кафе</string>-->
     <!--<string name="expresso_please">Еспресо, моля. Благодаря!</string>-->

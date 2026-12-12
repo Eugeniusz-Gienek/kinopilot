@@ -69,7 +69,7 @@
     <string name="albums">Albums</string>
     <string name="wizard_invalid_es_port_specified" modified="true">Ispetzìfica una ghenna EventServer vàlida pro custu tzentru multimediale.</string>
     <string name="show_watched_status" modified="true">Mustra s\'istadu de abbistada</string>
-    <string name="use_hardware_volume_keys_when_in_foreground" modified="true">Cando Kore est in primu pianu</string>
+    <string name="use_hardware_volume_keys_when_in_foreground" modified="true">Cando Kinopilot est in primu pianu</string>
     <string-array name="entry_values_download_media_items">
         <item modified="true" index="1">1</item>
         <item index="0">0</item>
@@ -199,7 +199,7 @@
     <string name="rewind" modified="true">In segus lestru</string>
     <string name="xbmc_found" modified="true">Tzentru multimediale atzapadu</string>
     <string name="wizard_manual_configuration_message" modified="true">Inserta sa cunfiguratzione de su tzentru multimediale tuo:</string>
-    <string name="error_reading_local_storage" modified="true">No at fatu a lèghere sa memòria locale. As dadu a Kore su permissu  de atzèdere a sa memòria de sos documentos?</string>
+    <string name="error_reading_local_storage" modified="true">No at fatu a lèghere sa memòria locale. As dadu a Kinopilot su permissu  de atzèdere a sa memòria de sos documentos?</string>
     <string name="pull_to_refresh" modified="true">Tira pro annoare</string>
     <string name="navigation_drawer_close" modified="true">Serra su menù de navigatzione</string>
     <string name="theme_color_purple" modified="true">Abba pùrpura</string>
@@ -266,7 +266,6 @@
     <string name="error_favourites" modified="true">Recùperu de sos preferidos fallidu\n
                    Descritzione de s\'errore: %1$s</string>
     <string name="audio_sync" modified="true">Sincroniza s\'àudio</string>
-    <string name="about_desc" modified="true">\\00A9 2018 Fundatzione XBMC&lt;br&gt;&lt;br&gt; Pro praghere vota·nos in &lt;b&gt;&lt;a href=\"market://details?id=org.xbmc.kore\"&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Si tenes bisòngiu de agiudu, pòmpia·ti su &lt;a href=\"http://forum.kodi.tv/forumdisplay.php?fid=129\"&gt;forum&lt;/a&gt; nostru</string>
     <string name="download_action" modified="true">Iscàrriga</string>
     <string name="test_connection" modified="true">Proa</string>
     <string name="no_episodes_found" modified="true">Perunu episòdiu atzapadu</string>

@@ -1,79 +1,50 @@
-[![Build App](https://github.com/xbmc/Kore/actions/workflows/build.yml/badge.svg)](https://github.com/xbmc/Kore/actions/workflows/build.yml)
-[![Translations](https://kodi.weblate.cloud/widgets/kodi-remotes/-/kore/svg-badge.svg)](https://kodi.weblate.cloud/engage/kodi-remotes/)
+# Kinopilot – remote for Kodi
 
-<a href="https://play.google.com/store/apps/details?id=org.xbmc.kore" target="_blank">
-  <img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" height="80"/>
-</a>
-<a href="https://f-droid.org/packages/org.xbmc.kore/" target="_blank">
-  <img src="https://f-droid.org/badge/get-it-on.png" height="80"/>
-</a>
+Kinopilot is a remote for [Kodi](https://kodi.tv)® on Android. It's based on [Kore](https://github.com/xbmc/Kore), the official Kodi remote, keeps everything Kore does and adds a lot on top.
 
-# Kore - Kodi/XBMC remote for Android
+The thing that started it: in Kore (and in other remotes), one careless tap on a file in Files replaces the whole playlist. In Kinopilot you choose: add to queue, play next or play now.
 
-GitHub repository for the [Kore][1] Android app.
+## What's different from Kore
 
-Kore is the official remote for [Kodi](http://kodi.tv/), and aims to be a simple and easy to use remote.
+**Files**
+- Play / queue choice instead of a replaced playlist (asked only while something plays, always, or never)
+- Previews for files without artwork: the video's own picture, a frame from the video or the cover inside a music file, with a per-file choice
+- Sort, filter and an A–Z strip; folders among files or on top
+- Folder listings cached, so big folders open instantly
+- File details (codecs, resolution, HDR, audio tracks, subtitles), Kodi favourites, Kodi library update/clean per folder, library editing incl. artwork
 
+**Now playing**
+- Technical details of what's playing, live
+- Swipe up on the bottom bar for the full Now playing screen, with volume and the playback menu
+- Volume keys control Kodi by default, one volume popup at a time
+
+**More**
+- Weather from Kodi's weather add-on (any of them), with provider and location picker
+- Music videos section using Kodi's own library views
+- Playlists for music videos and films, stored in Kodi's library as tags
+- Start screen setting
+- Text input that fits what Kodi asks for (password, number, date…)
+- Crash details on the next start, to copy into a bug report (nothing is sent anywhere)
+
+## Download
+
+APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases).
 
 ## Building
 
-1. Make sure you have a working [Android build system](http://developer.android.com/sdk/installing/studio-build.html);
-2. The version of Android SDK and Build Tools needed is specified in app/build.gradle. Make sure you have them installed;
-3. Install the version of [Android support library](http://developer.android.com/tools/support-library/setup.html) that is specified in app/gradle (dependencies section);
-4. Git pull
-5. Gradle should be able to fetch all the other needed libraries.
+1. Install the Android SDK; the SDK and build tools versions are in `app/build.gradle`
+2. `./gradlew assembleDebug`
 
-## Testing
+Tests: `./gradlew testDebugUnitTest`. Release builds are signed when the `KINOPILOT_*` signing variables are set (see `app/build.gradle`).
 
-1. Make sure you are able to build Kore as described in the previous section.
-2. To run the local tests see [README](https://github.com/xbmc/Kore/blob/master/app/src/test/README.md)
-3. To run the instrumented tests see [README](https://github.com/xbmc/Kore/blob/master/app/src/androidTest/README.md)
+## Bugs and ideas
 
-We use [GitHub Actions](https://github.com/xbmc/Kore/actions) to automatically build and run the local tests for each pull request.
+Please open an [issue](https://github.com/Eugeniusz-Gienek/kinopilot/issues). For a crash, the app shows the details on its next start – paste them into the issue.
 
-## Using Docker
+## Credits and license
 
-1. Make sure you have a working [Docker installation](https://docs.docker.com/docker-for-windows/install/);
-2. Check out the repository
-3. Build the container image: `docker build -t kore:latest .`
-4. Start container: `docker run -it -v $(pwd):/opt/kore kore:latest bash`
+Kinopilot is a modified version of [Kore](https://github.com/xbmc/Kore) by the XBMC Foundation and the Kore contributors. Both are licensed under the [Apache License 2.0](LICENSE.txt); see [NOTICE](NOTICE).
 
-For listing all tasks, run `gradle tasks`, for building the app, execute `gradle assembleRelease`.
-If you want to run tests, execute `gradle testDebugUnitTest`.
+Libraries used: [Jackson](https://github.com/FasterXML/jackson), [Picasso](https://square.github.io/picasso/), [OkHttp](https://square.github.io/okhttp/), [EventBus](https://github.com/greenrobot/EventBus), [JmDNS](https://github.com/jmdns/jmdns), [ExpandableTextView](https://github.com/Blogcat/Android-ExpandableTextView).
 
-## Credits
-
-**Libraries used**
-- [Jackson](https://github.com/FasterXML/jackson)
-- [Picasso](http://square.github.io/picasso/)
-- [OkHttp](http://square.github.io/okhttp/)
-- [EventBus](https://github.com/greenrobot/EventBus)
-- [JmDNS](https://github.com/jmdns/jmdns)
-- [ExpandableTextView](https://github.com/Blogcat/Android-ExpandableTextView)
-
-## Links
-
-- [Kodi forum thread](http://forum.kodi.tv/forumdisplay.php?fid=129)
-- [F-Droid](https://f-droid.org/repository/browse/?fdid=org.xbmc.kore)
-- [Google Play][1]
-- [Google+ community](https://plus.google.com/communities/115506510322045554124)
-
-## License
-
-    Copyright 2022 XBMC Foundation
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
-
-Google Play and the Google Play logo are trademarks of Google Inc.
-
-[1]: https://play.google.com/store/apps/details?id=org.xbmc.kore
+Kodi® is a registered trademark of the XBMC Foundation. Kinopilot is not affiliated with or endorsed by the XBMC Foundation.

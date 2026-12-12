@@ -190,7 +190,7 @@
     <string name="error_get_active_player">Ningún reproductor activo.
 \nMensaje de error: %1$s</string>
     <string name="error_share_video">No se pudo compartir el vídeo con Kodi.</string>
-    <string name="error_reading_local_storage">No se pudo leer el almacenamiento local. ¿Otorgó a Kore permisos de almacenamiento?</string>
+    <string name="error_reading_local_storage">No se pudo leer el almacenamiento local. ¿Otorgó a Kinopilot permisos de almacenamiento?</string>
     <string name="error_starting_http_server">No se pudo crear o iniciar el servidor HTTP.</string>
     <string name="directors">Directores:</string>
     <string name="studio">Estudio:</string>
@@ -310,7 +310,6 @@
     <string name="remote_bar_items">Accesos directo de la barra inferior</string>
     <string name="nav_drawer_items">Accesos directo del menú lateral</string>
     <string name="about">Acerca de</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation &lt;br&gt;&lt;br&gt;Por favor calificanos en &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt; Google Play&lt;/a&gt;&lt;/b&gt; &lt;br&gt;&lt;br&gt;Si necesitas ayuda, visita nuestro &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;foro&lt;/a&gt;</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -400,7 +399,7 @@
     <string name="theme_color_kore">Terciopelo azul</string>
     <string name="theme_color_system_colors">Colores del sistema</string>
     <string name="theme_color">Esquema de Color</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Cuando Kore esté en primer plano</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Cuando Kinopilot esté en primer plano</string>
     <string name="use_hardware_volume_keys_always">Siempre</string>
     <string name="use_hardware_volume_keys_never">Nunca</string>
     <string name="preferred_youtube_addon">Complemento preferido de YouTube</string>

@@ -41,7 +41,7 @@ import org.xbmc.kore.testutils.Database;
 public class AbstractTestClass {
     protected static HostInfo hostInfo;
     private static ContentResolver contentResolver = ApplicationProvider.getApplicationContext().getContentResolver();
-    private static final String AUTHORITY = "org.xbmc.kore.provider";
+    private static final String AUTHORITY = org.xbmc.kore.provider.MediaContract.CONTENT_AUTHORITY;
     ContentProviderClient client;
 
     @Before

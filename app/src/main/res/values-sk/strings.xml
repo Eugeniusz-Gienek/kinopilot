@@ -184,7 +184,7 @@
     <string name="error_get_active_player">Nepodarilo sa aktivovať prehrávač.
 \nChybové hlásenie: %1$s</string>
     <string name="error_share_video">Nepodarilo sa zdieľať video do Kodi.</string>
-    <string name="error_reading_local_storage">Nepodarilo sa načítať lokálne úložisko. Udelili ste Kore povolenie na prístup k úložisku súborov?</string>
+    <string name="error_reading_local_storage">Nepodarilo sa načítať lokálne úložisko. Udelili ste Kinopilot povolenie na prístup k úložisku súborov?</string>
     <string name="error_starting_http_server">Nepodarilo sa vytvoriť alebo spustiť server HTTP.</string>
     <string name="directors">Réžia:</string>
     <string name="studio">Štúdio:</string>
@@ -304,7 +304,6 @@
     <string name="remote_bar_items">Zástupci na spodnom paneli</string>
     <string name="nav_drawer_items">Zástupci v bočnom menu</string>
     <string name="about">O aplikácii</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Prosím, ohodnoťte nás na &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Ak potrebujete pomoc, navštívte naše &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;fórum&lt;/a&gt;</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -395,7 +394,7 @@
     <string name="theme_color_purple">Fialový dážď</string>
     <string name="use_hardware_volume_keys_never">Nikdy</string>
     <string name="use_hardware_volume_keys_always">Vždy</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Ak je Kore na popredí</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Ak je Kinopilot na popredí</string>
     <string name="wizard_xbmc_direct_share">Zobraziť v ponuke zdielania</string>
     <string name="theme_sun_dynamic">Dynamika východ/západ slnka</string>
     <string name="theme_color_kore">Modrý zamat</string>

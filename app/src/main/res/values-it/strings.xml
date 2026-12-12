@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Impostazioni</string>
     <string name="action_options">Opzioni</string>
     <string name="loading">Caricamento…</string>
@@ -264,11 +264,6 @@
     <string name="switch_to_remote">Mostra all\'inizio dei media</string>
     <string name="show_notification">Mostra notifiche durante la riproduzione</string>
     <string name="use_hardware_volume_keys">Usa tasti del volume del dispositivo</string>
-    <string name="about_desc"><![CDATA[
-        © 2018 XBMC Foundation<br><br>
-        Valutaci su <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-        Se hai bisogno di aiuto, controlla il nostro <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Offrimi un caffè</string>-->
     <!--<string name="expresso_please">Un espresso, per favore. Grazie!</string>-->
@@ -308,7 +303,7 @@
     <string name="no_songs_found_refresh">Nessun brano trovato</string>
     <string name="swipe_down_to_refresh">Scorri verso il basso per aggiornare</string>
     <string name="error_starting_http_server">Impossibile creare o avviare il server HTTP.</string>
-    <string name="error_reading_local_storage">Impossibile leggere la memoria locale. Hai concesso a Kore il permesso di accedere all\'archiviazione file\?</string>
+    <string name="error_reading_local_storage">Impossibile leggere la memoria locale. Hai concesso a Kinopilot il permesso di accedere all\'archiviazione file\?</string>
     <string name="error_share_video">Impossibile condividere il Video su Kodi.</string>
     <string name="error_play_local_file">Impossibile riprodurre file multimediale locale.\nMessaggio di errore: %1$s</string>
     <string name="select">Seleziona</string>
@@ -415,7 +410,7 @@
     <string name="theme_color">Schema colori</string>
     <string name="theme_variant_dark">Scuro</string>
     <string name="theme_variant_light">Chiaro</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Quando Kore è in primo piano</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Quando Kinopilot è in primo piano</string>
     <string name="use_hardware_volume_keys_always">Sempre</string>
     <string name="theme_color_purple">Pioggia viola</string>
     <string name="theme_color_yellow">Sottomarino giallo</string>

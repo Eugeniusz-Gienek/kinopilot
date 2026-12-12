@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Postavke</string>
     <string name="action_options">Mogućnosti</string>
     <string name="loading">Učitavanje…</string>
@@ -269,7 +269,6 @@
     <string name="vibrate_on_remote">Vibriraj pri dodiru</string>
     <string name="nav_drawer_items">Prečaci bočnog izbornika</string>
     <string name="about">O programu</string>
-    <string name="about_desc">\\0A9 2018 XBMC Fundacija&lt;br&gt;&lt;br&gt; Ocijenite nas na &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Playu&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Ako vam je potrebna pomoć, posjetite naš &lt;b&gt;&lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;&lt;/b&gt;</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -325,7 +324,7 @@
     <string name="media">Mediji</string>
     <string name="external_storage">Pohrana</string>
     <string name="queue_action">Stavi u popis izvođenja</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Kada Kore nije u pozadini</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Kada Kinopilot nije u pozadini</string>
     <string name="use_hardware_volume_keys_always">Uvijek</string>
     <string name="use_hardware_volume_keys_never">Nikada</string>
     <string name="web_search">Web pretraga</string>

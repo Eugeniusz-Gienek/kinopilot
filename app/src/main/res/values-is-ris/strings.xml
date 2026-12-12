@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -127,7 +127,7 @@
     <string name="single_column">Stakur dálkur</string>
     <string name="pause_call_incoming_message">Kíktu á símann þinn, einhver er að hringja í þig</string>
     <string name="starting_recording">Hef upptöku %1$s</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Þegar Kore er í forgrunni</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Þegar Kinopilot er í forgrunni</string>
     <string name="votes">%1$s atkvæði</string>
     <string name="loading">Hleð inn…</string>
     <string name="navigation_drawer_open">Opna leiðsagnarsleða</string>
@@ -300,7 +300,6 @@
     <string name="theme_color_purple">Purpurablá rigning</string>
     <string name="error_favourites">Tókst ekki að sækja eftirlæti.\nLýsing á villu: %1$s</string>
     <string name="error_getting_file_information">Ekki tókst að sækja upplýsingar til að geta sótt skrána %1$s.</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Gefðu okkur einkunn á &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Ef þú þarft aðstoð ættirðu að kíkja á &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;spjallsvæðið okkar&lt;/a&gt;</string>
     <string name="error_getting_addon_info">Tókst ekki að sækja lista yfir viðbætur.\nVilluskilaboð: %1$s</string>
     <string name="error_getting_source_info">Tókst ekki að skoða skrár.\nVilluskilaboð: %1$s</string>
     <string name="general_error_executing_action">Villa við að keyra aðgerð: %1$s</string>

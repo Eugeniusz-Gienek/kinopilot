@@ -15,7 +15,8 @@
    limitations under the License.
 -->
 <resources>
-    <color name="ic_launcher_background">#0BB1E6</color>
+    <color name="ic_launcher_background">#1C2A3A</color>
+    <color name="ic_launcher_reel">#FFB627</color>
 
     <color name="background_drawable_color">#ffffffff</color>
     <color name="background_drawable_color_alpha">#bfffffff</color>

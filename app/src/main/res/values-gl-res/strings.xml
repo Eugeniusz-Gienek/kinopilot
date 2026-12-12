@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -139,7 +139,7 @@
     <string name="error_get_active_player">Non foi posible obter o reprodutor activo.
 \nMensaxe de erro: %1$s</string>
     <string name="error_share_video">Non foi posible compartir o vídeo con Kodi.</string>
-    <string name="error_reading_local_storage">Non foi posible ler o almacenamento local. Deches permiso a Kore para acceder ao almacenamento de ficheiros\?</string>
+    <string name="error_reading_local_storage">Non foi posible ler o almacenamento local. Deches permiso a Kinopilot para acceder ao almacenamento de ficheiros\?</string>
     <string name="error_starting_http_server">Non foi posible crear nin iniciar o servidor HTTP.</string>
     <string name="directors">Directores:</string>
     <string name="studio">Estudio:</string>
@@ -360,7 +360,7 @@
     <string name="any_network">Calquera</string>
     <string name="use_hardware_volume_keys_never">Nunca</string>
     <string name="use_hardware_volume_keys_always">Sempre</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Cando Kore está no primeiro plano</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Cando Kinopilot está no primeiro plano</string>
     <string name="wizard_manual_configuration">Configuración manual</string>
     <string name="wizard_xbmc_username">Nome de usuario</string>
     <string name="wizard_invalid_es_port_specified">Por favor, indica un porto de EventServer válido para este centro multimedia.</string>
@@ -394,7 +394,6 @@
 \n Queres sobreescribilo ou descargalo cun novo nome\?</string>
     <string name="zeroprogress">0:00</string>
     <string name="download_network_types_summary">Seleccione os tipos de rede nos que se permiten descargas multimedia</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Califícanos en &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt; br&gt; Se precisas axuda, consulta o noso &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;foro&lt;/a&gt;</string>
     <string name="pause_call_incoming_message">Comproba o teu teléfono, alguén te chama</string>
     <string name="might_not_have_pvr">Non foi posible obter a información do PVR.
 \n

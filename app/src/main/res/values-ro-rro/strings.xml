@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -63,7 +63,7 @@
     <string name="poster">Afiș</string>
     <string name="thumbnail">Miniatură</string>
     <string name="error_share_video">Nu s-a putut trimite elementul video la Kodi.</string>
-    <string name="error_reading_local_storage">Nu s-a putut citi stocarea locală. Ați dat lui Kore permisiunea să acceseze stocarea locală?</string>
+    <string name="error_reading_local_storage">Nu s-a putut citi stocarea locală. Ați dat lui Kinopilot permisiunea să acceseze stocarea locală?</string>
     <string name="error_starting_http_server">Nu s-a putut crea sau porni servitorul HTTP.</string>
     <string name="error_getting_properties">Nu se pot obține proprietățiile lui Kodi.
 \nMesajul de eroare: %1$s</string>
@@ -353,7 +353,7 @@
     <string name="any_network">Oricare</string>
     <string name="use_hardware_volume_keys_never">Niciodată</string>
     <string name="use_hardware_volume_keys_always">Întotdeauna</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Când Kore este pe fundal</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Când Kinopilot este pe fundal</string>
     <string name="playlist">Adaugă la coadă</string>
     <string name="preferred_youtube_addon">Suplimentul preferat pentru YouTube</string>
     <string name="no_favourites_found_refresh">Nu a fost găsit niciun element favorit</string>
@@ -380,7 +380,6 @@
     <string name="theme_color_green">Mila Verde</string>
     <string name="always_sendtokodi_addon">Preferă suplimentul TrimiteLaKodi (SendToKodi)</string>
     <string name="download_network_types_summary">Selectați tipurile de rețea peste care descărcările media sunt permise</string>
-    <string name="about_desc">\\0A9 2018 Fundația XBMC&lt;br&gt;&lt;br&gt; Vă rugăm să ne evaluați pe &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Dacă aveți nevoie de ajutor, vizitați &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forumul nostru&lt;/a&gt;</string>
     <string name="starting_recording">Se începe înregistrarea %1$s</string>
     <string name="tv">Televiziune</string>
     <string name="write_storage_permission_denied">Permisiune refuzată. Nu se vor putea descărca fișiere.</string>

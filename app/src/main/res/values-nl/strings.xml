@@ -191,7 +191,7 @@
     <string name="error_queue_media_file">Kan mediabestand niet in wachtrij plaatsen.\nFoutmelding: %1$s.</string>
     <string name="error_get_active_player">Kan actieve speler niet vinden.\nFoutmelding: %1$s.</string>
     <string name="error_share_video">Kon de video niet delen met Kodi/XBMC.</string>
-    <string name="error_reading_local_storage">Kon de lokale bestanden niet uitlezen. Heb je Kore wel toegang verleend tot de lokale bestandsopslag?</string>
+    <string name="error_reading_local_storage">Kon de lokale bestanden niet uitlezen. Heb je Kinopilot wel toegang verleend tot de lokale bestandsopslag?</string>
     <string name="error_starting_http_server">Kan de HTTP-server niet aanmaken of opstarten.</string>
     <string name="directors">Regisseurs:</string>
     <string name="studio">Studio:</string>
@@ -300,12 +300,6 @@
     <string name="remote_bar_items">Menu-items onderaan</string>
     <string name="nav_drawer_items">Hoofdmenu-items</string>
     <string name="about">Info</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Beoordeel ons op <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b>.<br><br>
-
-        Voor hulp kunt u terecht op ons <b><a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>.</b>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -395,6 +389,6 @@
     <string name="always_sendtokodi_addon">Voorkeur SendToKodi add-on</string>
     <string name="party_mode">Feestmodus</string>
     <string name="theme_color_green">Groene Mijl</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Als Kore op de voorgrond staat</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Als Kinopilot op de voorgrond staat</string>
     <string name="preferred_youtube_addon">Voorkeur YouTube-add-on</string>
 </resources>

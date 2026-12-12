@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -88,7 +88,6 @@
     <string name="pause_call_incoming_title">Panggilan masuk</string>
     <string name="queue_on_kodi">Antri di Kodi</string>
     <string name="play_on_kodi">Putar di Kodi</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Silakan menilai kami di &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Jika Anda membutuhkan bantuan, cek &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;kami</string>
     <string name="about">Tentang</string>
     <string name="download_network_types_summary">Pilih jenis jaringan di mana unduhan media diizinkan</string>
     <string name="download_network_types_title">Batasi unduhan media</string>
@@ -218,7 +217,7 @@
     <string name="studio">Studio:</string>
     <string name="directors">Sutradara:</string>
     <string name="error_starting_http_server">Tidak dapat membuat atau memulai server HTTP.</string>
-    <string name="error_reading_local_storage">Tidak dapat membaca penyimpanan lokal. Apakah Anda memberi izin kepada Kore untuk mengakses penyimpanan file\?</string>
+    <string name="error_reading_local_storage">Tidak dapat membaca penyimpanan lokal. Apakah Anda memberi izin kepada Kinopilot untuk mengakses penyimpanan file\?</string>
     <string name="error_share_video">Tidak dapat membagikan video ke Kodi.</string>
     <string name="error_get_active_player">Tidak bisa mendapatkan pemutar aktif.
 \nPesan kesalahan: %1$s</string>
@@ -387,7 +386,7 @@
     <string name="action_options">Opsi</string>
     <string name="settings">Pengaturan</string>
     <string name="theme_variant_light">Ringan</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Ketika Kore terbuka</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Ketika Kinopilot terbuka</string>
     <string name="use_hardware_volume_keys_always">Selalu</string>
     <string name="use_hardware_volume_keys_never">Tdk Akan</string>
     <string name="theme_variant_dark">Gelap</string>

@@ -232,7 +232,7 @@
     <string name="error_get_active_player">Nie można uzyskać domyślnego odtwarzacza.
 \nKomunikat o błędzie: %1$s</string>
     <string name="error_share_video">Nie można udostępnić filmu do Kodi.</string>
-    <string name="error_reading_local_storage">Nie można odczytać lokalnego magazynu. Czy zezwoliłeś Kore na dostęp do przechowywania plików?</string>
+    <string name="error_reading_local_storage">Nie można odczytać lokalnego magazynu. Czy zezwoliłeś Kinopilot na dostęp do przechowywania plików?</string>
     <string name="error_starting_http_server">Nie można utworzyć lub uruchomić serwera HTTP.</string>
     <string name="directors">Reżyserzy:</string>
     <string name="studio">Studio:</string>
@@ -349,11 +349,6 @@
     <string name="remote_bar_items">Dolny pasek skrótów</string>
     <string name="nav_drawer_items">Boczne skróty</string>
     <string name="about">O aplikacji</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Oceń nas na <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-        Jeśli potrzebujesz pomocy, odwiedź nasze <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -443,7 +438,7 @@
     <string name="theme_color_purple">Purpurowy deszcz</string>
     <string name="theme_color_yellow">Żółta łódź podwodna</string>
     <string name="theme_color_green">Zielona mila</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Kiedy Kore jest na pierwszym planie</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Kiedy Kinopilot jest na pierwszym planie</string>
     <string name="use_hardware_volume_keys_always">Zawsze</string>
     <string name="use_hardware_volume_keys_never">Nigdy</string>
     <string name="preferred_youtube_addon">Preferowany dodatek YouTube</string>

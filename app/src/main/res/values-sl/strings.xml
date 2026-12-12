@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Nastavitve</string>
     <string name="action_options">Možnosti</string>
     <string name="loading">Nalagam…</string>
@@ -311,12 +311,6 @@
     <string name="download_files_exists">Ena ali več datotek že obstaja.\nČe imajo  datoteke isto ime, jih želite prepisati ali prenesti z novim imenom?</string>
     <string name="show_now_playing_panel_summary">Med predvajanjem prikaži razširljivo ploščo na dnu zaslona</string>
     <string name="show_watched_status">Prikaži status gledanja</string>
-    <string name="about_desc"><![CDATA[
-    \u00A9 2018 XBMC Foundation<br><br>
-    Ocenite nas na <b> <a href="market://details?id=org.xbmc.kore"> Google Play</a></b><br><br>
-
-    Če potrebujete pomoč, obiščite naš <b><a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a></b>
-    ]]></string>
     <string name="queue_action">Vrsta</string>
     <string name="download_action">Prenesi</string>
     <string name="disabled_status">Onemogočeno</string>

@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Configurações</string>
     <string name="action_options">Opções</string>
     <string name="loading">Carregando…</string>
@@ -251,12 +251,6 @@
     <string name="use_hardware_volume_keys">Usar as teclas de volume para controlar o volume</string>
     <string name="vibrate_on_remote">Vibrar ao pressionar botões</string>
     <string name="about">Sobre</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Por favor nos avalie no <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-
-        Se precisar de ajuda, visite nosso <b><a href="http://forum.kodi.tv/forumdisplay.php?fid=129">fórum</a></b>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Compre-me um café</string>-->
     <!--<string name="expresso_please">Expresso, por favor. Obrigado!</string>-->
@@ -293,7 +287,7 @@
     <string name="error_play_local_file">Não foi possível reproduzir o arquivo de mídia local.
 \nMensagem de erro: %1$s</string>
     <string name="error_share_video">Não foi possível compartilhar o vídeo com o Kodi.</string>
-    <string name="error_reading_local_storage">Não foi possível ler o armazenamento local. Você deu permissão ao Kore para acessar o armazenamento de arquivos?</string>
+    <string name="error_reading_local_storage">Não foi possível ler o armazenamento local. Você deu permissão ao Kinopilot para acessar o armazenamento de arquivos?</string>
     <string name="error_starting_http_server">Não foi possível criar ou iniciar o servidor HTTP.</string>
     <string name="no_songs_found_refresh">Nenhuma música encontrada</string>
     <string name="no_channel_groups_found_refresh">Nenhum grupo de canais encontrado</string>
@@ -404,6 +398,6 @@
     <string name="web_search">Pesquisa na Web</string>
     <string name="use_hardware_volume_keys_never">Nunca</string>
     <string name="use_hardware_volume_keys_always">Sempre</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Quando o Kore está em segundo plano</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Quando o Kinopilot está em segundo plano</string>
     <string name="preferred_youtube_addon">Preferir addon do Youtube</string>
 </resources>

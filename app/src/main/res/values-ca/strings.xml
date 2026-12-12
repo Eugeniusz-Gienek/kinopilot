@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="file_browser">Navegador de fitxers Kodi</string>
     <string name="favourites">Preferits</string>
     <string name="weather">Temps</string>
@@ -278,7 +278,6 @@
     <string name="vibrate_on_remote">Vibra al prémer</string>
     <string name="nav_drawer_items">Menú lateral de dreceres</string>
     <string name="about">Quant a</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Valoreu-nos, si us plau, en el &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Si necessiteu ajuda, adreceu-vos al nostre &lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;</string>
     <string name="play_on_kodi">Reprodueix al Kodi</string>
     <string name="pause_call_incoming_title">Trucada entrant</string>
     <string name="pause_call_incoming_message">Algú està trucant, comproveu-ho al telèfon</string>
@@ -350,7 +349,7 @@
     <string name="minutes_abbrev2">%1$sm</string>
     <string name="minutes_abbrev">%1$s min</string>
     <string name="error_starting_http_server">No s\'ha pogut crear ni iniciar el servidor HTTP.</string>
-    <string name="error_reading_local_storage">No s\'ha pogut llegir l\'emmagatzematge local. Heu donat permís a Kore per accedir a l’emmagatzematge de fitxers\?</string>
+    <string name="error_reading_local_storage">No s\'ha pogut llegir l\'emmagatzematge local. Heu donat permís a Kinopilot per accedir a l’emmagatzematge de fitxers\?</string>
     <string name="error_play_local_file">No s\'ha pogut reproduir el fitxer multimèdia local.
 \nMissatge d\'error: %1$s</string>
     <string name="wizard_xbmc_direct_share">Mostra a la pantalla per compartir</string>
@@ -382,7 +381,7 @@
     <string name="theme_color_yellow">Submarí Groc</string>
     <string name="theme_color_purple">Pluja Porpra</string>
     <string name="use_hardware_volume_keys_always">Sempre</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Quan Kore està en primer pla</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Quan Kinopilot està en primer pla</string>
     <string name="theme_color">Esquema de color</string>
     <string name="preferred_youtube_addon">Complement de YouTube preferit</string>
 </resources>

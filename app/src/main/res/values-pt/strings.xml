@@ -183,7 +183,7 @@
     <string name="error_get_active_player">Não foi possível obter o que está em reprodução.
 \nMensagem de erro: %1$s</string>
     <string name="error_share_video">Não foi possível enviar o vídeo a Kodi.</string>
-    <string name="error_reading_local_storage">Não foi possível aceder ao armazenamento local. Deu permissão à Kore para aceder ao armazenamento de ficheiros\?</string>
+    <string name="error_reading_local_storage">Não foi possível aceder ao armazenamento local. Deu permissão à Kinopilot para aceder ao armazenamento de ficheiros\?</string>
     <string name="error_starting_http_server">Não foi possível criar ou inicializar o servidor de HTTP.</string>
     <string name="directors">Realizadores:</string>
     <string name="studio">Estúdio:</string>
@@ -295,7 +295,6 @@
     <string name="remote_bar_items">Atalhos da barra inferior</string>
     <string name="nav_drawer_items">Atalhos do menu lateral</string>
     <string name="about">Sobre</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Por favor classifique-nos na &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt; Se necessitar de ajuda, visite o nosso &lt;b&gt;&lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;forum&lt;/a&gt;&lt;/b&gt;</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->
@@ -381,7 +380,7 @@
     <string name="theme_color">Paleta de cores</string>
     <string name="theme_variant_light">Claro</string>
     <string name="theme_variant_dark">Escuro</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Quando o Kore está activo</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Quando o Kinopilot está activo</string>
     <string name="use_hardware_volume_keys_always">Sempre</string>
     <string name="use_hardware_volume_keys_never">Nunca</string>
     <string name="theme_color_yellow">Submarino Amarelo</string>

@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Einstellungen</string>
     <string name="action_options">Optionen</string>
     <string name="loading">Lädt …</string>
@@ -287,7 +287,6 @@
     <string name="vibrate_on_remote">Bei Berührung vibrieren</string>
     <string name="nav_drawer_items">Verknüpfungen in Seitenmenü</string>
     <string name="about">Über</string>
-    <string name="about_desc">\\0A9 2018 XBMC Foundation&lt;br&gt;&lt;br&gt; Bitte uns bei &lt;b&gt;&lt;a href=market://details?id=org.xbmc.kore&gt;Google Play&lt;/a&gt;&lt;/b&gt; bewerten.&lt;br&gt;&lt;br&gt; Wenn Hilfe benötigt wird, einfach mal in unserem &lt;b&gt;&lt;a href=http://forum.kodi.tv/forumdisplay.php?fid=129&gt;Forum&lt;/a&gt;&lt;/b&gt; vorbeischauen</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Kaufen Sie mir einen Kaffee</string>-->
     <!--<string name="expresso_please">Espresso, bitte. Danke!</string>-->
@@ -346,7 +345,7 @@
     <string name="wifi_network">WLAN</string>
     <string name="mobile_network">Mobiles Internet</string>
     <string name="any_network">Beliebig</string>
-    <string name="error_reading_local_storage">Lokaler Speicher konnte nicht gelesen werden. Wurde Kore die Zugriffsberechtigung für den Dateispeicher erteilt\?</string>
+    <string name="error_reading_local_storage">Lokaler Speicher konnte nicht gelesen werden. Wurde Kinopilot die Zugriffsberechtigung für den Dateispeicher erteilt\?</string>
     <string name="read_storage_permission_denied">Erlaubnis verweigert. Es können keine Dateien gelesen werden.</string>
     <string name="videos">Videos</string>
     <string name="error_play_local_file">Lokale Mediendatei konnte nicht wiedergegeben werden.
@@ -384,7 +383,7 @@
     <string name="party_mode">Party-Modus</string>
     <string name="not_connected">Nicht verbunden</string>
     <string name="queue_action">Einreihen</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Wenn Kore im Vordergrund ist</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Wenn Kinopilot im Vordergrund ist</string>
     <string name="use_hardware_volume_keys_always">Immer</string>
     <string name="use_hardware_volume_keys_never">Niemals</string>
     <string name="web_search">Internetsuche</string>

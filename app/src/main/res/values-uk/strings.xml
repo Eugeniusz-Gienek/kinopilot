@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name">Kore</string>
+    <string name="app_name">Kinopilot</string>
     <string name="settings">Налаштування</string>
     <string name="action_options">Параметри</string>
     <string name="loading">Завантаження…</string>
@@ -220,7 +220,7 @@
     <string name="error_queue_media_file">Не вдалось додати медіафайл до черги.\nПомилка: %1$s</string>
     <string name="error_get_active_player">Не вдалось отримати активний програвач.\nПомилка: %1$s</string>
     <string name="error_share_video">Не вдалось надіслати відео в Kodi.</string>
-    <string name="error_reading_local_storage">Не вдалось прочитати локальне сховище. Ви надали Kore доступ до файлового сховища?</string>
+    <string name="error_reading_local_storage">Не вдалось прочитати локальне сховище. Ви надали Kinopilot доступ до файлового сховища?</string>
     <string name="error_starting_http_server">Не вдалось створити або запустити HTTP-сервер.</string>
     <string name="directors">Режисери:</string>
     <string name="studio">Студія:</string>
@@ -332,11 +332,6 @@
     <string name="remote_bar_items">Елементи нижньої панелі</string>
     <string name="nav_drawer_items">Елементи бокового меню</string>
     <string name="about">Про застосунок</string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC Foundation<br><br>
-        Будь ласка, оцініть нас в <b><a href="market://details?id=org.xbmc.kore">Google Play</a></b><br><br>
-        За допомогою звертайтесь на <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">наш форум</a>
-    ]]></string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->
     <!--<string name="buy_me_coffee">Buy me a coffee</string>-->
     <!--<string name="expresso_please">Espresso, please. Thanks!</string>-->

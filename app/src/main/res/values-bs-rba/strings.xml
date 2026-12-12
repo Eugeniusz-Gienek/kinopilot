@@ -14,7 +14,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 --><resources>
-    <string name="app_name" translatable="false">Kore</string>
+    <string name="app_name" translatable="false">Kinopilot</string>
     <!-- Navigation drawer tips -->
     <!-- String used in add host wizard -->
     <!-- Main view tabs -->
@@ -187,7 +187,7 @@
     <string name="error_queue_media_file">Nije moguće dodati medijsku datoteku u red čekanja.\nPoruka o grešci: %1$s</string>
     <string name="error_get_active_player">Nije moguće pronaći aktivnog igrača.\nPoruka o grešci: %1$s</string>
     <string name="error_share_video">Nije moguće podijeliti video s Kodijem.</string>
-    <string name="error_reading_local_storage">Nije moguće pročitati lokalnu pohranu. Jeste li dali Kore dozvolu za pristup pohrani datoteka?</string>
+    <string name="error_reading_local_storage">Nije moguće pročitati lokalnu pohranu. Jeste li dali Kinopilot dozvolu za pristup pohrani datoteka?</string>
     <string name="error_starting_http_server">Nije moguće kreirati ili pokrenuti HTTP server.</string>
     <string name="directors">Direktori:</string>
     <string name="studio">Studio:</string>
@@ -363,7 +363,7 @@
     <string name="use_hardware_volume_keys">Koristite tipke za jačinu zvuka uređaja</string>
     <string name="use_hardware_volume_keys_never">Nikad</string>
     <string name="use_hardware_volume_keys_always">Uvijek</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Kada je Kore u prvom planu</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Kada je Kinopilot u prvom planu</string>
     <string name="preferred_youtube_addon">Preferirani dodatak za YouTube</string>
     <string name="wizard_welcome_message"><![CDATA[
 	    Počnimo dodavanjem medijskog centra.
@@ -416,10 +416,5 @@
 	    Vaš medijski centar je konfiguriran.<br/>
 	    Sada možete koristiti daljinski upravljač za upravljanje. Vaša biblioteka se sinhronizira i trebala bi biti dostupna za nekoliko trenutaka.<br/><br/>
 	    Pritisnite <b>Završi</b> da biste počeli koristiti daljinski upravljač.
-    ]]></string>
-    <string name="about_desc"><![CDATA[
-        \u00A9 2018 XBMC fondacija<br><br>
-        Molimo vas da nas ocijenite na <b><a href="market://details?id=org.xbmc.kore">Google Play-u</a></b><br><br>
-        Ako vam je potrebna pomoć, posjetite naš <a href="http://forum.kodi.tv/forumdisplay.php?fid=129">forum</a>
     ]]></string>
 </resources>
