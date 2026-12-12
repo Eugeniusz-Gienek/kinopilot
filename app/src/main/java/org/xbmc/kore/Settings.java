@@ -372,6 +372,10 @@ public class Settings {
                                 .getString(KEY_PREF_FOLDER_CACHE, FOLDER_CACHE_BACKGROUND);
     }
 
+    /** Settings export and import (buttons, nothing is stored under these keys) */
+    public static final String KEY_PREF_EXPORT_SETTINGS = "pref_export_settings";
+    public static final String KEY_PREF_IMPORT_SETTINGS = "pref_import_settings";
+
     /** What the app opens with when started from the launcher */
     public static final String KEY_PREF_START_SCREEN = "pref_start_screen";
     public static final String START_REMOTE = "remote";

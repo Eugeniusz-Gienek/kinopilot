@@ -746,4 +746,25 @@
         Вихідний код, повідомлення про помилки та ідеї: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
         Kodi\u00AE — зареєстрована торговельна марка XBMC Foundation. Kinopilot не пов\'язаний з XBMC Foundation і не схвалений нею.
     ]]></string>
+
+    <!-- Settings export and import -->
+    <string name="pref_export_settings_title">Експортувати налаштування</string>
+    <string name="pref_export_settings_summary">Зберігає налаштування й медіацентри у файл, без імен користувачів і паролів</string>
+    <string name="pref_import_settings_title">Імпортувати налаштування</string>
+    <string name="pref_import_settings_summary">Відновлює налаштування з експортованого файлу</string>
+    <string name="settings_backup_counts">Налаштування: %1$d\nМедіацентри: %2$d\nЗображення тек: %3$d</string>
+    <string name="settings_exported_title">Налаштування експортовано</string>
+    <string name="settings_exported_no_login">Імена користувачів і паролі не збережено.</string>
+    <string name="settings_export_failed">Не вдалося експортувати налаштування</string>
+    <string name="settings_import_confirm_title">Імпортувати налаштування?</string>
+    <string name="settings_import_new_hosts">Нові медіацентри: %1$d</string>
+    <string name="settings_import_replaces">Поточні налаштування буде замінено. Медіацентри, які вже є на цьому телефоні, залишаться без змін, разом з іменами користувачів і паролями.</string>
+    <string name="settings_import_action">Імпортувати</string>
+    <string name="settings_imported_title">Налаштування імпортовано</string>
+    <string name="settings_imported_need_login">Для цих медіацентрів знову потрібні ім\'я користувача й пароль: %1$s. Торкніться назви вгорі бічного меню, щоб відкрити список медіацентрів, і виберіть Редагувати медіацентр.</string>
+    <string name="settings_imported_restart">Застосунок зараз перезапуститься, щоб їх застосувати.</string>
+    <string name="settings_import_failed">Не вдалося імпортувати налаштування</string>
+    <string name="settings_import_not_a_backup">Цей файл не містить експортованих налаштувань.</string>
+    <string name="settings_import_newer">Цей файл створено новішою версією застосунку. Спочатку оновіть застосунок.</string>
+    <string name="settings_no_file_picker">На цьому телефоні не знайдено застосунку для вибору файлів.</string>
 </resources>

@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.ui.sections.file;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -36,7 +37,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -77,6 +80,32 @@ public final class FolderArt {
 
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** Every picture, keyed "hostId|path", for a settings export */
+    public static synchronized Map<String, String> allPictures(Context context) {
+        return new HashMap<>(all(context));
+    }
+
+    /** Where pictures from the phone are kept */
+    public static File pictureDir(Context context) {
+        return new File(context.getApplicationContext().getFilesDir(), DIR);
+    }
+
+    /** Replaces every picture (settings import); files of pictures no longer used are deleted */
+    @SuppressLint("ApplySharedPref")
+    public static synchronized void replaceAll(Context context, Map<String, String> pictures) {
+        Set<String> used = new HashSet<>(pictures.values());
+        for (String old : all(context).values()) {
+            if (ArtLoader.isLocal(old) && !used.contains(old)) {
+                //noinspection ResultOfMethodCallIgnored
+                new File(Uri.parse(old).getPath()).delete();
+            }
+        }
+        SharedPreferences.Editor editor = prefs(context).edit().clear();
+        for (Map.Entry<String, String> e : pictures.entrySet()) editor.putString(e.getKey(), e.getValue());
+        editor.commit();
+        cache = null;
     }
 
     /** The folder's image URL (file:// on the phone, or a Kodi image URL), null if none was set */

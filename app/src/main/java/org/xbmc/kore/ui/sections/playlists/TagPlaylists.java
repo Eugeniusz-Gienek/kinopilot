@@ -125,6 +125,11 @@ public final class TagPlaylists {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** Where the new playlists are kept, for settings export and import */
+    public static SharedPreferences storage(Context context) {
+        return prefs(context);
+    }
+
     private static String pendingKey(Context context) {
         return "pending_" + hostId(context);
     }

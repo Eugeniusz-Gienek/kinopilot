@@ -773,4 +773,25 @@
         Kod źródłowy, zgłoszenia błędów i pomysły: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
         Kodi\u00AE jest zastrzeżonym znakiem towarowym XBMC Foundation. Kinopilot nie jest powiązany z XBMC Foundation ani przez nią wspierany.
     ]]></string>
+
+    <!-- Settings export and import -->
+    <string name="pref_export_settings_title">Eksportuj ustawienia</string>
+    <string name="pref_export_settings_summary">Zapisuje ustawienia i odtwarzacze do pliku, bez nazw użytkowników i haseł</string>
+    <string name="pref_import_settings_title">Importuj ustawienia</string>
+    <string name="pref_import_settings_summary">Przywraca ustawienia z wyeksportowanego pliku</string>
+    <string name="settings_backup_counts">Ustawienia: %1$d\nOdtwarzacze: %2$d\nObrazy folderów: %3$d</string>
+    <string name="settings_exported_title">Ustawienia wyeksportowane</string>
+    <string name="settings_exported_no_login">Nazwy użytkowników i hasła zostały pominięte.</string>
+    <string name="settings_export_failed">Nie udało się wyeksportować ustawień</string>
+    <string name="settings_import_confirm_title">Zaimportować ustawienia?</string>
+    <string name="settings_import_new_hosts">Nowe odtwarzacze: %1$d</string>
+    <string name="settings_import_replaces">Obecne ustawienia zostaną zastąpione. Odtwarzacze, które już są na tym telefonie, pozostaną bez zmian, razem z nazwami użytkowników i hasłami.</string>
+    <string name="settings_import_action">Importuj</string>
+    <string name="settings_imported_title">Ustawienia zaimportowane</string>
+    <string name="settings_imported_need_login">Te odtwarzacze znów potrzebują nazwy użytkownika i hasła: %1$s. Dotknij nazwy na górze menu bocznego, aby otworzyć listę odtwarzaczy, a potem wybierz Edytuj odtwarzacz.</string>
+    <string name="settings_imported_restart">Aplikacja uruchomi się teraz ponownie, żeby ich użyć.</string>
+    <string name="settings_import_failed">Nie udało się zaimportować ustawień</string>
+    <string name="settings_import_not_a_backup">Ten plik nie zawiera wyeksportowanych ustawień.</string>
+    <string name="settings_import_newer">Ten plik pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację.</string>
+    <string name="settings_no_file_picker">Na tym telefonie nie znaleziono aplikacji do wybierania plików.</string>
 </resources>

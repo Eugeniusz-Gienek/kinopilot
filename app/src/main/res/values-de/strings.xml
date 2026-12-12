@@ -716,4 +716,25 @@
         Quellcode, Fehlermeldungen und Ideen: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
         Kodi\u00AE ist eine eingetragene Marke der XBMC Foundation. Kinopilot steht in keiner Verbindung zur XBMC Foundation und wird nicht von ihr unterstützt.
     ]]></string>
+
+    <!-- Settings export and import -->
+    <string name="pref_export_settings_title">Einstellungen exportieren</string>
+    <string name="pref_export_settings_summary">Speichert die Einstellungen und Mediacenter in einer Datei, ohne Benutzernamen und Passwörter</string>
+    <string name="pref_import_settings_title">Einstellungen importieren</string>
+    <string name="pref_import_settings_summary">Stellt die Einstellungen aus einer exportierten Datei wieder her</string>
+    <string name="settings_backup_counts">Einstellungen: %1$d\nMediacenter: %2$d\nOrdnerbilder: %3$d</string>
+    <string name="settings_exported_title">Einstellungen exportiert</string>
+    <string name="settings_exported_no_login">Benutzernamen und Passwörter wurden weggelassen.</string>
+    <string name="settings_export_failed">Die Einstellungen konnten nicht exportiert werden</string>
+    <string name="settings_import_confirm_title">Einstellungen importieren?</string>
+    <string name="settings_import_new_hosts">Neue Mediacenter: %1$d</string>
+    <string name="settings_import_replaces">Die aktuellen Einstellungen werden ersetzt. Mediacenter, die schon auf diesem Telefon sind, bleiben unverändert, samt Benutzernamen und Passwörtern.</string>
+    <string name="settings_import_action">Importieren</string>
+    <string name="settings_imported_title">Einstellungen importiert</string>
+    <string name="settings_imported_need_login">Diese Mediacenter brauchen ihren Benutzernamen und ihr Passwort erneut: %1$s. Tippe oben im Seitenmenü auf den Namen, um die Liste der Mediacenter zu öffnen, und wähle dann Mediacenter bearbeiten.</string>
+    <string name="settings_imported_restart">Die App startet jetzt neu, um sie zu übernehmen.</string>
+    <string name="settings_import_failed">Die Einstellungen konnten nicht importiert werden</string>
+    <string name="settings_import_not_a_backup">Diese Datei enthält keine exportierten Einstellungen.</string>
+    <string name="settings_import_newer">Diese Datei stammt aus einer neueren Version der App. Bitte aktualisiere zuerst die App.</string>
+    <string name="settings_no_file_picker">Auf diesem Telefon wurde keine App zum Auswählen von Dateien gefunden.</string>
 </resources>

@@ -19,22 +19,32 @@ import static org.xbmc.kore.utils.Utils.getLocale;
 
 import android.Manifest;
 import android.annotation.TargetApi;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.TaskStackBuilder;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.TwoStatePreference;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.xbmc.kore.BuildConfig;
 import org.xbmc.kore.R;
@@ -45,12 +55,15 @@ import org.xbmc.kore.ui.sections.file.FolderCache;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.PictureRefresh;
+import org.xbmc.kore.utils.SettingsBackup;
 import org.xbmc.kore.utils.UIUtils;
 import org.xbmc.kore.utils.Utils;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Simple fragment to display preferences screen
@@ -61,6 +74,17 @@ public class SettingsFragment extends PreferenceFragmentCompat
     private static final String TAG = LogUtils.makeLogTag(SettingsFragment.class);
 
     private int hostId;
+    /** Set while settings are imported: the changes mustn't restart the screen one by one */
+    private boolean importing;
+    private Context appContext;
+
+    private static final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private final ActivityResultLauncher<String> exportLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), this::exportTo);
+    private final ActivityResultLauncher<String[]> importLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::importFrom);
     private final ActivityResultLauncher<String> phonePermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (!isGranted) {
@@ -73,6 +97,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+
+        appContext = requireContext().getApplicationContext();
 
         // Load the preferences from an XML resource
         setPreferencesFromResource(R.xml.preferences, null);
@@ -143,6 +169,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
     @TargetApi(Build.VERSION_CODES.O)
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (importing || key == null) return;
         // Update summaries
         setupPreferences();
         Context ctx = requireContext();
@@ -245,6 +272,31 @@ public class SettingsFragment extends PreferenceFragmentCompat
             });
         }
 
+        // Settings export and import
+        Preference exportSettings = findPreference(Settings.KEY_PREF_EXPORT_SETTINGS);
+        if (exportSettings != null) {
+            exportSettings.setOnPreferenceClickListener(preference -> {
+                try {
+                    exportLauncher.launch(SettingsBackup.fileName());
+                } catch (ActivityNotFoundException e) {
+                    showMessage(R.string.settings_export_failed, getString(R.string.settings_no_file_picker), false);
+                }
+                return true;
+            });
+        }
+        Preference importSettings = findPreference(Settings.KEY_PREF_IMPORT_SETTINGS);
+        if (importSettings != null) {
+            importSettings.setOnPreferenceClickListener(preference -> {
+                try {
+                    // Any file: not every file manager knows that .json is JSON, the content is checked anyway
+                    importLauncher.launch(new String[] {"*/*"});
+                } catch (ActivityNotFoundException e) {
+                    showMessage(R.string.settings_import_failed, getString(R.string.settings_no_file_picker), false);
+                }
+                return true;
+            });
+        }
+
         // About preference
         String nameAndVersion = context.getString(R.string.app_name);
         try {
@@ -317,6 +369,114 @@ public class SettingsFragment extends PreferenceFragmentCompat
         Intent i = requireContext().getPackageManager().getLaunchIntentForPackage(requireContext().getPackageName() );
         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(i);
+    }
+
+    // ---- Settings export and import ----
+
+    private void exportTo(@Nullable Uri uri) {
+        if (uri == null) return;
+        final Context app = appContext;
+        io.execute(() -> {
+            try {
+                SettingsBackup.Exported exported = SettingsBackup.export(app, uri);
+                mainHandler.post(() -> showMessage(R.string.settings_exported_title,
+                        counts(exported.settings, exported.hosts, exported.pictures) + "\n\n" +
+                        app.getString(R.string.settings_exported_no_login), false));
+            } catch (Exception e) {
+                LogUtils.LOGW(TAG, "Settings export failed", e);
+                mainHandler.post(() -> showMessage(R.string.settings_export_failed, describe(e), false));
+            }
+        });
+    }
+
+    private void importFrom(@Nullable Uri uri) {
+        if (uri == null) return;
+        final Context app = appContext;
+        io.execute(() -> {
+            try {
+                SettingsBackup.Backup backup = SettingsBackup.read(app, uri);
+                mainHandler.post(() -> confirmImport(backup));
+            } catch (SettingsBackup.BackupException e) {
+                mainHandler.post(() -> showMessage(R.string.settings_import_failed, app.getString(e.reason), false));
+            } catch (Exception e) {
+                LogUtils.LOGW(TAG, "Settings file couldn't be read", e);
+                mainHandler.post(() -> showMessage(R.string.settings_import_failed, describe(e), false));
+            }
+        });
+    }
+
+    private void confirmImport(SettingsBackup.Backup backup) {
+        if (!isAdded()) return;
+        String message = counts(backup.settings, backup.hosts, backup.pictures) + "\n" +
+                         getString(R.string.settings_import_new_hosts, backup.newHosts) + "\n\n" +
+                         getString(R.string.settings_import_replaces);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_import_confirm_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.settings_import_action, (dialog, which) -> runImport(backup))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void runImport(SettingsBackup.Backup backup) {
+        final Context app = appContext;
+        importing = true;
+        io.execute(() -> {
+            try {
+                SettingsBackup.Imported imported = SettingsBackup.apply(app, backup);
+                String message = counts(imported.settings, imported.hosts, imported.pictures);
+                if (!imported.needLogin.isEmpty()) {
+                    message += "\n\n" + app.getString(R.string.settings_imported_need_login,
+                                                       TextUtils.join(", ", imported.needLogin));
+                }
+                final String text = message + "\n\n" + app.getString(R.string.settings_imported_restart);
+                mainHandler.post(() -> showMessage(R.string.settings_imported_title, text, true));
+            } catch (Exception e) {
+                LogUtils.LOGW(TAG, "Settings import failed", e);
+                mainHandler.post(() -> showMessage(R.string.settings_import_failed, describe(e), true));
+            }
+        });
+    }
+
+    private String counts(int settings, int hosts, int pictures) {
+        return appContext.getString(R.string.settings_backup_counts, settings, hosts, pictures);
+    }
+
+    private static String describe(Exception e) {
+        return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+    }
+
+    /** Shows the outcome; after an import the app restarts when it's closed, so every screen uses the new settings */
+    private void showMessage(@StringRes int title, String message, boolean restart) {
+        if (!isAdded()) {
+            Toast.makeText(appContext, title, Toast.LENGTH_LONG).show();
+            if (restart) restartApp();
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setCancelable(!restart)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (restart) restartApp();
+                })
+                .show();
+    }
+
+    private void restartApp() {
+        if (isAdded()) {
+            Context ctx = requireContext();
+            TaskStackBuilder.create(ctx)
+                            .addNextIntent(new Intent(ctx, RemoteActivity.class))
+                            .addNextIntent(new Intent(ctx, SettingsActivity.class))
+                            .startActivities();
+        } else {
+            Intent launch = appContext.getPackageManager().getLaunchIntentForPackage(appContext.getPackageName());
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                appContext.startActivity(launch);
+            }
+        }
     }
 
     private Locale getSystemLocale() {

@@ -826,4 +826,25 @@
     <string name="crash_copy">Copy</string>
     <string name="crash_share">Share</string>
     <string name="crash_copied">Copied to clipboard</string>
+
+    <!-- Settings export and import -->
+    <string name="pref_export_settings_title">Export settings</string>
+    <string name="pref_export_settings_summary">Saves the settings and media centers to a file, without usernames and passwords</string>
+    <string name="pref_import_settings_title">Import settings</string>
+    <string name="pref_import_settings_summary">Restores the settings from an exported file</string>
+    <string name="settings_backup_counts">Settings: %1$d\nMedia centers: %2$d\nFolder pictures: %3$d</string>
+    <string name="settings_exported_title">Settings exported</string>
+    <string name="settings_exported_no_login">Usernames and passwords were left out.</string>
+    <string name="settings_export_failed">Couldn\'t export the settings</string>
+    <string name="settings_import_confirm_title">Import settings?</string>
+    <string name="settings_import_new_hosts">New media centers: %1$d</string>
+    <string name="settings_import_replaces">The current settings are replaced. Media centers that are already on this phone stay as they are, with their usernames and passwords.</string>
+    <string name="settings_import_action">Import</string>
+    <string name="settings_imported_title">Settings imported</string>
+    <string name="settings_imported_need_login">These media centers need their username and password again: %1$s. Tap the name at the top of the side menu to open the list of media centers, then use Edit media center.</string>
+    <string name="settings_imported_restart">The app restarts now to use them.</string>
+    <string name="settings_import_failed">Couldn\'t import the settings</string>
+    <string name="settings_import_not_a_backup">This file doesn\'t contain exported settings.</string>
+    <string name="settings_import_newer">This file comes from a newer version of the app. Please update the app first.</string>
+    <string name="settings_no_file_picker">No app for picking files was found on this phone.</string>
 </resources>
