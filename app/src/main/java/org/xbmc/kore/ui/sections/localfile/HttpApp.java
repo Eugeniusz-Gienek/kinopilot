@@ -7,12 +7,11 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.provider.OpenableColumns;
-import android.webkit.MimeTypeMap;
 
 import org.xbmc.kore.utils.LogUtils;
 
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.InputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.InetAddress;
@@ -31,8 +30,8 @@ public class HttpApp extends NanoHTTPD {
 
     private HttpApp(Context context, int port) throws IOException {
         super(port);
-        this.context = context;
-        this.localFileLocationList = new LinkedList<>();
+        // Lives as long as the app, so not tied to the screen that started it
+        this.context = context.getApplicationContext();
         this.localUriList = new LinkedList<>();
         this.token = generateToken();
         start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
@@ -60,10 +59,8 @@ public class HttpApp extends NanoHTTPD {
     }
 
     private final Context context;
-    private final LinkedList<LocalFileLocation> localFileLocationList;
     private final LinkedList<Uri> localUriList;
     private int currentIndex;
-    private boolean currentIsFile;
     private final String token;
 
     private final Response forbidden = newFixedLengthResponse(Response.Status.FORBIDDEN, "", "");
@@ -72,9 +69,6 @@ public class HttpApp extends NanoHTTPD {
     public Response serve(IHTTPSession session) {
 
         Map<String, List<String>> params = session.getParameters();
-        if (localFileLocationList == null) {
-            return forbidden;
-        }
 
         List<String> lstToken = params.get("token");
         if (lstToken == null ||
@@ -83,60 +77,52 @@ public class HttpApp extends NanoHTTPD {
             return forbidden;
         }
 
-        FileInputStream fis;
-        String mimeType = null;
+        InputStream is;
+        String mimeType;
         try {
-            if (params.containsKey("number")) {
-                int file_number = Integer.parseInt(params.get("number").get(0));
-
-                LocalFileLocation localFileLocation = localFileLocationList.get(file_number);
-                fis = new FileInputStream(localFileLocation.fullPath);
-                mimeType = localFileLocation.getMimeType();
-            } else if (params.containsKey("uri")) {
+            if (params.containsKey("uri")) {
                 int uri_number = Integer.parseInt(params.get("uri").get(0));
+                if (uri_number < 0 || uri_number >= localUriList.size()) return forbidden;
                 Uri uri = localUriList.get(uri_number);
 
                 try {
                     // ensure that we can read the URI's content, even if the component
-                    // that originally provided this permission has died
+                    // that originally provided this permission has died. Files in an added folder don't need it,
+                    // the folder's own permission covers them
                     context.grantUriPermission(context.getPackageName(), uri,
                                                Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 } catch (SecurityException e) {
-                    LogUtils.LOGE(LogUtils.makeLogTag(HttpApp.class), e.toString());
-                    return forbidden;
+                    LogUtils.LOGW(LogUtils.makeLogTag(HttpApp.class), e.toString());
                 }
 
-                fis = (FileInputStream) context.getContentResolver().openInputStream(uri);
+                is = context.getContentResolver().openInputStream(uri);
+                mimeType = context.getContentResolver().getType(uri);
+                if (is == null) return forbidden;
             } else {
                 return forbidden;
             }
-        } catch (FileNotFoundException e) {
+        } catch (FileNotFoundException | SecurityException | NumberFormatException e) {
             LogUtils.LOGW(LogUtils.makeLogTag(HttpApp.class), e.toString());
             return forbidden;
         }
 
-        return newChunkedResponse(Response.Status.OK, mimeType, fis);
-    }
-
-    public void addLocalFilePath(LocalFileLocation localFileLocation) {
-        if (localFileLocationList.contains(localFileLocation)) {
-            // Path already exists, get its index:
-            currentIndex = localFileLocationList.indexOf(localFileLocation);
-        } else {
-            this.localFileLocationList.add(localFileLocation);
-            currentIndex = localFileLocationList.size() - 1;
-        }
-        currentIsFile = true;
+        return newChunkedResponse(Response.Status.OK, mimeType, is);
     }
 
     public void addUri(Uri uri) {
+        // Keep access to it for when Kodi gets to it, maybe much later from a queue. Access given to a screen
+        // (a picked or shared file) can end with that screen.
+        try {
+            context.grantUriPermission(context.getPackageName(), uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            LogUtils.LOGW(LogUtils.makeLogTag(HttpApp.class), e.toString());
+        }
         if (localUriList.contains(uri)) {
             currentIndex = localUriList.indexOf(uri);
         } else {
             this.localUriList.add(uri);
             currentIndex = localUriList.size() - 1;
         }
-        currentIsFile = false;
     }
 
     private String getIpAddress() throws UnknownHostException {
@@ -168,14 +154,8 @@ public class HttpApp extends NanoHTTPD {
         } catch (IOException ioe) {
             LogUtils.LOGE(LogUtils.makeLogTag(HttpApp.class), ioe.getMessage());
         }
-        String path;
-        if (currentIsFile) {
-            String filename = localFileLocationList.get(currentIndex).fileName;
-            path = Uri.encode(filename) + "?number=" + currentIndex;
-        } else {
-            String filename = getFileNameFromUri(localUriList.get(currentIndex));
-            path = Uri.encode(filename) + "?uri=" + currentIndex;
-        }
+        String filename = getFileNameFromUri(localUriList.get(currentIndex));
+        String path = Uri.encode(filename) + "?uri=" + currentIndex;
         return "http://" + ip + ":" + getListeningPort() + "/" + path + "&token=" + token;
     }
 

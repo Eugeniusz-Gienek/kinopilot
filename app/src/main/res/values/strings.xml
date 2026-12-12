@@ -899,4 +899,13 @@
         <item>Snow showers</item>
         <item>Isolated thundershowers</item>
     </string-array>
+
+    <!-- Local Files through the system folder picker -->
+    <string name="local_files_add_folder">Add folder…</string>
+    <string name="local_files_add_folder_details">Music, Movies, DCIM or any other folder</string>
+    <string name="local_files_pick_files">Pick files…</string>
+    <string name="local_files_pick_files_details">Single files, for example from Download</string>
+    <string name="local_files_remove_folder">Remove from the list</string>
+    <string name="local_files_cant_open">Can\'t open this folder. If it was moved or deleted, remove it from the list and add it again.</string>
+    <string name="local_files_cant_add">Couldn\'t get access to this folder</string>
 </resources>

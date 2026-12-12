@@ -85,9 +85,11 @@ public class SettingsBackupTest {
     public void currentHostStaysOnThePhone() {
         Map<String, Object> values = new HashMap<>();
         values.put("current_host_id", 3);
+        values.put("pref_local_folders", "content://com.android.externalstorage.documents/tree/primary%3AMusic");
         values.put("pref_keep_screen_on", true);
         Map<String, Object> exported = SettingsBackup.withoutDeviceOnly(values);
         assertFalse(exported.containsKey("current_host_id"));
+        assertFalse(exported.containsKey("pref_local_folders"));
         assertTrue(exported.containsKey("pref_keep_screen_on"));
     }
 

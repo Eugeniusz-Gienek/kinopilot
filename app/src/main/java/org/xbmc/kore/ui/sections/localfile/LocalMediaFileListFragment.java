@@ -16,15 +16,20 @@
  */
 package org.xbmc.kore.ui.sections.localfile;
 
-import android.Manifest;
+import android.content.ContentResolver;
 import android.content.Context;
-import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.text.TextUtils;
+import android.text.format.Formatter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,12 +42,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.squareup.picasso.Picasso;
 
 import org.xbmc.kore.R;
+import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.ApiCallback;
@@ -51,25 +57,37 @@ import org.xbmc.kore.jsonrpc.method.Playlist;
 import org.xbmc.kore.jsonrpc.type.PlayerType;
 import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.ui.AbstractListFragment;
+import org.xbmc.kore.ui.BaseMediaActivity;
+import org.xbmc.kore.ui.OnBackPressedListener;
 import org.xbmc.kore.utils.CharacterDrawable;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
-import org.xbmc.kore.utils.Utils;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
- * Presents a list of files of different types (Video/Music)
+ * Files on the phone, to play on Kodi.
+ *
+ * The phone's storage is reached through folders the user adds with the system's folder picker, so the app needs no
+ * storage permission. The top level lists those folders, plus entries to add one and to pick single files (the
+ * folder picker can't add the Download folder itself, for example).
  */
-public class LocalMediaFileListFragment extends AbstractListFragment {
+public class LocalMediaFileListFragment extends AbstractListFragment implements OnBackPressedListener {
     private static final String TAG = LogUtils.makeLogTag(LocalMediaFileListFragment.class);
 
-    public static final String CURRENT_DIR_LOCATION = "currentDirLocation";
-    public static final String ROOT_PATH = "rootPath";
+    private static final String DIR_STACK = "dirStack";
+    private static final String[] PLAYABLE_TYPES = {"video/*", "audio/*", "image/*"};
+    private static final String[] CHILD_COLUMNS = {
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE
+    };
 
     private HttpApp http_app = null;
     private HostManager hostManager;
@@ -78,17 +96,27 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
      */
     private final Handler callbackHandler = new Handler(Looper.getMainLooper());
 
-    private String rootPath = null;
-    private LocalFileLocation currentDirLocation = null;
+    /** Folders entered, from an added folder down; empty on the top level */
+    private ArrayList<LocalFileLocation> dirStack = new ArrayList<>();
 
-    // Permission check callback
-    private final ActivityResultLauncher<String[]> filesPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissionsGranted -> {
-                // Call on refresh, which checks if premissions were granted and shows results
-                onRefresh();
-            });
+    /** Lists folders off the main thread; only the latest listing is shown */
+    private final ExecutorService lister = Executors.newSingleThreadExecutor();
+    private int listing = 0;
+
+    private final ActivityResultLauncher<Uri> addFolderLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::onFolderPicked);
+    private final ActivityResultLauncher<String[]> pickFilesLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::onFilesPicked);
 
     @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        if (context instanceof BaseMediaActivity)
+            ((BaseMediaActivity) context).setBackPressedListener(this);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         hostManager = HostManager.getInstance(requireContext());
@@ -100,45 +128,39 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
                  .show();
         }
 
-        Bundle args = getArguments();
-        rootPath = (args != null)?
-                   args.getString(ROOT_PATH) :
-                   (savedInstanceState != null) ?
-                   savedInstanceState.getString(ROOT_PATH) :
-                   Environment.getExternalStorageDirectory().getAbsolutePath();
-        if (rootPath != null && !rootPath.endsWith("/")) rootPath += "/";
-        currentDirLocation = (savedInstanceState != null) ?
-                             savedInstanceState.getParcelable(CURRENT_DIR_LOCATION) :
-                             new LocalFileLocation(".", rootPath, true);
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+        if (savedInstanceState != null) {
+            ArrayList<LocalFileLocation> saved = savedInstanceState.getParcelableArrayList(DIR_STACK);
+            if (saved != null) dirStack = saved;
+        }
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        if (checkReadStoragePermission(true))
-            browseDirectory(currentDirLocation);
+        show();
+    }
+
+    @Override
+    public void onDestroy() {
+        lister.shutdownNow();
+        super.onDestroy();
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putParcelable(CURRENT_DIR_LOCATION, currentDirLocation);
-        outState.putString(ROOT_PATH, rootPath);
+        outState.putParcelableArrayList(DIR_STACK, dirStack);
     }
 
     @Override
     public void onRefresh() {
-        if (checkReadStoragePermission(false)){
-            browseDirectory(currentDirLocation);
-        } else {
-            showStatusMessage(null, getString(R.string.read_storage_permission_denied));
-        }
+        show();
         hideRefreshAnimation();
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        return navigateToParentDir();
     }
 
     @Override
@@ -168,28 +190,31 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
     @Override
     public void onConnectionStatusNoResultsYet() {}
 
-    private boolean checkReadStoragePermission(boolean askIfNotGranted) {
-        String[] permissions = Utils.isTiramisuOrLater() ?
-                               new String[]{Manifest.permission.READ_MEDIA_AUDIO,
-                                            Manifest.permission.READ_MEDIA_VIDEO,
-                                            Manifest.permission.READ_MEDIA_IMAGES} :
-                               new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
-
-        boolean hasStoragePermission = Arrays.stream(permissions)
-                .allMatch(p -> ContextCompat.checkSelfPermission(requireContext(), p) == PackageManager.PERMISSION_GRANTED);
-
-        if (!hasStoragePermission && askIfNotGranted) {
-            filesPermissionLauncher.launch(permissions);
-        }
-        return hasStoragePermission;
-    }
-
     void handleFileSelect(LocalFileLocation f) {
-        // if selection is a directory, browse the the level below
-        if (f.isDirectory) {
-            browseDirectory(f);
-        } else {
-            playMediaFile(f, null);
+        switch (f.kind) {
+            case LocalFileLocation.PARENT:
+                navigateToParentDir();
+                break;
+            case LocalFileLocation.ADDED_FOLDER:
+                Uri tree = Uri.parse(f.fullPath);
+                Uri top = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+                dirStack.add(new LocalFileLocation(LocalFileLocation.DOCUMENT, f.fileName, top.toString(), true,
+                                                   DocumentsContract.Document.MIME_TYPE_DIR, null, null));
+                show();
+                break;
+            case LocalFileLocation.ADD_FOLDER:
+                addFolderLauncher.launch(null);
+                break;
+            case LocalFileLocation.PICK_FILES:
+                pickFilesLauncher.launch(PLAYABLE_TYPES);
+                break;
+            default:
+                if (f.isDirectory) {
+                    dirStack.add(f);
+                    show();
+                } else {
+                    playMediaFile(f, null);
+                }
         }
     }
 
@@ -198,42 +223,180 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
      * @return Whether it is possible to navigate
      */
     public boolean navigateToParentDir() {
-        if (isRootDirectory(currentDirLocation)) return false;
-
-        // Emulate a click on ..
-        LocalFileLocation selection = ((MediaPictureListAdapter) getAdapter()).getItem(0);
-        if (selection != null) handleFileSelect(selection);
+        if (dirStack.isEmpty()) return false;
+        dirStack.remove(dirStack.size() - 1);
+        show();
         return true;
     }
 
-    public boolean isRootDirectory(LocalFileLocation dir) {
-        return (dir.fullPath != null) && (dir.fullPath.equals(rootPath));
+    /** Lists the folder on top of the stack, or the top level */
+    private void show() {
+        final int thisListing = ++listing;
+        final Context context = requireContext().getApplicationContext();
+        final LocalFileLocation dir = dirStack.isEmpty() ? null : dirStack.get(dirStack.size() - 1);
+        final String addFolder = getString(R.string.local_files_add_folder),
+                addFolderDetails = getString(R.string.local_files_add_folder_details),
+                pickFiles = getString(R.string.local_files_pick_files),
+                pickFilesDetails = getString(R.string.local_files_pick_files_details);
+        lister.execute(() -> {
+            List<LocalFileLocation> items = null;
+            try {
+                if (dir == null) {
+                    items = topLevel(context);
+                    items.add(new LocalFileLocation(LocalFileLocation.ADD_FOLDER, addFolder, null, false, null,
+                                                    addFolderDetails, null));
+                    items.add(new LocalFileLocation(LocalFileLocation.PICK_FILES, pickFiles, null, false, null,
+                                                    pickFilesDetails, null));
+                } else {
+                    items = children(context, Uri.parse(dir.fullPath));
+                    items.add(0, new LocalFileLocation(LocalFileLocation.PARENT, "..", null, true, null, null, null));
+                }
+            } catch (Exception e) {
+                LogUtils.LOGW(TAG, "Couldn't list " + (dir == null ? "the added folders" : dir.fullPath) + ": " + e);
+            }
+            final List<LocalFileLocation> result = items;
+            callbackHandler.post(() -> {
+                if (thisListing != listing || !isAdded() || binding == null) return;
+                if (result == null) {
+                    ((MediaPictureListAdapter) getAdapter()).setFilelistItems(new ArrayList<>());
+                    showStatusMessage(null, getString(R.string.local_files_cant_open));
+                } else {
+                    ((MediaPictureListAdapter) getAdapter()).setFilelistItems(result);
+                }
+            });
+        });
     }
 
-    /**
-     * Gets and presents the files of the specified directory
-     * @param dir Directory to browse
-     */
-    private void browseDirectory(final LocalFileLocation dir) {
-        File[] files = (dir.fullPath == null) ? null : (new File(dir.fullPath)).listFiles();
-        if (files == null) {
-            showStatusMessage(null, String.format(getString(R.string.error_getting_source_info), "listFiles() failed"));
+    /** The added folders, by name */
+    private static List<LocalFileLocation> topLevel(Context context) {
+        List<LocalFileLocation> items = new ArrayList<>();
+        for (Uri tree : addedFolders(context)) {
+            String treeId = DocumentsContract.getTreeDocumentId(tree);
+            String name = displayName(context, DocumentsContract.buildDocumentUriUsingTree(tree, treeId));
+            if (TextUtils.isEmpty(name)) name = lastPart(treeId);
+            if (TextUtils.isEmpty(name)) name = treeId;
+            String where = folderPath(treeId);
+            items.add(new LocalFileLocation(LocalFileLocation.ADDED_FOLDER, name, tree.toString(), true,
+                                            DocumentsContract.Document.MIME_TYPE_DIR,
+                                            name.equals(where) ? null : where, null));
+        }
+        Collections.sort(items, (a, b) -> a.fileName.compareToIgnoreCase(b.fileName));
+        return items;
+    }
+
+    /** What's in a folder: folders first, then files, each by name */
+    private static List<LocalFileLocation> children(Context context, Uri dir) {
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(dir, DocumentsContract.getDocumentId(dir));
+        List<LocalFileLocation> folders = new ArrayList<>(), files = new ArrayList<>();
+        try (Cursor c = context.getContentResolver().query(childrenUri, CHILD_COLUMNS, null, null, null)) {
+            if (c == null) throw new IllegalStateException("No cursor for " + childrenUri);
+            while (c.moveToNext()) {
+                String id = c.getString(0), name = c.getString(1), mime = c.getString(2);
+                if (id == null || name == null) continue;
+                boolean isDir = DocumentsContract.Document.MIME_TYPE_DIR.equals(mime);
+                String uri = DocumentsContract.buildDocumentUriUsingTree(dir, id).toString();
+                String size = (isDir || c.isNull(3)) ? null : Formatter.formatShortFileSize(context, c.getLong(3));
+                (isDir ? folders : files).add(new LocalFileLocation(LocalFileLocation.DOCUMENT, name, uri, isDir,
+                                                                    mime, null, size));
+            }
+        }
+        Collections.sort(folders, (a, b) -> a.fileName.compareToIgnoreCase(b.fileName));
+        Collections.sort(files, (a, b) -> a.fileName.compareToIgnoreCase(b.fileName));
+        folders.addAll(files);
+        return folders;
+    }
+
+    private static String displayName(Context context, Uri uri) {
+        try (Cursor c = context.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME},
+                                                          null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (Exception e) {
+            LogUtils.LOGW(TAG, "No name for " + uri + ": " + e);
+        }
+        return null;
+    }
+
+    /** "primary:DCIM/Camera" -> "DCIM/Camera", other volumes keep their name: "1A2B-3C4D: Music" */
+    private static String folderPath(String treeId) {
+        int colon = treeId.indexOf(':');
+        if (colon < 0) return treeId;
+        String volume = treeId.substring(0, colon), path = treeId.substring(colon + 1);
+        return "primary".equals(volume) ? path : volume + ": " + path;
+    }
+
+    private static String lastPart(String treeId) {
+        String path = treeId.substring(treeId.indexOf(':') + 1);
+        int slash = path.lastIndexOf('/');
+        return (slash >= 0) ? path.substring(slash + 1) : path;
+    }
+
+    /** The folders the user added, in the order they were added */
+    static List<Uri> addedFolders(Context context) {
+        String saved = PreferenceManager.getDefaultSharedPreferences(context)
+                                        .getString(Settings.KEY_PREF_LOCAL_FOLDERS, "");
+        List<Uri> folders = new ArrayList<>();
+        for (String line : saved.split("\n")) {
+            if (!line.trim().isEmpty()) folders.add(Uri.parse(line.trim()));
+        }
+        return folders;
+    }
+
+    private static void saveFolders(Context context, List<Uri> folders) {
+        StringBuilder sb = new StringBuilder();
+        for (Uri folder : folders) sb.append(folder.toString()).append('\n');
+        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+        if (folders.isEmpty()) editor.remove(Settings.KEY_PREF_LOCAL_FOLDERS);
+        else editor.putString(Settings.KEY_PREF_LOCAL_FOLDERS, sb.toString());
+        editor.apply();
+    }
+
+    private void onFolderPicked(@Nullable Uri tree) {
+        if (tree == null || !isAdded()) return;
+        Context context = requireContext();
+        try {
+            context.getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            LogUtils.LOGW(TAG, "No lasting access to " + tree + ": " + e);
+            Toast.makeText(context, R.string.local_files_cant_add, Toast.LENGTH_LONG).show();
             return;
         }
-
-        currentDirLocation = dir;
-        Arrays.sort(files);
-        ArrayList<LocalFileLocation> file_list = new ArrayList<>();
-
-        // insert the parent directory as the first item in the list
-        if (dir.hasParent && !isRootDirectory(dir)) {
-            file_list.add(0, new LocalFileLocation("..", getParentDirectory(dir.fullPath), true));
+        List<Uri> folders = addedFolders(context);
+        if (!folders.contains(tree)) {
+            folders.add(tree);
+            saveFolders(context, folders);
         }
+        dirStack.clear();
+        show();
+    }
 
-        for (File file : files) {
-            file_list.add(new LocalFileLocation(file.getName(), file.getAbsolutePath(), file.isDirectory()));
+    private void removeFolder(LocalFileLocation folder) {
+        Context context = requireContext();
+        Uri tree = Uri.parse(folder.fullPath);
+        List<Uri> folders = addedFolders(context);
+        folders.remove(tree);
+        saveFolders(context, folders);
+        try {
+            context.getContentResolver().releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            // Already gone
+            LogUtils.LOGD(TAG, "Access to " + tree + " was already gone: " + e);
         }
-        ((MediaPictureListAdapter) getAdapter()).setFilelistItems(file_list);
+        show();
+    }
+
+    /** Files picked one by one: the first one plays, the others are queued after it */
+    private void onFilesPicked(List<Uri> uris) {
+        if (uris == null || uris.isEmpty() || !isAdded()) return;
+        ContentResolver resolver = requireContext().getContentResolver();
+        ArrayList<LocalFileLocation> picked = new ArrayList<>(uris.size());
+        for (Uri uri : uris) {
+            String name = displayName(requireContext(), uri);
+            if (TextUtils.isEmpty(name)) name = uri.getLastPathSegment();
+            picked.add(new LocalFileLocation(LocalFileLocation.DOCUMENT, name, uri.toString(), false,
+                                             resolver.getType(uri), null, null));
+        }
+        LocalFileLocation first = picked.remove(0);
+        playMediaFile(first, picked.isEmpty() ? null : picked);
     }
 
     /**
@@ -243,7 +406,7 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
     private void playMediaFile(final LocalFileLocation localFileLocation, ArrayList<LocalFileLocation> queuedFiles) {
         if (http_app == null) return;
 
-        http_app.addLocalFilePath(localFileLocation);
+        http_app.addUri(Uri.parse(localFileLocation.fullPath));
         String url = http_app.getLinkToFile();
 
         PlaylistType.Item item = new PlaylistType.Item();
@@ -274,7 +437,7 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
     private void queueMediaFile(final LocalFileLocation localFileLocation) {
         if (http_app == null) return;
 
-        http_app.addLocalFilePath(localFileLocation);
+        http_app.addUri(Uri.parse(localFileLocation.fullPath));
         String url = http_app.getLinkToFile();
 
         final HostConnection connection = hostManager.getConnection();
@@ -333,47 +496,6 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
 
     }
 
-    /**
-     * return the path of the parent based on path
-     * @param path of the current media file
-     * @return path of the parent
-     */
-    public static String getParentDirectory(final String path) {
-        String p = path;
-        // windows / unix style
-        String pathSymbol = (path.contains("\\")) ? "\\" : "/";
-
-        // if path ends with /, remove it before removing the directory name
-        if (path.endsWith(pathSymbol)) {
-            p = path.substring(0, path.length() - 1);
-        }
-
-        if (p.lastIndexOf(pathSymbol) != -1) {
-            p = p.substring(0, p.lastIndexOf(pathSymbol));
-        }
-        p = p + pathSymbol;            // add it back to make it look like path
-        return p;
-    }
-
-    /**
-     * return the filename of a given path, if path is a directory, return directory name
-     * @param path of the current file
-     * @return filename or directory name
-     */
-    public static String getFilenameFromPath(final String path) {
-        String p = path;
-        // windows / unix style
-        String pathSymbol = (path.contains("\\")) ? "\\" : "/";
-        // if path ends with /, remove it
-        if (path.endsWith(pathSymbol)) {
-            p = path.substring(0, path.length() - 1);
-        }
-        if (p.lastIndexOf(pathSymbol) != -1) {
-            p = p.substring(p.lastIndexOf(pathSymbol)+1);
-        }
-        return p;
-    }
-
     private class MediaPictureListAdapter extends RecyclerView.Adapter<ViewHolder> {
 
         Context ctx;
@@ -387,34 +509,44 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
             @Override
             public void onClick(View v) {
                 final int position = (Integer)v.getTag();
-                if (fileLocationItems != null) {
-                    final LocalFileLocation loc = fileLocationItems.get(position);
-                    if (!loc.isDirectory) {
-                        final PopupMenu popupMenu = new PopupMenu(getActivity(), v);
-                        popupMenu.getMenuInflater().inflate(R.menu.local_file_list_item, popupMenu.getMenu());
-                        popupMenu.setOnMenuItemClickListener(item -> {
-                            int itemId = item.getItemId();
-                            if (itemId == R.id.action_queue_item) {
-                                queueMediaFile(loc);
-                                return true;
-                            } else if (itemId == R.id.action_play_item) {
-                                playMediaFile(loc, null);
-                                return true;
-                            } else if (itemId == R.id.action_play_from_this_item) {
-                                ArrayList<LocalFileLocation> queuedFiles = new ArrayList<>(fileLocationItems.size());
-                                LocalFileLocation fl;
-                                for (int i = position + 1; i < fileLocationItems.size(); i++) {
-                                    fl = fileLocationItems.get(i);
-                                    if (!fl.isDirectory) queuedFiles.add(fl);
-                                }
-                                // start playing the selected one, then queue the rest
-                                playMediaFile(loc, queuedFiles);
-                                return true;
+                if (fileLocationItems == null || position >= fileLocationItems.size()) return;
+                final LocalFileLocation loc = fileLocationItems.get(position);
+                if (loc.kind == LocalFileLocation.ADDED_FOLDER) {
+                    final PopupMenu popupMenu = new PopupMenu(getActivity(), v);
+                    popupMenu.getMenuInflater().inflate(R.menu.local_folder_item, popupMenu.getMenu());
+                    popupMenu.setOnMenuItemClickListener(item -> {
+                        if (item.getItemId() == R.id.action_remove_folder) {
+                            removeFolder(loc);
+                            return true;
+                        }
+                        return false;
+                    });
+                    popupMenu.show();
+                } else if (loc.isFile()) {
+                    final PopupMenu popupMenu = new PopupMenu(getActivity(), v);
+                    popupMenu.getMenuInflater().inflate(R.menu.local_file_list_item, popupMenu.getMenu());
+                    popupMenu.setOnMenuItemClickListener(item -> {
+                        int itemId = item.getItemId();
+                        if (itemId == R.id.action_queue_item) {
+                            queueMediaFile(loc);
+                            return true;
+                        } else if (itemId == R.id.action_play_item) {
+                            playMediaFile(loc, null);
+                            return true;
+                        } else if (itemId == R.id.action_play_from_this_item) {
+                            ArrayList<LocalFileLocation> queuedFiles = new ArrayList<>(fileLocationItems.size());
+                            LocalFileLocation fl;
+                            for (int i = position + 1; i < fileLocationItems.size(); i++) {
+                                fl = fileLocationItems.get(i);
+                                if (fl.isFile()) queuedFiles.add(fl);
                             }
-                            return false;
-                        });
-                        popupMenu.show();
-                    }
+                            // start playing the selected one, then queue the rest
+                            playMediaFile(loc, queuedFiles);
+                            return true;
+                        }
+                        return false;
+                    });
+                    popupMenu.show();
                 }
             }
         };
@@ -442,14 +574,8 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
             notifyDataSetChanged();
         }
 
-        public List<LocalFileLocation> getFileItemList() {
-            if (fileLocationItems == null)
-                return new ArrayList<>();
-            return new ArrayList<>(fileLocationItems);
-        }
-
         public LocalFileLocation getItem(int position) {
-            if (fileLocationItems == null) {
+            if (fileLocationItems == null || position < 0 || position >= fileLocationItems.size()) {
                 return null;
             } else {
                 return fileLocationItems.get(position);
@@ -461,7 +587,7 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View view = LayoutInflater.from(ctx)
                                         .inflate(resource, parent, false);
-            return new ViewHolder(view, getContext(), hostManager, artWidth, artHeight, itemMenuClickListener);
+            return new ViewHolder(view, getContext(), artWidth, artHeight, itemMenuClickListener);
         }
 
         @Override
@@ -494,16 +620,14 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
         TextView details;
         TextView sizeDuration;
         ImageView contextMenu;
-        HostManager hostManager;
         int artWidth;
         int artHeight;
         Context context;
 
-        ViewHolder(View itemView, Context context, HostManager hostManager, int artWidth, int artHeight,
+        ViewHolder(View itemView, Context context, int artWidth, int artHeight,
                    View.OnClickListener itemMenuClickListener) {
             super(itemView);
             this.context = context;
-            this.hostManager = hostManager;
             this.artWidth = artWidth;
             this.artHeight = artHeight;
             art = itemView.findViewById(R.id.art);
@@ -520,21 +644,25 @@ public class LocalMediaFileListFragment extends AbstractListFragment {
             setViewText(sizeDuration, fileLocation.sizeDuration);
 
             CharacterDrawable avatarDrawable = UIUtils.getCharacterAvatar(context, fileLocation.fileName);
-            File file_path = new File(fileLocation.fullPath);
-
-            Picasso.get()
-                   .load(file_path)
-                   .placeholder(avatarDrawable)
-                   .resize(artWidth, artHeight)
-                   .centerCrop()
-                   .into(art);
+            Picasso.get().cancelRequest(art);
+            String mimeType = fileLocation.getMimeType();
+            if (fileLocation.isFile() && mimeType != null && mimeType.startsWith("image/")) {
+                Picasso.get()
+                       .load(Uri.parse(fileLocation.fullPath))
+                       .placeholder(avatarDrawable)
+                       .resize(artWidth, artHeight)
+                       .centerCrop()
+                       .into(art);
+            } else {
+                art.setImageDrawable(avatarDrawable);
+            }
 
             // For the popup menu
-            if (fileLocation.isDirectory) {
-                contextMenu.setVisibility(View.GONE);
-            } else {
+            if (fileLocation.isFile() || fileLocation.kind == LocalFileLocation.ADDED_FOLDER) {
                 contextMenu.setVisibility(View.VISIBLE);
                 contextMenu.setTag(position);
+            } else {
+                contextMenu.setVisibility(View.GONE);
             }
         }
 

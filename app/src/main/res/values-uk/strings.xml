@@ -819,4 +819,13 @@
         <item>Короткочасний сніг</item>
         <item>Місцями грозові зливи</item>
     </string-array>
+
+    <!-- Local Files through the system folder picker -->
+    <string name="local_files_add_folder">Додати теку…</string>
+    <string name="local_files_add_folder_details">Music, Movies, DCIM чи будь-яка інша тека</string>
+    <string name="local_files_pick_files">Вибрати файли…</string>
+    <string name="local_files_pick_files_details">Окремі файли, наприклад із Завантажень</string>
+    <string name="local_files_remove_folder">Прибрати зі списку</string>
+    <string name="local_files_cant_open">Не вдається відкрити цю теку. Якщо її перемістили чи видалили, приберіть її зі списку й додайте знову.</string>
+    <string name="local_files_cant_add">Не вдалося отримати доступ до цієї теки</string>
 </resources>

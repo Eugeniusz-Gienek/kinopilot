@@ -32,7 +32,7 @@ public class LocalFileActivity extends BaseMediaActivity {
 
     @Override
     protected Fragment createFragment() {
-        return new LocalFileListFragment();
+        return new LocalMediaFileListFragment();
     }
 }
 

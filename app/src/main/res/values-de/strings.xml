@@ -789,4 +789,13 @@
         <item>Schneeschauer</item>
         <item>Vereinzelte Gewitterschauer</item>
     </string-array>
+
+    <!-- Local Files through the system folder picker -->
+    <string name="local_files_add_folder">Ordner hinzufügen…</string>
+    <string name="local_files_add_folder_details">Music, Movies, DCIM oder ein beliebiger anderer Ordner</string>
+    <string name="local_files_pick_files">Dateien auswählen…</string>
+    <string name="local_files_pick_files_details">Einzelne Dateien, zum Beispiel aus Downloads</string>
+    <string name="local_files_remove_folder">Aus der Liste entfernen</string>
+    <string name="local_files_cant_open">Dieser Ordner lässt sich nicht öffnen. Wurde er verschoben oder gelöscht, entferne ihn aus der Liste und füge ihn neu hinzu.</string>
+    <string name="local_files_cant_add">Kein Zugriff auf diesen Ordner</string>
 </resources>

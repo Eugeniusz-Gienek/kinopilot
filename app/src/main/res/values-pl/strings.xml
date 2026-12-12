@@ -846,4 +846,13 @@
         <item>Przelotne opady śniegu</item>
         <item>Lokalne burze z deszczem</item>
     </string-array>
+
+    <!-- Local Files through the system folder picker -->
+    <string name="local_files_add_folder">Dodaj folder…</string>
+    <string name="local_files_add_folder_details">Music, Movies, DCIM albo dowolny inny folder</string>
+    <string name="local_files_pick_files">Wybierz pliki…</string>
+    <string name="local_files_pick_files_details">Pojedyncze pliki, na przykład z Pobranych</string>
+    <string name="local_files_remove_folder">Usuń z listy</string>
+    <string name="local_files_cant_open">Nie można otworzyć tego folderu. Jeśli został przeniesiony lub usunięty, usuń go z listy i dodaj ponownie.</string>
+    <string name="local_files_cant_add">Nie udało się uzyskać dostępu do tego folderu</string>
 </resources>

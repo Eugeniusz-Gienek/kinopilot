@@ -166,6 +166,9 @@ public class Settings {
     public static final String KEY_PREF_CURRENT_HOST_ID = "current_host_id";
     public static final int DEFAULT_PREF_CURRENT_HOST_ID = -1;
 
+    // Folders added to Local Files, one content:// tree URI per line. The access to them belongs to this phone
+    public static final String KEY_PREF_LOCAL_FOLDERS = "pref_local_folders";
+
     public static final String KEY_PREF_REMOTE_BAR_ITEMS = "pref_remote_bar_items";
     public static String getRemoteBarItemsPrefKey(int hostId) {
         return Settings.KEY_PREF_REMOTE_BAR_ITEMS + hostId;

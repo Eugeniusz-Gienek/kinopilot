@@ -400,7 +400,8 @@ public final class SettingsBackup {
     /** Settings that only make sense on this phone: never exported, never replaced */
     @VisibleForTesting
     static boolean isDeviceOnly(String key) {
-        return Settings.KEY_PREF_CURRENT_HOST_ID.equals(key);
+        // Local Files folders: Android's permission to read them stays on the phone that added them
+        return Settings.KEY_PREF_CURRENT_HOST_ID.equals(key) || Settings.KEY_PREF_LOCAL_FOLDERS.equals(key);
     }
 
     @VisibleForTesting
