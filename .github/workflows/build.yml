@@ -35,8 +35,24 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build, lint and unit tests
-        run: ./gradlew --no-daemon assembleRelease lintRelease testDebugUnitTest
+      # Robolectric downloads an Android jar from Maven Central while the tests run, which sometimes fails:
+      # keep it between runs
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
+          restore-keys: robolectric-
+
+      - name: Build and lint
+        run: ./gradlew --no-daemon assembleRelease lintRelease
+
+      - name: Unit tests
+        run: |
+          ./gradlew --no-daemon testDebugUnitTest && exit 0
+          # Once more, in case only the download failed
+          echo "::warning::Unit tests failed, trying once more"
+          sleep 20
+          ./gradlew --no-daemon testDebugUnitTest
 
       - name: Upload lint report
         if: failure()
