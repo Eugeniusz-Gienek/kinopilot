@@ -42,3 +42,6 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# Keep file names and line numbers, so crash details point at real lines
+-keepattributes SourceFile,LineNumberTable

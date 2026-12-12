@@ -820,4 +820,10 @@
     <string name="weather_status_not_fetched">Chosen, but Kodi hasn\'t got any weather from it. It may need setting up on Kodi.</string>
     <string name="weather_status_fix">Fix</string>
     <string name="weather_status_change">Change</string>
+
+    <!-- Crash details shown on the next start -->
+    <string name="crash_title">Kinopilot crashed last time</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_share">Share</string>
+    <string name="crash_copied">Copied to clipboard</string>
 </resources>
