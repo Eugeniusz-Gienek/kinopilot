@@ -1,1 +1,1 @@
-Queue instead of wiping the playlist, file previews, playback details and more
+Queue instead of wiping Kodi's playlist, file previews, playback details & more
