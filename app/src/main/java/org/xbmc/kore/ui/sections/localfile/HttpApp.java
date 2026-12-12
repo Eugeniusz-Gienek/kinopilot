@@ -1,17 +1,21 @@
 package org.xbmc.kore.ui.sections.localfile;
 
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
+import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 
 import org.xbmc.kore.utils.LogUtils;
 
+import java.io.ByteArrayInputStream;
+import java.io.Closeable;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.InputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.InetAddress;
@@ -65,6 +69,8 @@ public class HttpApp extends NanoHTTPD {
 
     private final Response forbidden = newFixedLengthResponse(Response.Status.FORBIDDEN, "", "");
 
+    private static final String TAG = LogUtils.makeLogTag(HttpApp.class);
+
     @Override
     public Response serve(IHTTPSession session) {
 
@@ -77,36 +83,117 @@ public class HttpApp extends NanoHTTPD {
             return forbidden;
         }
 
-        InputStream is;
-        String mimeType;
+        Uri uri;
         try {
-            if (params.containsKey("uri")) {
-                int uri_number = Integer.parseInt(params.get("uri").get(0));
-                if (uri_number < 0 || uri_number >= localUriList.size()) return forbidden;
-                Uri uri = localUriList.get(uri_number);
-
-                try {
-                    // ensure that we can read the URI's content, even if the component
-                    // that originally provided this permission has died. Files in an added folder don't need it,
-                    // the folder's own permission covers them
-                    context.grantUriPermission(context.getPackageName(), uri,
-                                               Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (SecurityException e) {
-                    LogUtils.LOGW(LogUtils.makeLogTag(HttpApp.class), e.toString());
-                }
-
-                is = context.getContentResolver().openInputStream(uri);
-                mimeType = context.getContentResolver().getType(uri);
-                if (is == null) return forbidden;
-            } else {
-                return forbidden;
-            }
-        } catch (FileNotFoundException | SecurityException | NumberFormatException e) {
-            LogUtils.LOGW(LogUtils.makeLogTag(HttpApp.class), e.toString());
+            List<String> number = params.get("uri");
+            if (number == null || number.isEmpty()) return forbidden;
+            int uri_number = Integer.parseInt(number.get(0));
+            if (uri_number < 0 || uri_number >= localUriList.size()) return forbidden;
+            uri = localUriList.get(uri_number);
+        } catch (NumberFormatException e) {
             return forbidden;
         }
 
-        return newChunkedResponse(Response.Status.OK, mimeType, is);
+        try {
+            // ensure that we can read the URI's content, even if the component
+            // that originally provided this permission has died. Files in an added folder don't need it,
+            // the folder's own permission covers them
+            context.grantUriPermission(context.getPackageName(), uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            LogUtils.LOGW(TAG, e.toString());
+        }
+
+        ContentResolver resolver = context.getContentResolver();
+        String mimeType;
+        ParcelFileDescriptor pfd;
+        try {
+            mimeType = resolver.getType(uri);
+            pfd = resolver.openFileDescriptor(uri, "r");
+        } catch (FileNotFoundException | SecurityException | IllegalArgumentException e) {
+            LogUtils.LOGW(TAG, "Can't open " + uri + ": " + e);
+            return forbidden;
+        }
+        if (pfd == null) return forbidden;
+
+        boolean head = Method.HEAD.equals(session.getMethod());
+        long size = pfd.getStatSize();
+        FileInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd);
+
+        if (size < 0) {
+            // Not a plain file (a pipe from another app, say): no size, no seeking, send it as it comes
+            if (head) {
+                closeQuietly(in);
+                return newFixedLengthResponse(Response.Status.OK, mimeType, new ByteArrayInputStream(new byte[0]), 0);
+            }
+            return newChunkedResponse(Response.Status.OK, mimeType, in);
+        }
+
+        // The size and byte ranges let Kodi seek, and read files that keep their index at the end, like MP4s
+        // recorded by phones. Without them Kodi gives up on those.
+        long start = 0, end = size - 1;
+        boolean partial = false;
+        String range = session.getHeaders().get("range");
+        if (range != null && range.startsWith("bytes=")) {
+            String spec = range.substring("bytes=".length());
+            int comma = spec.indexOf(',');
+            if (comma >= 0) spec = spec.substring(0, comma);
+            spec = spec.trim();
+            int dash = spec.indexOf('-');
+            try {
+                if (dash > 0) {
+                    start = Long.parseLong(spec.substring(0, dash).trim());
+                    String last = spec.substring(dash + 1).trim();
+                    if (!last.isEmpty()) end = Math.min(Long.parseLong(last), size - 1);
+                    partial = true;
+                } else if (dash == 0) {
+                    start = Math.max(0, size - Long.parseLong(spec.substring(1).trim()));
+                    partial = true;
+                }
+            } catch (NumberFormatException e) {
+                // A range we can't read: send the whole file
+                start = 0;
+                end = size - 1;
+                partial = false;
+            }
+            if (partial && (start >= size || start > end)) {
+                closeQuietly(in);
+                Response r = newFixedLengthResponse(Response.Status.RANGE_NOT_SATISFIABLE, mimeType,
+                                                    new ByteArrayInputStream(new byte[0]), 0);
+                r.addHeader("Content-Range", "bytes */" + size);
+                return r;
+            }
+        }
+
+        long length = end - start + 1;
+        Response.Status status = partial ? Response.Status.PARTIAL_CONTENT : Response.Status.OK;
+        Response r;
+        if (head) {
+            // Headers only, with the length the body would have
+            closeQuietly(in);
+            r = newFixedLengthResponse(status, mimeType, new ByteArrayInputStream(new byte[0]), length);
+        } else {
+            if (start > 0) {
+                try {
+                    in.getChannel().position(start);
+                } catch (IOException e) {
+                    LogUtils.LOGW(TAG, "Can't seek in " + uri + ": " + e);
+                    closeQuietly(in);
+                    return newFixedLengthResponse(Response.Status.INTERNAL_ERROR, mimeType,
+                                                  new ByteArrayInputStream(new byte[0]), 0);
+                }
+            }
+            r = newFixedLengthResponse(status, mimeType, in, length);
+        }
+        r.addHeader("Accept-Ranges", "bytes");
+        if (partial) r.addHeader("Content-Range", "bytes " + start + "-" + end + "/" + size);
+        return r;
+    }
+
+    private static void closeQuietly(Closeable c) {
+        try {
+            c.close();
+        } catch (IOException ignored) {
+        }
     }
 
     public void addUri(Uri uri) {
