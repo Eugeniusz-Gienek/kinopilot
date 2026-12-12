@@ -147,7 +147,7 @@ public class MusicActivity extends BaseMediaActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         // If we are showing episode or show details in portrait, clear selected and show action bar
         if (selectedAlbumId != -1) {
             selectedAlbumId = -1;
@@ -166,7 +166,7 @@ public class MusicActivity extends BaseMediaActivity
         updateActionBar(getActionBarTitle(), selectedArtistId != -1 ||
                                              selectedGenreId != -1 ||
                                              selectedMusicVideoId != -1);
-        super.onBackPressed();
+        return super.handleBack();
     }
 
     public void onArtistSelected(AbstractFragment.DataHolder dataHolder, ImageView sharedImageView) {

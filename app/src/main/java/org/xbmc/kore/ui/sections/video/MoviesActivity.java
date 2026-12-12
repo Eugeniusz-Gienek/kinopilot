@@ -90,7 +90,7 @@ public class MoviesActivity extends BaseMediaActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         // If we are showing movie details in portrait, clear selected and show action bar
         if (selectedMovieId != -1) {
             selectedMovieId = -1;
@@ -98,7 +98,7 @@ public class MoviesActivity extends BaseMediaActivity
             updateActionBar(getActionBarTitle(), false);
         }
 
-        super.onBackPressed();
+        return super.handleBack();
     }
 
     /**

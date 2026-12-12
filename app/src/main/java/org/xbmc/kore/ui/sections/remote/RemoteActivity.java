@@ -92,6 +92,12 @@ public class RemoteActivity
     private ActivityRemoteBinding binding;
 
     @Override
+    protected boolean drawsBehindSystemBars() {
+        // Insets are handled in onCreate
+        return true;
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 

@@ -112,14 +112,14 @@ public class AddonsActivity extends BaseMediaActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         // If we are showing details in portrait, clear selected and show action bar
         if (selectedAddonId != null) {
             selectedAddonId = null;
             selectedAddonTitle = null;
             updateActionBar(getActionBarTitle(), false);
         }
-        super.onBackPressed();
+        return super.handleBack();
     }
 
     /**

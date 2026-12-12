@@ -26,6 +26,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.ImageView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -97,6 +98,19 @@ public abstract class BaseMediaActivity
 
         binding = ActivityGenericMediaBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // Back: this screen first (handleBack), then the system's usual back. Added with the lifecycle, so it's
+        // asked before the fragment back stack, like onBackPressed() used to be. Android 16 doesn't call
+        // onBackPressed() anymore.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (handleBack()) return;
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
 
         // Set up the drawer.
         navigationDrawerFragment = (NavigationDrawerFragment)getSupportFragmentManager()
@@ -236,17 +250,13 @@ public abstract class BaseMediaActivity
         fragmentBackListener = listener;
     }
 
-    @Override
-    public void onBackPressed() {
+    /**
+     * Back was pressed. Returns true if it's been dealt with here, otherwise the system goes back as usual: pops
+     * the fragment back stack or closes the screen. Subclasses that do something first then call this.
+     */
+    protected boolean handleBack() {
         // tell fragment to move up one directory
-        if (fragmentBackListener != null) {
-            boolean handled = fragmentBackListener.onBackPressed();
-            if (!handled)
-                super.onBackPressed();
-        } else {
-            super.onBackPressed();
-        }
-
+        return fragmentBackListener != null && fragmentBackListener.onBackPressed();
     }
 
     /**

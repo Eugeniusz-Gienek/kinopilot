@@ -122,7 +122,7 @@ public class PVRActivity extends BaseMediaActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         boolean handled = false;
         // If we are showing details in portrait, clear selected and show action bar
         if (selectedChannelId != -1) {
@@ -140,8 +140,7 @@ public class PVRActivity extends BaseMediaActivity
                 handled = fragment.onBackPressed();
             }
         }
-        if (!handled)
-            super.onBackPressed();
+        return handled || super.handleBack();
     }
 
     /**

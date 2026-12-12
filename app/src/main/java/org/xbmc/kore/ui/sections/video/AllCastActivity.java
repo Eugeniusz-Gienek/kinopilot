@@ -127,7 +127,7 @@ public class AllCastActivity extends BaseActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case android.R.id.home:
-                super.onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return true;
             default:
                 break;

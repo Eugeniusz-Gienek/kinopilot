@@ -19,12 +19,14 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.color.DynamicColors;
 
 import org.xbmc.kore.Settings;
+import org.xbmc.kore.utils.SystemBars;
 import org.xbmc.kore.utils.UIUtils;
 import org.xbmc.kore.utils.Utils;
 
@@ -63,5 +65,20 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         UIUtils.tintSystemBars(this);
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        if (!drawsBehindSystemBars())
+            SystemBars.keepClear(this);
+    }
+
+    /**
+     * True for screens that lay themselves out behind the status and navigation bars. The others are kept
+     * clear of the bars, see {@link SystemBars}.
+     */
+    protected boolean drawsBehindSystemBars() {
+        return false;
     }
 }

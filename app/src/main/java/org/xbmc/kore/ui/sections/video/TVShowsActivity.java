@@ -100,9 +100,9 @@ public class TVShowsActivity extends BaseMediaActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         updateActionBar();
-        super.onBackPressed();
+        return super.handleBack();
     }
 
     /**
