@@ -71,6 +71,12 @@ android {
             enableSplit = false
         }
     }
+
+    // No dependency report in the APK signing block: it's encrypted with a key of Google's, nobody else can read
+    // it, and F-Droid refuses APKs that carry it. Bundles for Google Play keep it.
+    dependenciesInfo {
+        includeInApk = false
+    }
     namespace 'org.xbmc.kore'
 
 }
