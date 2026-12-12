@@ -155,7 +155,8 @@ public class Settings {
             USE_HW_VOL_KEYS_WHEN_IN_FOREGROUND = "when_in_foreground";
 
     public static final String KEY_PREF_USE_HW_VOL_KEYS = "pref_use_hw_vol_keys";
-    public static final String DEFAULT_PREF_USE_HW_VOL_KEYS = USE_HW_VOL_KEYS_NEVER;
+    // Volume keys control Kodi by default (system volume bar in the background, volume popup in the app)
+    public static final String DEFAULT_PREF_USE_HW_VOL_KEYS = USE_HW_VOL_KEYS_ALWAYS;
 
     // Vibrate on remote button press
     public static final String KEY_PREF_VIBRATE_REMOTE_BUTTONS = "pref_vibrate_remote_buttons";

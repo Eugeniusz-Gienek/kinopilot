@@ -36,7 +36,7 @@
             android:title="@string/use_hardware_volume_keys"
             android:entries="@array/use_hw_vol_keys_array"
             android:entryValues="@array/use_hw_vol_keys_array_values_array"
-            android:defaultValue="never"
+            android:defaultValue="always"
             app:singleLineTitle="false"/>
 
         <SwitchPreferenceCompat
