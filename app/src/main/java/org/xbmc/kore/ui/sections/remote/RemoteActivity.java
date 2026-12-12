@@ -30,6 +30,7 @@ import android.view.WindowManager;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
 import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -91,6 +92,10 @@ public class RemoteActivity
 
     private ActivityRemoteBinding binding;
 
+    private static Insets barInsets(WindowInsetsCompat windowInsets) {
+        return windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+    }
+
     @Override
     protected boolean drawsBehindSystemBars() {
         // Insets are handled in onCreate
@@ -119,25 +124,48 @@ public class RemoteActivity
         binding = ActivityRemoteBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Set activity to full screen and protect the top app bar and the content from the top/bottom insets
+        // Set activity to full screen and protect the top app bar and the content from the system bars. In landscape
+        // the navigation bar (and a camera cutout) can be at a side, so the sides count too.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.defaultToolbar, (v, windowInsets) -> {
+            Insets bars = barInsets(windowInsets);
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            mlp.topMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
+            mlp.topMargin = bars.top;
+            mlp.leftMargin = bars.left;
+            mlp.rightMargin = bars.right;
             v.setLayoutParams(mlp);
             return windowInsets;
         });
 
-        OnApplyWindowInsetsListener bottomInsetsListener = (v, windowInsets) -> {
+        OnApplyWindowInsetsListener contentInsetsListener = (v, windowInsets) -> {
+            Insets bars = barInsets(windowInsets);
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            mlp.bottomMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            mlp.bottomMargin = bars.bottom;
+            mlp.leftMargin = bars.left;
+            mlp.rightMargin = bars.right;
             v.setLayoutParams(mlp);
             return windowInsets;
         };
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.pager, bottomInsetsListener);
-        ViewCompat.setOnApplyWindowInsetsListener(binding.navigationDrawer, bottomInsetsListener);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.pager, contentInsetsListener);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.pagerIndicator, (v, windowInsets) -> {
+            Insets bars = barInsets(windowInsets);
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            mlp.leftMargin = bars.left;
+            mlp.rightMargin = bars.right;
+            v.setLayoutParams(mlp);
+            return windowInsets;
+        });
+        // The drawer ignores side margins, so its content is padded instead
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navigationDrawer, (v, windowInsets) -> {
+            Insets bars = barInsets(windowInsets);
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            mlp.bottomMargin = bars.bottom;
+            v.setLayoutParams(mlp);
+            v.setPadding(bars.left, v.getPaddingTop(), bars.right, v.getPaddingBottom());
+            return windowInsets;
+        });
 
         // Set up the drawer.
         navigationDrawerFragment = (NavigationDrawerFragment) getSupportFragmentManager()
