@@ -1,0 +1,12 @@
+Categories:
+  - Multimedia
+  - Remote Controller
+License: Apache-2.0
+AuthorName: Eugeniusz-Gienek
+SourceCode: https://github.com/Eugeniusz-Gienek/kinopilot
+IssueTracker: https://github.com/Eugeniusz-Gienek/kinopilot/issues
+Changelog: https://github.com/Eugeniusz-Gienek/kinopilot/releases
+
+AutoName: Kinopilot
+
+AllowedAPKSigningKeys: f3f0454259c55b57ee6a0a313e79c4f00a81be7389b0ef2c751da81cca3b2baf
