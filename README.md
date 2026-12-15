@@ -31,6 +31,7 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases). If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you:
 
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopilot)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://eugeniusz-gienek.github.io/kinopilot/fdroid/repo?fingerprint=C999584EADFD131230D4F513F1496D2922AF21FD23FB5091BBE56EF3BE7CDBDF)
 
 There's also an F-Droid repository with the same APKs, for F-Droid and the other apps that read F-Droid repos. [Open it on your phone](https://eugeniusz-gienek.github.io/kinopilot/fdroid/repo?fingerprint=C999584EADFD131230D4F513F1496D2922AF21FD23FB5091BBE56EF3BE7CDBDF), or add it in the app under Settings → Repositories:
 
