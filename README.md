@@ -1,3 +1,4 @@
+[![Build App](https://github.com/Eugeniusz-Gienek/kinopilot/actions/workflows/build.yml/badge.svg)](https://github.com/Eugeniusz-Gienek/kinopilot/actions/workflows/build.yml)
 # Kinopilot – remote for Kodi
 
 Kinopilot is a remote for [Kodi](https://kodi.tv)® on Android. It's based on [Kore](https://github.com/xbmc/Kore), the official Kodi remote, keeps everything Kore does and adds a lot on top.
