@@ -5,6 +5,14 @@ Kinopilot is a remote for [Kodi](https://kodi.tv)® on Android. It's based on [K
 
 The thing that started it: in Kore (and in other remotes), one careless tap on a file in Files replaces the whole playlist. In Kinopilot you choose: add to queue, play next or play now.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="Files with previews and an A–Z strip">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="Weather">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Side menu">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Music videos by tag">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="Settings">
+</p>
+
 ## What's different from Kore
 
 **Files**
