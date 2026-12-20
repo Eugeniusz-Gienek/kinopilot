@@ -505,6 +505,9 @@
     <string name="style_filename">Nur Dateiname</string>
     <string name="pref_show_letter_index_title">A–Z-Leiste zum schnellen Scrollen</string>
     <string name="pref_show_letter_index_summary">Rechts bei langen Listen, sortiert nach Name, Titel oder Interpret</string>
+    <string name="pref_band_names_title">Bandnamen zwischen den Gruppen</string>
+    <string name="pref_band_names_summary">In nach Interpret sortierten Listen, beim Scrollen oben angeheftet. Die Band ist der erste Interpret in den Tags (ohne Gäste nach „feat.“); Dateien ohne Interpret-Tags werden nach Namen wie „Bandname - Songtitel“ gruppiert.</string>
+    <string name="unknown_artist">Unbekannter Interpret</string>
     <string name="pref_show_filter_title">Filter-Schaltfläche in der Symbolleiste</string>
     <string name="pref_category_files_video">Dateien: Video</string>
     <string name="pref_category_files_music">Dateien: Musik</string>

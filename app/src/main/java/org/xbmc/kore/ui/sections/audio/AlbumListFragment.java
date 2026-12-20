@@ -34,8 +34,10 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 import androidx.preference.PreferenceManager;
 
 import org.xbmc.kore.R;
@@ -49,9 +51,14 @@ import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.ui.AbstractCursorListFragment;
 import org.xbmc.kore.ui.AbstractInfoFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
+import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
+import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.MediaPlayerUtils;
 import org.xbmc.kore.utils.UIUtils;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Fragment that presents the albums list
@@ -72,6 +79,9 @@ public class AlbumListFragment extends AbstractCursorListFragment {
     // Activity listener
     private OnAlbumSelectedListener listenerActivity;
 
+    private BandHeaderDecoration bandHeaders;
+    private Cursor shownCursor;
+
     @Override
     protected String getListSyncType() { return LibrarySyncService.SYNC_ALL_MUSIC; }
 
@@ -84,6 +94,73 @@ public class AlbumListFragment extends AbstractCursorListFragment {
         }
 
         return super.onCreateView(inflater, container, savedInstanceState);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        bandHeaders = new BandHeaderDecoration(binding.list);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Picks up the setting, if it was just changed
+        showBandNames();
+    }
+
+    @Override
+    public void onDestroyView() {
+        bandHeaders = null;
+        shownCursor = null;
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onLoadFinished(@NonNull Loader<Cursor> cursorLoader, Cursor cursor) {
+        super.onLoadFinished(cursorLoader, cursor);
+        shownCursor = cursor;
+        showBandNames();
+    }
+
+    @Override
+    public void onLoaderReset(@NonNull Loader<Cursor> cursorLoader) {
+        shownCursor = null;
+        if (bandHeaders != null) bandHeaders.setGroups(null);
+        super.onLoaderReset(cursorLoader);
+    }
+
+    private static boolean sortedByArtist(int sortOrder) {
+        return sortOrder == Settings.SORT_BY_ARTIST || sortOrder == Settings.SORT_BY_ARTIST_YEAR;
+    }
+
+    /**
+     * Band names between the groups, when sorted by artist and the setting is on. Not on one artist's albums,
+     * which would all be one group.
+     */
+    private void showBandNames() {
+        if (bandHeaders == null || !isAdded()) return;
+        int sortOrder = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                                         .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER,
+                                                 Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
+        Cursor cursor = shownCursor;
+        if (cursor == null || cursor.isClosed() || artistId != -1 || !sortedByArtist(sortOrder) ||
+            !Settings.showBandNames(requireContext())) {
+            bandHeaders.setGroups(null);
+            return;
+        }
+        String unknown = getString(R.string.unknown_artist);
+        List<String> bands = new ArrayList<>(cursor.getCount());
+        int position = cursor.getPosition();
+        if (cursor.moveToFirst()) {
+            do {
+                String band = BandName.of(cursor.getString(AlbumListQuery.DISPLAYARTIST));
+                bands.add(band != null ? band : unknown);
+            } while (cursor.moveToNext());
+        }
+        cursor.moveToPosition(position);
+        final String[] groups = BandName.groups(bands);
+        bandHeaders.setGroups(p -> p < groups.length ? groups[p] : null);
     }
 
     @Override
@@ -313,6 +390,9 @@ public class AlbumListFragment extends AbstractCursorListFragment {
                     .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
             if (sortOrder == Settings.SORT_BY_YEAR) {
                 return AlbumListQuery.YEAR;
+            } else if (sortedByArtist(sortOrder)) {
+                // The scroller's letter follows the sort
+                return AlbumListQuery.DISPLAYARTIST;
             } else {
                 return AlbumListQuery.TITLE;
             }

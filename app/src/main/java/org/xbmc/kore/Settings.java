@@ -334,6 +334,15 @@ public class Settings {
         return perTab(context, KEY_PREF_FOLDERS_AMONG_FILES, mediaType, false);
     }
 
+    /** Band names between the groups of lists sorted by artist, pinned at the top while scrolling */
+    public static final String KEY_PREF_BAND_NAMES = "pref_band_names";
+    public static final boolean DEFAULT_PREF_BAND_NAMES = true;
+
+    public static boolean showBandNames(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_PREF_BAND_NAMES,
+                                                                                 DEFAULT_PREF_BAND_NAMES);
+    }
+
     /** Files list: sort (FileListView.SORT_*), descending, list style (FileListView.STYLE_*) */
     public static final String KEY_PREF_FILE_SORT = "pref_file_sort";
     public static final String KEY_PREF_FILE_SORT_DESC = "pref_file_sort_desc";

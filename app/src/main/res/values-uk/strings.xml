@@ -523,6 +523,9 @@
     <string name="style_filename">Лише назва файлу</string>
     <string name="pref_show_letter_index_title">Смуга А–Я для швидкого гортання</string>
     <string name="pref_show_letter_index_summary">Праворуч у довгих списках, відсортованих за назвою, заголовком або виконавцем</string>
+    <string name="pref_band_names_title">Назви гуртів між групами</string>
+    <string name="pref_band_names_summary">У списках, упорядкованих за виконавцем, закріплені вгорі під час прокручування. Гурт — це перший виконавець у тегах (без гостей після «feat.»); файли без тегів виконавця групуються за назвами на кшталт «Назва гурту - Назва пісні».</string>
+    <string name="unknown_artist">Невідомий виконавець</string>
     <string name="pref_show_filter_title">Кнопка фільтра на панелі інструментів</string>
     <string name="pref_category_files_video">Файли: відео</string>
     <string name="pref_category_files_music">Файли: музика</string>

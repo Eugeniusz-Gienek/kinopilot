@@ -131,7 +131,8 @@ public final class FolderCache {
                 !Objects.equals(x.file, y.file) || !Objects.equals(x.title, y.title) ||
                 !Objects.equals(x.details, y.details) || !Objects.equals(x.sizeDuration, y.sizeDuration) ||
                 !Objects.equals(x.artUrl, y.artUrl) || !Objects.equals(x.date, y.date) ||
-                !Objects.equals(x.artist, y.artist) || !Objects.equals(x.album, y.album) ||
+                !Objects.equals(x.artist, y.artist) || !Objects.equals(x.band, y.band) ||
+                !Objects.equals(x.album, y.album) ||
                 !Objects.equals(x.rawTitle, y.rawTitle) || !Objects.equals(x.modifiedFull, y.modifiedFull) ||
                 !Objects.equals(x.libraryType, y.libraryType) || x.libraryId != y.libraryId) {
                 return false;
@@ -166,6 +167,7 @@ public final class FolderCache {
             o.put("date", f.date);
             o.put("rawTitle", f.rawTitle);
             o.put("artist", f.artist);
+            o.put("band", f.band);
             o.put("album", f.album);
             o.put("size", f.sizeBytes);
             o.put("modified", f.modifiedFull);
@@ -184,6 +186,7 @@ public final class FolderCache {
                                               text(o, "art"), text(o, "date"));
             f.rawTitle = text(o, "rawTitle");
             f.artist = text(o, "artist");
+            f.band = text(o, "band");
             f.album = text(o, "album");
             f.sizeBytes = o.path("size").asLong(0);
             f.modifiedFull = text(o, "modified");

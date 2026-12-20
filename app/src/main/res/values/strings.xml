@@ -601,6 +601,9 @@
     <string name="style_filename">File name only</string>
     <string name="pref_show_letter_index_title">A–Z strip for quick scrolling</string>
     <string name="pref_show_letter_index_summary">On the right of long lists sorted by name, title or artist</string>
+    <string name="pref_band_names_title">Band names between groups</string>
+    <string name="pref_band_names_summary">In lists sorted by artist, pinned at the top while scrolling. The band is the first artist in the tags (guests after “feat.” left out); files without artist tags are grouped by names like “Band Name - Song name”.</string>
+    <string name="unknown_artist">Unknown artist</string>
     <string name="pref_show_filter_title">Filter button in the toolbar</string>
     <string name="pref_category_files_video">Files: video</string>
     <string name="pref_category_files_music">Files: music</string>

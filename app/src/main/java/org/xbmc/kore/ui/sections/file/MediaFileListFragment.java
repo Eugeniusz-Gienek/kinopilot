@@ -68,7 +68,9 @@ import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
 import org.xbmc.kore.ui.sections.playlists.TagPlaylists;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
 import org.xbmc.kore.ui.widgets.LetterIndexBar;
+import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
 import org.xbmc.kore.utils.ArtLoader;
+import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.FileDownloadHelper;
 import org.xbmc.kore.utils.KodiImageUrl;
 import org.xbmc.kore.utils.LibraryUpdater;
@@ -140,6 +142,7 @@ public class MediaFileListFragment extends AbstractListFragment {
     private final ActivityResultLauncher<String> pickFolderImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onFolderImagePicked);
     private LetterIndexBar letterIndexBar;
+    private BandHeaderDecoration bandHeaders;
     private TextView letterBubble;
     private final List<Integer> letterPositions = new ArrayList<>();
     private int listPaddingEnd = -1;
@@ -176,6 +179,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         }
 
         setupLetterIndex((ViewGroup) view);
+        bandHeaders = new BandHeaderDecoration(binding.list);
     }
 
     /**
@@ -230,6 +234,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      * Called by the adapter whenever the shown list changes, to update the letter index
      */
     void onShownItemsChanged(List<FileLocation> shown) {
+        showBandNames(shown);
         if (letterIndexBar == null || binding == null) return;
         List<String> letters = new ArrayList<>();
         List<Boolean> folderLetters = new ArrayList<>();
@@ -245,6 +250,14 @@ public class MediaFileListFragment extends AbstractListFragment {
         int end = listPaddingEnd + (show ? letterIndexBar.getLayoutParams().width : 0);
         binding.list.setPaddingRelative(binding.list.getPaddingStart(), binding.list.getPaddingTop(),
                                         end, binding.list.getPaddingBottom());
+    }
+
+    /** Band names between the groups when sorted by artist (and the setting is on) */
+    private void showBandNames(List<FileLocation> shown) {
+        if (bandHeaders == null || !isAdded()) return;
+        final String[] groups = Settings.showBandNames(requireContext()) ?
+                                FileListView.groups(shown, sortMode, getString(R.string.unknown_artist)) : null;
+        bandHeaders.setGroups(groups == null ? null : position -> position < groups.length ? groups[position] : null);
     }
 
     @Override
@@ -1584,6 +1597,8 @@ public class MediaFileListFragment extends AbstractListFragment {
         // Raw info for list styles, sorting and filtering (see FileListView)
         public String rawTitle;
         public String artist;
+        /** Band for sorting and grouping by artist, from the tags only (see BandName); null when untagged */
+        public String band;
         public String album;
         public long sizeBytes;
         public String modifiedFull;
@@ -1702,6 +1717,10 @@ public class MediaFileListFragment extends AbstractListFragment {
             fileLocation.rawTitle = !TextUtils.isEmpty(itemFile.title) ? itemFile.title : itemFile.label;
             fileLocation.artist = (itemFile.artist != null && !itemFile.artist.isEmpty()) ?
                                   Utils.listStringConcat(itemFile.artist, ", ") : itemFile.displayartist;
+            if (!isDirectory) {
+                fileLocation.band = BandName.of(itemFile.artist);
+                if (fileLocation.band == null) fileLocation.band = BandName.of(itemFile.displayartist);
+            }
             fileLocation.album = itemFile.album;
             fileLocation.sizeBytes = itemFile.size;
             fileLocation.modifiedFull = itemFile.lastmodified;
@@ -1737,6 +1756,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.date = in.readString();
             this.rawTitle = in.readString();
             this.artist = in.readString();
+            this.band = in.readString();
             this.album = in.readString();
             this.sizeBytes = in.readLong();
             this.modifiedFull = in.readString();
@@ -1762,6 +1782,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             out.writeString(date);
             out.writeString(rawTitle);
             out.writeString(artist);
+            out.writeString(band);
             out.writeString(album);
             out.writeLong(sizeBytes);
             out.writeString(modifiedFull);

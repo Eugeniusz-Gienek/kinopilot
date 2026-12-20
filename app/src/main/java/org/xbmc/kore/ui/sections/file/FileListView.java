@@ -16,6 +16,7 @@
 package org.xbmc.kore.ui.sections.file;
 
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
+import org.xbmc.kore.utils.BandName;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -154,9 +155,9 @@ public final class FileListView {
             case SORT_TITLE:
                 return effectiveTitle(f);
             case SORT_ARTIST: {
-                // No artist anywhere (tags or file name): sort by the file name, rather than piling up under "#"
-                String artist = effectiveArtist(f);
-                return notEmpty(artist) ? artist : withoutExtension(fileName(f)).trim();
+                // The band (tags first, then the file name); files without one are listed last, under "#"
+                String band = band(f);
+                return band == null ? "" : band;
             }
             case SORT_FILE:
             default:
@@ -199,14 +200,7 @@ public final class FileListView {
             final Collator collator = Collator.getInstance();
             collator.setStrength(Collator.PRIMARY);
             Comparator<FileLocation> byText = (a, b) -> {
-                String ka = sortKey(a, sort), kb = sortKey(b, sort);
-                // Files without an artist go last when sorting by artist (folders sort by their name)
-                if (SORT_ARTIST.equals(sort)) {
-                    boolean noArtistA = !a.isDirectory && ka.isEmpty();
-                    boolean noArtistB = !b.isDirectory && kb.isEmpty();
-                    if (noArtistA != noArtistB) return noArtistA ? 1 : -1;
-                }
-                int c = collator.compare(ka, kb);
+                int c = collator.compare(sortKey(a, sort), sortKey(b, sort));
                 if (c == 0) c = collator.compare(fileName(a), fileName(b));
                 return c;
             };
@@ -223,19 +217,102 @@ public final class FileListView {
                     int c = Long.compare(a.sizeBytes, b.sizeBytes);
                     return c != 0 ? c : byText.compare(a, b);
                 };
+            } else if (SORT_ARTIST.equals(sort)) {
+                comparator = byBand(collator);
             } else {
                 comparator = byText;
             }
             final Comparator<FileLocation> dirComparator = (a, b) -> collator.compare(a.title == null ? "" : a.title,
                                                                                       b.title == null ? "" : b.title);
             Collections.sort(dirs, descending ? Collections.reverseOrder(dirComparator) : dirComparator);
-            Collections.sort(files, descending ? Collections.reverseOrder(comparator) : comparator);
+            if (SORT_ARTIST.equals(sort)) {
+                // Files with no band at all (no artist tag, no "Band - Song" name) go last, whichever the
+                // direction, by file name
+                List<FileLocation> untagged = new ArrayList<>();
+                for (int i = files.size() - 1; i >= 0; i--) {
+                    if (!files.get(i).isDirectory && band(files.get(i)) == null) untagged.add(0, files.remove(i));
+                }
+                Comparator<FileLocation> byName = (a, b) -> collator.compare(fileName(a), fileName(b));
+                Collections.sort(files, descending ? Collections.reverseOrder(comparator) : comparator);
+                Collections.sort(untagged, descending ? Collections.reverseOrder(byName) : byName);
+                files.addAll(untagged);
+            } else {
+                Collections.sort(files, descending ? Collections.reverseOrder(comparator) : comparator);
+            }
         }
 
         if (parent != null) result.add(parent);
         result.addAll(dirs);
         result.addAll(files);
         return result;
+    }
+
+    /**
+     * By band, the same band together however it's spelled (see BandName.key), then by title. Folders (sorted
+     * among the files) go by their name.
+     */
+    private static Comparator<FileLocation> byBand(final Collator collator) {
+        return (a, b) -> {
+            int c = collator.compare(bandKey(a), bandKey(b));
+            if (c == 0) c = collator.compare(effectiveTitle(a), effectiveTitle(b));
+            if (c == 0) c = collator.compare(fileName(a), fileName(b));
+            return c;
+        };
+    }
+
+    private static String bandKey(FileLocation f) {
+        return BandName.key(f.isDirectory ? f.title : band(f));
+    }
+
+    /**
+     * The file's band: from its artist tags (see BandName); for a file without them, from a name like
+     * "Band Name - Song name". Null for folders and files with neither.
+     */
+    static String band(FileLocation f) {
+        String tagged = taggedBand(f);
+        return tagged != null ? tagged : bandFromFileName(f);
+    }
+
+    /** The band from the file's artist tags, null without them */
+    private static String taggedBand(FileLocation f) {
+        if (f.isDirectory) return null;
+        // f.artist: for folder listings cached before bands were
+        return f.band != null ? f.band : BandName.of(f.artist);
+    }
+
+    /** The band from a name like "Band Name - Song name", null if the name isn't like that */
+    static String bandFromFileName(FileLocation f) {
+        if (f.isDirectory) return null;
+        String[] parsed = artistTitleFromFileName(fileName(f));
+        if (parsed == null) return null;
+        // "01 - Intro.mp3": a track number, not a band
+        if (parsed[0].matches("\\d{1,2}")) return null;
+        return BandName.of(parsed[0]);
+    }
+
+    /**
+     * Band names to show between the groups of the list, when it's sorted by artist (see BandName.groups)
+     * @param unknown Name of the group of files without an artist in their tags, listed last
+     * @return Each item's group, null for folders; null when the list isn't sorted by artist or has no files
+     */
+    public static String[] groups(List<FileLocation> shown, String sort, String unknown) {
+        if (!SORT_ARTIST.equals(sort) || shown == null) return null;
+        List<String> bands = new ArrayList<>(shown.size());
+        // A group is named as the tags spell the band, rather than a file name
+        boolean[] fromTags = new boolean[shown.size()];
+        boolean anyFile = false;
+        for (int i = 0; i < shown.size(); i++) {
+            FileLocation f = shown.get(i);
+            if (f.isDirectory || isParent(f)) {
+                bands.add(null);
+                continue;
+            }
+            anyFile = true;
+            String band = band(f);
+            bands.add(band != null ? band : unknown);
+            fromTags[i] = taggedBand(f) != null;
+        }
+        return anyFile ? BandName.groups(bands, fromTags) : null;
     }
 
     private static boolean matches(FileLocation f, String normalizedQuery, String style) {

@@ -550,6 +550,9 @@
     <string name="style_filename">Tylko nazwa pliku</string>
     <string name="pref_show_letter_index_title">Pasek A–Z do szybkiego przewijania</string>
     <string name="pref_show_letter_index_summary">Po prawej stronie długich list sortowanych według nazwy, tytułu lub wykonawcy</string>
+    <string name="pref_band_names_title">Nazwy zespołów między grupami</string>
+    <string name="pref_band_names_summary">Na listach sortowanych według wykonawcy, przypięte u góry podczas przewijania. Zespół to pierwszy wykonawca z tagów (bez gości po „feat.”); pliki bez tagów wykonawcy są grupowane według nazw w stylu „Nazwa zespołu - Tytuł utworu”.</string>
+    <string name="unknown_artist">Nieznany wykonawca</string>
     <string name="pref_show_filter_title">Przycisk filtrowania na pasku narzędzi</string>
     <string name="pref_category_files_video">Pliki: wideo</string>
     <string name="pref_category_files_music">Pliki: muzyka</string>
