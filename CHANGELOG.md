@@ -1,6 +1,10 @@
 Changelog
 ---------
 
+Kinopilot 1.1.0
+---------------
+Sharing a link that needs a Kodi add-on Kodi doesn't have yet (YouTube for example) now lets Kodi ask on the TV to install it, and the link waits on the remote screen until it's set up. Easier on Kodi's remote connection, which helps against freezes. Files no longer spins forever when it's the start screen.
+
 Kinopilot 1.0.0
 ---------------
 First release of Kinopilot, based on Kore. See the README for what's different.
