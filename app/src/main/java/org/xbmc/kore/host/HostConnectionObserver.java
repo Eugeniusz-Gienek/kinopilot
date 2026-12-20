@@ -17,6 +17,7 @@ package org.xbmc.kore.host;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 
 import org.xbmc.kore.host.actions.GetPlaylist;
 import org.xbmc.kore.jsonrpc.ApiCallback;
@@ -240,7 +241,7 @@ public class HostConnectionObserver
                 checkConnectionStatus();
             }
 
-            checkerHandler.postDelayed(this, HTTP_NOTIFICATION_CHECK_INTERVAL);
+            scheduleCheck(this, HTTP_NOTIFICATION_CHECK_INTERVAL);
         }
     };
 
@@ -278,7 +279,7 @@ public class HostConnectionObserver
                         notifyConnectionStatusSucess(connectionStatusObservers);
                     }
 
-                    checkerHandler.postDelayed(tcpCheckerRunnable, PING_AFTER_SUCCESS_CHECK_INTERVAL);
+                    scheduleCheck(tcpCheckerRunnable, PING_AFTER_SUCCESS_CHECK_INTERVAL);
                 }
 
                 @Override
@@ -286,7 +287,7 @@ public class HostConnectionObserver
                     // Notify a connection error
                     notifyConnectionError(errorCode, description, playerEventsObservers);
                     notifyConnectionStatusError(errorCode, description, connectionStatusObservers);
-                    checkerHandler.postDelayed(tcpCheckerRunnable, PING_AFTER_ERROR_CHECK_INTERVAL);
+                    scheduleCheck(tcpCheckerRunnable, PING_AFTER_ERROR_CHECK_INTERVAL);
                 }
             }, checkerHandler);
         }
@@ -509,8 +510,8 @@ public class HostConnectionObserver
             connection.unregisterInputNotificationsObserver(this);
             connection.unregisterApplicationNotificationsObserver(this);
             connection.unregisterPlaylistNotificationsObserver(this);
-            checkerHandler.removeCallbacks(tcpCheckerRunnable);
         }
+        checkerHandler.removeMessages(CHECK_MESSAGE);
         hostState = new HostState();
     }
 
@@ -646,16 +647,32 @@ public class HostConnectionObserver
         checkPlaylist();
     }
 
+    /** What the checker's messages carry, so they can be told apart from the other callbacks on checkerHandler */
+    private static final int CHECK_MESSAGE = 1;
+
+    /**
+     * Runs the checker after the delay, replacing a checker run that was waiting. A ping that was already on its
+     * way also schedules the next run when it's answered, so this keeps a single checker loop going.
+     */
+    private void scheduleCheck(Runnable checker, long delayMs) {
+        checkerHandler.removeMessages(CHECK_MESSAGE);
+        Message message = Message.obtain(checkerHandler, checker);
+        message.what = CHECK_MESSAGE;
+        checkerHandler.sendMessageDelayed(message, delayMs);
+    }
+
     private void startCheckerHandler() {
-        // Check if checkerHandler is already running, to prevent multiple runnables to be posted
-        // when multiple observers are registered.
-        if (checkerHandler.hasMessages(0))
+        // Check if a checker run is already waiting, to prevent multiple runnables to be posted when multiple
+        // observers are registered. This used to be hasMessages(0), but every post() has "what" 0, so any other
+        // pending callback (a reply, a notification) made it skip, and a checker that had stopped because nobody
+        // was observing for a moment (switching screens) never started again: no connection status, ever.
+        if (checkerHandler.hasMessages(CHECK_MESSAGE))
             return;
 
         if (connection.getProtocol() == HostConnection.PROTOCOL_TCP) {
-            checkerHandler.post(tcpCheckerRunnable);
+            scheduleCheck(tcpCheckerRunnable, 0);
         } else {
-            checkerHandler.post(httpCheckerRunnable);
+            scheduleCheck(httpCheckerRunnable, 0);
         }
     }
 

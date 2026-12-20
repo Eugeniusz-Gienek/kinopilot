@@ -285,6 +285,8 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         // Refresh contents if we're not asked to delay and if we're transioning to a successful connection
         if (delayLoad || !refresh) return;
+        // The sources were already fetched while connecting
+        if (currentLocation == null && sourcesLoaded) return;
         loadContents(false);
     }
 
@@ -749,23 +751,39 @@ public class MediaFileListFragment extends AbstractListFragment {
         return FolderCache.key(hostId, mediaType, SOURCES_CACHE_PATH, "sources");
     }
 
+    /** Whether Kodi's sources list was fetched since the connection was last (re)established */
+    private boolean sourcesLoaded = false;
+
     /**
-     * While still connecting (app start), show the cached sources right away instead of "Connecting..."
+     * While still connecting (app start), show the cached sources right away instead of "Connecting...",
+     * and ask Kodi for the current ones straight away instead of waiting for the connection check
      */
     @Override
     public void onConnectionStatusNoResultsYet() {
         super.onConnectionStatusNoResultsYet();
-        if (currentLocation != null || delayLoad ||
-            Settings.FOLDER_CACHE_OFF.equals(Settings.getFolderCache(requireContext()))) return;
-        FolderCache.get(requireContext(), sourcesCacheKey(), null, cached -> {
+        sourcesLoaded = false;
+        if (currentLocation != null || delayLoad) return;
+        final String cacheMode = Settings.getFolderCache(requireContext());
+        if (Settings.FOLDER_CACHE_OFF.equals(cacheMode)) return;
+        final String cacheKey = sourcesCacheKey();
+        FolderCache.get(requireContext(), cacheKey, null, cached -> {
             if (cached == null || !isAdded() || binding == null || currentLocation != null ||
                 lastConnectionStatusResult == CONNECTION_ERROR) return;
             // Kodi may have answered in the meantime, its list wins
             if (requestedLocation == SOURCES_REQUEST && getAdapter().getItemCount() > 0) return;
             binding.list.hideEmptyView();
             showSources(cached);
+            // The spinner always goes with a request that ends it, even if the connection check never answers
+            requestedLocation = SOURCES_REQUEST;
             showRefreshAnimation();
+            fetchSources(cacheKey, cacheMode, cached, true);
         });
+    }
+
+    @Override
+    public void onConnectionStatusError(int errorCode, String description) {
+        super.onConnectionStatusError(errorCode, description);
+        sourcesLoaded = false;
     }
 
     /**
@@ -780,7 +798,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         final String cacheMode = Settings.getFolderCache(requireContext());
         final String cacheKey = sourcesCacheKey();
         if (Settings.FOLDER_CACHE_OFF.equals(cacheMode)) {
-            fetchSources(cacheKey, cacheMode, null);
+            fetchSources(cacheKey, cacheMode, null, false);
             return;
         }
         FolderCache.get(requireContext(), cacheKey, null, cached -> {
@@ -790,18 +808,22 @@ public class MediaFileListFragment extends AbstractListFragment {
                 showSources(cached);
             }
             // Sources change rarely, but always check them (even in "manual" mode): it's one quick call
-            fetchSources(cacheKey, cacheMode, cached);
+            fetchSources(cacheKey, cacheMode, cached, false);
         });
     }
 
+    /**
+     * @param quiet Don't report a failure: used while still connecting, the connection check reports it
+     */
     private void fetchSources(final String cacheKey, final String cacheMode,
-                              @Nullable final List<FileLocation> shownFromCache) {
+                              @Nullable final List<FileLocation> shownFromCache, final boolean quiet) {
         Files.GetSources action = new Files.GetSources(mediaType);
         action.execute(hostManager.getConnection(), new ApiCallback<List<ItemType.Source>>() {
             @Override
             public void onSuccess(List<ItemType.Source> result) {
                 if (!isAdded() || requestedLocation != SOURCES_REQUEST) return;
                 hideRefreshAnimation();
+                sourcesLoaded = true;
                 // Add the sources, setting no parent dir as it doesn't exist but not setting them as root
                 List<FileLocation> sources = new ArrayList<>();
                 for (ItemType.Source item : result) {
@@ -818,6 +840,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             public void onError(int errorCode, String description) {
                 if (!isAdded() || requestedLocation != SOURCES_REQUEST) return;
                 hideRefreshAnimation();
+                if (quiet) return;
                 if (shownFromCache != null) {
                     showToast(R.string.folder_refresh_failed);
                 } else if (isResumed()) {
