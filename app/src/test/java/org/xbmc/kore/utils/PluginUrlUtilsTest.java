@@ -26,6 +26,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertNotNull;
+import static junit.framework.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
@@ -62,5 +63,25 @@ public class PluginUrlUtilsTest {
         Uri playUriUnlisted = Uri.parse("https://vimeo.com/1234/hash");
         String pluginUrlUnlisted = PluginUrlUtils.toVimeoPluginUrl(playUriUnlisted);
         assertEquals("plugin://plugin.video.vimeo/play/?video_id=1234:hash", pluginUrlUnlisted);
+    }
+
+    @Test
+    public void addonIdOf() {
+        assertEquals("plugin.video.youtube",
+                     PluginUrlUtils.addonIdOf("plugin://plugin.video.youtube/play/?video_id=abc"));
+        assertEquals("plugin.video.invidious",
+                     PluginUrlUtils.addonIdOf("plugin://plugin.video.invidious/?action=play&videoId=abc"));
+        assertEquals("plugin.video.sendtokodi",
+                     PluginUrlUtils.addonIdOf("plugin://plugin.video.sendtokodi?https://example.com/v"));
+        assertEquals("plugin.video.twitch", PluginUrlUtils.addonIdOf("plugin://plugin.video.twitch"));
+        assertNull(PluginUrlUtils.addonIdOf("https://www.youtube.com/watch?v=abc"));
+        assertNull(PluginUrlUtils.addonIdOf("plugin:///nothing"));
+        assertNull(PluginUrlUtils.addonIdOf(null));
+    }
+
+    @Test
+    public void addonName() {
+        assertEquals("YouTube", PluginUrlUtils.addonName("plugin.video.youtube"));
+        assertEquals("plugin.video.example", PluginUrlUtils.addonName("plugin.video.example"));
     }
 }

@@ -308,6 +308,8 @@
     <string name="add_to_playlist">Queue</string>
     <string name="item_added_to_playlist">Added to play queue</string>
     <string name="item_sent_to_kodi">Sent to Kodi</string>
+    <string name="share_addon_missing">The %1$s add-on isn\'t installed in Kodi. Install it there first, then share again.</string>
+    <string name="share_addon_disabled">The %1$s add-on is disabled in Kodi. Enable it there first, then share again.</string>
     <string name="no_suitable_playlist">No suitable play queue found to add media type.</string>
     <string name="download">Download</string>
 

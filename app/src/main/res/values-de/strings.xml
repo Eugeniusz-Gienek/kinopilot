@@ -363,6 +363,8 @@
     <string name="show_rating">Bewertung anzeigen</string>
     <string name="show_watched_status">Gesehen-Status anzeigen</string>
     <string name="item_sent_to_kodi">An Kodi gesendet</string>
+    <string name="share_addon_missing">Das Add-on %1$s ist in Kodi nicht installiert. Erst in Kodi installieren, dann erneut teilen.</string>
+    <string name="share_addon_disabled">Das Add-on %1$s ist in Kodi deaktiviert. Erst in Kodi aktivieren, dann erneut teilen.</string>
     <string name="error_starting_http_server">HTTP-Server konnte nicht angelegt oder gestartet werden.</string>
     <string name="always_sendtokodi_addon">SendToKodi-Addon bevorzugen</string>
     <string name="remote_bar_items">Verknüpfungen in Fußleiste</string>

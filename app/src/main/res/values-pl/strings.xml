@@ -276,6 +276,8 @@
     <string name="add_to_playlist">Kolejkuj</string>
     <string name="item_added_to_playlist">Dodano do kolejki odtwarzania</string>
     <string name="item_sent_to_kodi">Wysłane do Kodi</string>
+    <string name="share_addon_missing">Dodatek %1$s nie jest zainstalowany w Kodi. Najpierw zainstaluj go w Kodi, potem udostępnij ponownie.</string>
+    <string name="share_addon_disabled">Dodatek %1$s jest wyłączony w Kodi. Najpierw włącz go w Kodi, potem udostępnij ponownie.</string>
     <string name="no_suitable_playlist">Nie znaleziono odpowiedniej kolejki odtwarzania, aby dodać typ multimediów.</string>
     <string name="imdb">IMDb</string>
     <string name="download">Pobierz</string>

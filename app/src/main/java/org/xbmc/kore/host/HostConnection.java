@@ -388,7 +388,7 @@ public class HostConnection {
         Runnable command = () -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-            if (protocol == PROTOCOL_HTTP) {
+            if (protocol == PROTOCOL_HTTP || answeredOnKodiMainThread(method)) {
                 executeThroughOkHttp(method, callback, handler);
             } else {
                 // Save this method/callback for any later response
@@ -398,6 +398,19 @@ public class HostConnection {
         };
 
         executorService.execute(command);
+    }
+
+    /**
+     * Calls that Kodi answers only once its main thread gets to them. Up to Kodi 21, Kodi's TCP server (port 9090)
+     * handles requests one at a time on a single thread, so one of these that has to wait (a dialog is open, Kodi
+     * is busy) holds up every remote connected there, notifications included. Over HTTP each request has its own
+     * thread, so these go over HTTP even when the connection uses TCP.
+     */
+    static boolean answeredOnKodiMainThread(ApiMethod<?> method) {
+        String name = method.getMethodName();
+        return name != null && (name.startsWith("GUI.") ||
+                                name.equals("XBMC.GetInfoLabels") ||
+                                name.equals("XBMC.GetInfoBooleans"));
     }
 
     /**

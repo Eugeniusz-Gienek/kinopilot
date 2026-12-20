@@ -264,6 +264,8 @@
     <string name="add_to_playlist">Додати до черги</string>
     <string name="item_added_to_playlist">Додано до черги відтворення</string>
     <string name="item_sent_to_kodi">Надіслано в Kodi</string>
+    <string name="share_addon_missing">Додаток %1$s не встановлено в Kodi. Спершу встановіть його в Kodi, потім поділіться ще раз.</string>
+    <string name="share_addon_disabled">Додаток %1$s вимкнено в Kodi. Спершу увімкніть його в Kodi, потім поділіться ще раз.</string>
     <string name="no_suitable_playlist">Не знайдено чергу відтворення, що підходить для цього типу медіа.</string>
     <string name="imdb">IMDb</string>
     <string name="download">Завантажити</string>

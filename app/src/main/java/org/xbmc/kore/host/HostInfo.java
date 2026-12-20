@@ -374,7 +374,8 @@ public class HostInfo {
      * @return URL on the XBMC host on which the image can be fetched
      */
     public String getImageUrl(String image) {
-        if (image == null) {
+        // Kodi has nothing to send for an empty path, asking just puts an error in its log
+        if (image == null || image.isEmpty()) {
             return null;
         }
 

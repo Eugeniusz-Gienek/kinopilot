@@ -67,7 +67,10 @@ public class HttpApp extends NanoHTTPD {
     private int currentIndex;
     private final String token;
 
-    private final Response forbidden = newFixedLengthResponse(Response.Status.FORBIDDEN, "", "");
+    /** A new one for every request: a response is sent once, it can't be shared between requests */
+    private static Response forbidden() {
+        return newFixedLengthResponse(Response.Status.FORBIDDEN, NanoHTTPD.MIME_PLAINTEXT, "");
+    }
 
     private static final String TAG = LogUtils.makeLogTag(HttpApp.class);
 
@@ -80,18 +83,18 @@ public class HttpApp extends NanoHTTPD {
         if (lstToken == null ||
             lstToken.get(0) == null ||
             !lstToken.get(0).equals(this.token)) {
-            return forbidden;
+            return forbidden();
         }
 
         Uri uri;
         try {
             List<String> number = params.get("uri");
-            if (number == null || number.isEmpty()) return forbidden;
+            if (number == null || number.isEmpty()) return forbidden();
             int uri_number = Integer.parseInt(number.get(0));
-            if (uri_number < 0 || uri_number >= localUriList.size()) return forbidden;
+            if (uri_number < 0 || uri_number >= localUriList.size()) return forbidden();
             uri = localUriList.get(uri_number);
         } catch (NumberFormatException e) {
-            return forbidden;
+            return forbidden();
         }
 
         try {
@@ -111,9 +114,9 @@ public class HttpApp extends NanoHTTPD {
             pfd = resolver.openFileDescriptor(uri, "r");
         } catch (FileNotFoundException | SecurityException | IllegalArgumentException e) {
             LogUtils.LOGW(TAG, "Can't open " + uri + ": " + e);
-            return forbidden;
+            return forbidden();
         }
-        if (pfd == null) return forbidden;
+        if (pfd == null) return forbidden();
 
         boolean head = Method.HEAD.equals(session.getMethod());
         long size = pfd.getStatSize();

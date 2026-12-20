@@ -514,8 +514,14 @@ public class MediaSessionService extends Service
 
             // Load the image
             HostManager hostManager = HostManager.getInstance(this);
+            String posterUrl = hostManager.getHostInfo().getImageUrl(poster);
+            if (posterUrl == null) {
+                // No picture: Picasso wouldn't call back at all, show the letter right away
+                picassoTarget.onBitmapFailed(null, null);
+                return;
+            }
             hostManager.getPicasso()
-                       .load(hostManager.getHostInfo().getImageUrl(poster))
+                       .load(posterUrl)
                        .resize(posterWidth, posterHeight)
                        .centerCrop(Gravity.CENTER)
                        .into(picassoTarget);

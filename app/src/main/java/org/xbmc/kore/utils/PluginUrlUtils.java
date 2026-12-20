@@ -228,4 +228,34 @@ public class PluginUrlUtils {
         }
         return null;
     }
+
+    /**
+     * The Kodi add-on a plugin URL is handled by: "plugin.video.youtube" for
+     * plugin://plugin.video.youtube/play/?video_id=..., null for anything that isn't a plugin URL
+     */
+    public static String addonIdOf(String url) {
+        if (url == null || !url.startsWith("plugin://")) return null;
+        String rest = url.substring("plugin://".length());
+        int end = rest.length();
+        for (char c : new char[] {'/', '?', '#'}) {
+            int i = rest.indexOf(c);
+            if (i >= 0 && i < end) end = i;
+        }
+        return end > 0 ? rest.substring(0, end) : null;
+    }
+
+    /** A name to show for the add-ons that sharing hands links to, the add-on id for any other */
+    public static String addonName(String addonId) {
+        switch (addonId) {
+            case "plugin.video.youtube": return "YouTube";
+            case "plugin.video.invidious": return "Invidious";
+            case "plugin.video.vimeo": return "Vimeo";
+            case "plugin.video.twitch": return "Twitch";
+            case "plugin.audio.soundcloud": return "SoundCloud";
+            case "plugin.video.arteplussept": return "Arte";
+            case "plugin.video.svtplay": return "SVT Play";
+            case "plugin.video.sendtokodi": return "SendToKodi";
+            default: return addonId;
+        }
+    }
 }

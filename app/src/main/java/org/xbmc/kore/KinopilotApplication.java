@@ -17,15 +17,18 @@ package org.xbmc.kore;
 
 import android.app.Application;
 
+import org.xbmc.kore.host.ForegroundConnection;
 import org.xbmc.kore.utils.CrashCatcher;
 
 /**
- * Application class. Only installs the local crash catcher, see {@link CrashCatcher}.
+ * Application class. Installs the local crash catcher, see {@link CrashCatcher}, and keeps the connection to
+ * Kodi open while the app is in front, see {@link ForegroundConnection}.
  */
 public class KinopilotApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
         CrashCatcher.install(this);
+        ForegroundConnection.install(this);
     }
 }

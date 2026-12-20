@@ -13,10 +13,14 @@ import android.widget.Toast;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.preference.PreferenceManager;
 
+import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.host.actions.OpenSharedUrls;
 import org.xbmc.kore.jsonrpc.ApiCallback;
+import org.xbmc.kore.jsonrpc.ApiException;
+import org.xbmc.kore.jsonrpc.method.Addons;
+import org.xbmc.kore.jsonrpc.type.AddonType;
 import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.ui.sections.localfile.HttpApp;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
@@ -141,11 +145,66 @@ public class ShareOpenActivity extends Activity {
             playlistType = PlaylistType.VIDEO_PLAYLISTID;
         }
 
+        // An add-on that isn't there would make Kodi ask whether to install it, in a dialog opened from inside
+        // this request, which holds up Kodi's remote connections (port 9090) for every remote until it's answered.
+        // Say it on the phone instead.
+        final List<String> addonIds = new ArrayList<>();
+        for (String url : urls) {
+            String id = PluginUrlUtils.addonIdOf(url);
+            if (id != null && !addonIds.contains(id)) addonIds.add(id);
+        }
+        final HostConnection connection = hostManager.getConnection();
+        checkAddons(connection, addonIds, 0, () -> openUrls(connection, urls, queue, playlistType));
+    }
+
+    /**
+     * Checks that the add-ons are installed and enabled on Kodi, one after the other, then runs {@code then}.
+     * If one isn't, tells the user and finishes.
+     */
+    private void checkAddons(final HostConnection connection, final List<String> addonIds, final int index,
+                             final Runnable then) {
+        if (index >= addonIds.size()) {
+            then.run();
+            return;
+        }
+        final String addonId = addonIds.get(index);
+        new Addons.GetAddonDetails(addonId, AddonType.Fields.ENABLED)
+                .execute(connection, new ApiCallback<>() {
+                    @Override
+                    public void onSuccess(AddonType.Details details) {
+                        if (Boolean.FALSE.equals(details.enabled)) {
+                            addonNotUsable(R.string.share_addon_disabled, addonId);
+                            return;
+                        }
+                        checkAddons(connection, addonIds, index + 1, then);
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) {
+                        // Kodi answered with an error: there's no add-on with that id
+                        if (errorCode == ApiException.API_ERROR) {
+                            addonNotUsable(R.string.share_addon_missing, addonId);
+                            return;
+                        }
+                        // Couldn't ask (no connection...): let the share itself try, and report what goes wrong
+                        checkAddons(connection, addonIds, index + 1, then);
+                    }
+                }, new Handler(Looper.getMainLooper()));
+    }
+
+    private void addonNotUsable(int message, String addonId) {
+        LogUtils.LOGD(TAG, "Not sharing, add-on not usable on Kodi: " + addonId);
+        Toast.makeText(getApplicationContext(), getString(message, PluginUrlUtils.addonName(addonId)),
+                       Toast.LENGTH_LONG).show();
+        finish();
+    }
+
+    private void openUrls(HostConnection connection, List<String> urls, final boolean queue, int playlistType) {
         String title = getString(R.string.app_name);
         String text = getString(R.string.item_added_to_playlist);
         final Context context = this;
         new OpenSharedUrls(this, urls, title, text, queue, playlistType)
-                .execute(hostManager.getConnection(),
+                .execute(connection,
                         new ApiCallback<>() {
                             @Override
                             public void onSuccess(Boolean wasAlreadyPlaying) {
