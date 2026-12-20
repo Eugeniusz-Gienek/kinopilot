@@ -21,6 +21,7 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
+import org.xbmc.kore.utils.BandName;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -87,5 +88,26 @@ public class FileListViewBandTest {
                                                       FileListView.STYLE_TITLE_ARTIST, true);
         assertNull(FileListView.groups(shown, FileListView.SORT_FILE, "Unknown"));
         assertNull(FileListView.groups(Arrays.asList(folder("Only folders")), FileListView.SORT_ARTIST, "Unknown"));
+    }
+
+    @Test
+    public void fileNamesWithTheSpaceBeforeTheDashForgotten() {
+        assertArrayEquals(new String[] {"DIANNE", "After the Storm - WAV"},
+                          FileListView.artistTitleFromFileName("DIANNE- After the Storm - WAV.wav"));
+        assertArrayEquals(new String[] {"Dianne", "Flameborn"},
+                          FileListView.artistTitleFromFileName("Dianne– Flameborn.flac"));
+        // The usual separator, when it comes first, still wins
+        assertArrayEquals(new String[] {"Epica", "Cry- for the Moon"},
+                          FileListView.artistTitleFromFileName("Epica - Cry- for the Moon.mkv"));
+        assertArrayEquals(new String[] {"Nightwish", "Amaranth"},
+                          FileListView.artistTitleFromFileName("Nightwish - Amaranth.mkv"));
+        // A hyphen inside a word isn't a separator
+        assertNull(FileListView.artistTitleFromFileName("Anti-Hero.mp3"));
+        assertNull(FileListView.artistTitleFromFileName("- Intro.mp3"));
+
+        FileLocation storm = file("DIANNE- After the Storm - WAV.wav", null);
+        FileLocation call = file("DIANNE - The Elders' Call - WAV.wav", null);
+        assertEquals("DIANNE", FileListView.band(storm));
+        assertEquals(BandName.key(FileListView.band(call)), BandName.key(FileListView.band(storm)));
     }
 }

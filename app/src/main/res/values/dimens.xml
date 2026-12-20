@@ -112,6 +112,8 @@
 
     <!-- Band names between groups of lists sorted by artist -->
     <dimen name="band_header_height">32dp</dimen>
+    <!-- Selection mode bar of the Files list -->
+    <dimen name="files_selection_bar_height">56dp</dimen>
 
     <dimen name="filelist_art_width">74dp</dimen>
     <dimen name="filelist_art_heigth">74dp</dimen>

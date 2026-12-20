@@ -50,6 +50,9 @@ import org.xbmc.kore.BuildConfig;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.ui.sections.file.FolderArt;
+import org.xbmc.kore.ui.generic.LibraryEditor;
+import org.xbmc.kore.ui.generic.LibraryReport;
 import org.xbmc.kore.service.MediaSessionService;
 import org.xbmc.kore.ui.sections.file.FolderCache;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
@@ -150,9 +153,24 @@ public class SettingsFragment extends PreferenceFragmentCompat
         setupPreferences();
     }
 
+    /** Shows what Kodi's library didn't get, if anything, with the counts */
+    private void updateLibraryReport() {
+        Preference report = findPreference(Settings.KEY_PREF_LIST_PICTURES_REPORT);
+        if (report == null) return;
+        int[] counts = LibraryReport.counts(requireContext());
+        report.setVisible(counts != null);
+        if (counts != null) {
+            report.setSummary(getString(R.string.pref_list_pictures_report_summary, counts[0], counts[1],
+                                        counts[2]));
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        updateLibraryReport();
+        // Runs started elsewhere (the list's "Scan and try again", Files) change it while this is shown
+        LibraryReport.setListener(() -> { if (isAdded()) updateLibraryReport(); });
         SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
         if (sharedPreferences != null)
             sharedPreferences.registerOnSharedPreferenceChangeListener(this);
@@ -161,6 +179,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
     @Override
     public void onPause() {
         super.onPause();
+        LibraryReport.setListener(null);
         SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
         if (sharedPreferences != null)
             sharedPreferences.unregisterOnSharedPreferenceChangeListener(this);
@@ -260,6 +279,28 @@ public class SettingsFragment extends PreferenceFragmentCompat
             clearFolderCache.setOnPreferenceClickListener(preference -> {
                 FolderCache.clear(context);
                 android.widget.Toast.makeText(context, R.string.folder_cache_cleared, android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
+
+        // Pictures in lists picked before they went to Kodi's library too
+        Preference sendPictures = findPreference(Settings.KEY_PREF_LIST_PICTURES_SEND_NOW);
+        if (sendPictures != null) {
+            sendPictures.setOnPreferenceClickListener(preference -> {
+                HostManager hostManager = HostManager.getInstance(context);
+                if (hostManager.getHostInfo() == null) return true;
+                LibraryEditor.sendThumbs(context, FolderArt.filePicturesOnKodi(context,
+                                                                               hostManager.getHostInfo().getId()),
+                                         () -> { if (isAdded()) updateLibraryReport(); });
+                return true;
+            });
+        }
+
+        // What Kodi's library didn't get, from the sends so far
+        Preference report = findPreference(Settings.KEY_PREF_LIST_PICTURES_REPORT);
+        if (report != null) {
+            report.setOnPreferenceClickListener(preference -> {
+                LibraryReport.show(context);
                 return true;
             });
         }

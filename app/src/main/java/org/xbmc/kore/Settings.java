@@ -351,6 +351,20 @@ public class Settings {
                                 .getBoolean(KEY_PREF_ALWAYS_ASK_BEFORE_PLAYING, DEFAULT_PREF_ALWAYS_ASK_BEFORE_PLAYING);
     }
 
+    /** A picture picked for a file in Files also becomes its thumbnail in Kodi's library (when it's in it) */
+    public static final String KEY_PREF_LIST_PICTURES_TO_LIBRARY = "pref_list_pictures_to_library";
+    public static final boolean DEFAULT_PREF_LIST_PICTURES_TO_LIBRARY = true;
+
+    /** Button: gives Kodi's library the pictures in lists picked so far */
+    public static final String KEY_PREF_LIST_PICTURES_SEND_NOW = "pref_list_pictures_send_now";
+    /** Shows what Kodi's library didn't get (see LibraryReport) */
+    public static final String KEY_PREF_LIST_PICTURES_REPORT = "pref_list_pictures_report";
+
+    public static boolean listPicturesToLibrary(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                                .getBoolean(KEY_PREF_LIST_PICTURES_TO_LIBRARY, DEFAULT_PREF_LIST_PICTURES_TO_LIBRARY);
+    }
+
     /** Band names between the groups of lists sorted by artist, pinned at the top while scrolling */
     public static final String KEY_PREF_BAND_NAMES = "pref_band_names";
     public static final boolean DEFAULT_PREF_BAND_NAMES = true;

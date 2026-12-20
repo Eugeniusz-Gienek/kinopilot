@@ -25,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -42,6 +43,7 @@ import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.ui.generic.KodiImagePicker;
 import org.xbmc.kore.ui.generic.LibraryEditor;
+import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
 import org.xbmc.kore.utils.ArtLoader;
 import org.xbmc.kore.utils.KodiImageUrl;
 
@@ -54,34 +56,46 @@ import java.util.Locale;
  * "Picture in lists": which picture one file shows in Kore's lists, as an exception to the previews setting.
  * Offers, each with a preview: the setting's choice, a frame of the video (or the cover in a music file), the
  * pictures next to it made for it (thumb, poster, fanart...), Kodi's library artwork for it, or any other picture
- * on Kodi. Nothing is downloaded or copied: the choice is kept as a Kodi picture address.
+ * on Kodi, or the one another file has. Nothing is downloaded or copied: the choice is kept as a Kodi picture
+ * address. Any of the pictures can also be saved to the phone.
  */
 public final class ListPictureChooser {
     private ListPictureChooser() { }
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
+    /** Back to the previews setting, a picture, another picture from Kodi's files, another file's picture */
+    private static final int DEFAULT = 0, PICTURE = 1, OTHER = 2, COPY = 3;
+
     private static final class Option {
+        final int kind;
         final String label;
-        /** null: back to the previews setting; "" : pick another picture */
         @Nullable final String url;
         @Nullable final String preview;
 
-        Option(String label, @Nullable String url, @Nullable String preview) {
+        Option(int kind, String label, @Nullable String url, @Nullable String preview) {
+            this.kind = kind;
             this.label = label;
             this.url = url;
             this.preview = preview;
+        }
+
+        /** Whether there's a picture to see (and save) */
+        boolean hasPicture() {
+            return (kind == DEFAULT || kind == PICTURE) && preview != null && !preview.isEmpty();
         }
     }
 
     /**
      * @param file The file
+     * @param folder The folder it's in, where "copy from another file" starts; null for the sources
      * @param defaultArt What the list shows for it without an exception (the previews setting's choice)
      * @param mediaType Files tab media type (video / music)
      * @param onChanged Called after the choice changed, to redraw the list
      */
-    public static void show(final Context context, final String file, @Nullable String defaultArt, String title,
-                            String mediaType, final Runnable onChanged) {
+    public static void show(final Context context, final String file, @Nullable final FileLocation folder,
+                            @Nullable String defaultArt, String title, final String mediaType,
+                            final Runnable onChanged) {
         final HostManager hostManager = HostManager.getInstance(context);
         if (hostManager.getHostInfo() == null) return;
         final int hostId = hostManager.getHostInfo().getId();
@@ -89,19 +103,22 @@ public final class ListPictureChooser {
         final boolean music = Files.Media.MUSIC.equalsIgnoreCase(mediaType);
 
         final List<Option> options = new ArrayList<>();
-        options.add(new Option(context.getString(R.string.list_picture_default), null, defaultArt));
+        options.add(new Option(DEFAULT, context.getString(R.string.list_picture_default), null, defaultArt));
         String frame = KodiImageUrl.fromFile(file, music ? KodiImageUrl.TYPE_MUSIC : KodiImageUrl.TYPE_VIDEO);
         if (frame != null) {
-            options.add(new Option(context.getString(music ? R.string.list_picture_cover : R.string.list_picture_frame),
+            options.add(new Option(PICTURE,
+                                   context.getString(music ? R.string.list_picture_cover : R.string.list_picture_frame),
                                    frame, frame));
         }
-        final Adapter adapter = new Adapter(context, options, current);
-        if (current != null && !current.equals(frame) && !ArtLoader.isLocal(current)) {
-            // Picked earlier from elsewhere on Kodi: keep it on the list, so it can be seen
-            adapter.add(new Option(context.getString(R.string.list_picture_picked), current, current));
+        final Adapter adapter = new Adapter(context, options, current, file);
+        if (current != null && !current.equals(frame)) {
+            // Picked earlier (from elsewhere on Kodi, or from the phone): keep it on the list, so it can be seen
+            // and saved
+            adapter.add(new Option(PICTURE, context.getString(ArtLoader.isLocal(current) ? R.string.image_from_phone :
+                                                              R.string.list_picture_picked), current, current));
         }
-        final String other = context.getString(R.string.list_picture_other);
-        adapter.add(new Option(other, "", null));
+        adapter.add(new Option(OTHER, context.getString(R.string.list_picture_other), null, null));
+        adapter.add(new Option(COPY, context.getString(R.string.list_picture_copy), null, null));
 
         final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(context.getString(R.string.list_picture_title, title))
@@ -112,25 +129,34 @@ public final class ListPictureChooser {
             Option o = adapter.getItem(position);
             if (o == null) return;
             dialog.dismiss();
-            if (o.url == null) {
+            if (o.kind == DEFAULT) {
                 if (current != null) FolderArt.remove(context, hostId, file);
-            } else if (o.url.isEmpty()) {
+            } else if (o.kind == OTHER) {
                 KodiImagePicker.browse(context, parentOf(file), image -> {
                     FolderArt.setKodiImage(context.getApplicationContext(), hostId, file, image);
+                    toLibrary(context, file, KodiImageUrl.fromFile(image, KodiImageUrl.TYPE_PICTURE), mediaType);
                     onChanged.run();
                 });
                 return;
-            } else {
+            } else if (o.kind == COPY) {
+                CopyPictureBrowser.browse(context, folder, mediaType, file, (from, picture) -> {
+                    FolderArt.setUrl(context.getApplicationContext(), hostId, file, picture);
+                    toLibrary(context, file, picture, mediaType);
+                    onChanged.run();
+                });
+                return;
+            } else if (o.url != null) {
                 FolderArt.setUrl(context, hostId, file, o.url);
+                toLibrary(context, file, o.url, mediaType);
             }
             onChanged.run();
         });
         dialog.show();
 
         // The pictures next to the file that were made for it
-        final String folder = parentOf(file);
-        if (folder != null) {
-            new GenericApiMethod("Files.GetDirectory").param("directory", folder).param("media", Files.Media.PICTURES)
+        final String folderPath = parentOf(file);
+        if (folderPath != null) {
+            new GenericApiMethod("Files.GetDirectory").param("directory", folderPath).param("media", Files.Media.PICTURES)
                     .params("properties", "file")
                     .execute(hostManager.getConnection(), new ApiCallback<JsonNode>() {
                         @Override
@@ -149,7 +175,8 @@ public final class ListPictureChooser {
                                 String url = KodiImageUrl.fromFile(path, KodiImageUrl.TYPE_PICTURE);
                                 String label = PreviewArt.lastSegment(path).substring(Math.min(base.length(),
                                         PreviewArt.lastSegment(path).length())).replaceFirst("^[-.]", "");
-                                adapter.addBeforeLast(new Option(context.getString(R.string.list_picture_file, label),
+                                adapter.addBeforeLast(new Option(PICTURE,
+                                                                 context.getString(R.string.list_picture_file, label),
                                                                  url, url));
                             }
                         }
@@ -172,7 +199,8 @@ public final class ListPictureChooser {
                             String url = art.path(type).asText("");
                             if (url.isEmpty() || adapter.hasUrl(url)) continue;
                             String label = type.contains(".") ? type : LibraryEditor.artLabel(context, type);
-                            adapter.addBeforeLast(new Option(context.getString(R.string.list_picture_library, label),
+                            adapter.addBeforeLast(new Option(PICTURE,
+                                                             context.getString(R.string.list_picture_library, label),
                                                              url, url));
                         }
                     }
@@ -180,6 +208,35 @@ public final class ListPictureChooser {
                     @Override
                     public void onError(int errorCode, String description) { }
                 }, handler);
+    }
+
+    /**
+     * Also makes the pictures picked for files their thumbnails in Kodi's library, when the setting says so (see
+     * LibraryEditor.setThumbs); pictures on the phone stay out, Kodi can't reach them
+     * @param pictures File path -> picture
+     */
+    static void toLibrary(Context context, java.util.Map<String, String> pictures, String mediaType) {
+        if (!org.xbmc.kore.Settings.listPicturesToLibrary(context)) return;
+        java.util.Map<String, String> reachable = new java.util.LinkedHashMap<>();
+        for (java.util.Map.Entry<String, String> e : pictures.entrySet()) {
+            if (!TextUtils.isEmpty(e.getValue()) && !ArtLoader.isLocal(e.getValue())) {
+                reachable.put(e.getKey(), e.getValue());
+            }
+        }
+        LibraryEditor.setThumbs(context, reachable, mediaType);
+    }
+
+    static void toLibrary(Context context, String file, @Nullable String picture, String mediaType) {
+        java.util.Map<String, String> one = new java.util.LinkedHashMap<>();
+        one.put(file, picture);
+        toLibrary(context, one, mediaType);
+    }
+
+    /** The same picture for all of the files */
+    static void toLibrary(Context context, List<String> files, @Nullable String picture, String mediaType) {
+        java.util.Map<String, String> all = new java.util.LinkedHashMap<>();
+        for (String file : files) all.put(file, picture);
+        toLibrary(context, all, mediaType);
     }
 
     private static int rank(String path, String base) {
@@ -202,10 +259,12 @@ public final class ListPictureChooser {
 
     private static final class Adapter extends ArrayAdapter<Option> {
         @Nullable private final String current;
+        private final String file;
 
-        Adapter(Context context, List<Option> options, @Nullable String current) {
+        Adapter(Context context, List<Option> options, @Nullable String current, String file) {
             super(context, 0, options);
             this.current = current;
+            this.file = file;
         }
 
         boolean hasUrl(String url) {
@@ -216,15 +275,23 @@ public final class ListPictureChooser {
             return false;
         }
 
-        /** Keeps "another picture" last */
+        /** Keeps "another picture" and "copy from another file" last */
         void addBeforeLast(Option option) {
             if (option.url != null && hasUrl(option.url)) return;
-            insert(option, Math.max(0, getCount() - 1));
+            int at = getCount();
+            for (int i = 0; i < getCount(); i++) {
+                Option o = getItem(i);
+                if (o != null && (o.kind == OTHER || o.kind == COPY)) {
+                    at = i;
+                    break;
+                }
+            }
+            insert(option, at);
         }
 
         private boolean isCurrent(Option o) {
-            if (o.url == null) return current == null;
-            return !o.url.isEmpty() && o.url.equals(current);
+            if (o.kind == DEFAULT) return current == null;
+            return o.kind == PICTURE && o.url != null && o.url.equals(current);
         }
 
         @NonNull
@@ -234,12 +301,14 @@ public final class ListPictureChooser {
             LinearLayout row;
             ImageView image;
             TextView label, note;
+            ImageButton save;
             if (convertView instanceof LinearLayout) {
                 row = (LinearLayout) convertView;
                 image = (ImageView) ((FrameLayout) row.getChildAt(0)).getChildAt(0);
                 LinearLayout texts = (LinearLayout) row.getChildAt(1);
                 label = (TextView) texts.getChildAt(0);
                 note = (TextView) texts.getChildAt(1);
+                save = (ImageButton) row.getChildAt(2);
             } else {
                 row = new LinearLayout(context);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -271,10 +340,33 @@ public final class ListPictureChooser {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 lp.setMarginStart(dp(context, 16));
                 row.addView(texts, lp);
+
+                // Saves this picture to the phone; not focusable, or the row itself couldn't be tapped
+                save = new ImageButton(context);
+                save.setFocusable(false);
+                save.setImageResource(R.drawable.ic_round_download_24);
+                save.setImageTintList(android.content.res.ColorStateList.valueOf(
+                        resolveColor(context, R.attr.colorOnSurfaceVariant)));
+                save.setContentDescription(context.getString(R.string.save_to_phone));
+                TypedValue ripple = new TypedValue();
+                context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
+                save.setBackgroundResource(ripple.resourceId);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48));
+                slp.setMarginStart(dp(context, 4));
+                row.addView(save, slp);
             }
             Option o = getItem(position);
             if (o == null) return row;
             label.setText(o.label);
+            if (o.hasPicture()) {
+                save.setVisibility(View.VISIBLE);
+                final String picture = o.preview;
+                save.setOnClickListener(v -> PictureSaver.save(context, picture, file));
+            } else {
+                // Keeps the texts lined up with the rows that have the button
+                save.setVisibility(View.INVISIBLE);
+                save.setOnClickListener(null);
+            }
             note.setVisibility(isCurrent(o) ? View.VISIBLE : View.GONE);
             HostManager hostManager = HostManager.getInstance(context);
             hostManager.getPicasso().cancelRequest(image);
@@ -288,7 +380,8 @@ public final class ListPictureChooser {
                 }
             } else {
                 image.setScaleType(ImageView.ScaleType.CENTER);
-                image.setImageResource(o.url != null && o.url.isEmpty() ? R.drawable.ic_round_folder_24 :
+                image.setImageResource(o.kind == OTHER ? R.drawable.ic_round_folder_24 :
+                                       o.kind == COPY ? R.drawable.ic_round_content_copy_24 :
                                        R.drawable.ic_round_image_24);
                 image.setImageTintList(android.content.res.ColorStateList.valueOf(
                         resolveColor(context, R.attr.colorOnSurfaceVariant)));

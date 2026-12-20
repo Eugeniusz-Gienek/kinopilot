@@ -106,6 +106,14 @@ public final class KodiImagePicker {
                 .show();
     }
 
+    /** A file's name from its path, for showing ("smb://nas/Music/Song.flac" -> "Song.flac") */
+    public static String nameOf(String path) {
+        String p = path;
+        while (p.endsWith("/") || p.endsWith("\\")) p = p.substring(0, p.length() - 1);
+        int cut = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+        return cut >= 0 ? p.substring(cut + 1) : p;
+    }
+
     private static String label(String url) {
         String s = url;
         if (s.startsWith("image://")) s = android.net.Uri.decode(s.substring(8));
@@ -140,10 +148,11 @@ public final class KodiImagePicker {
         final Handler handler = new Handler(Looper.getMainLooper());
         final Adapter adapter;
         AlertDialog dialog;
-        final TextView pathView;
+        final TextView pathView, noteView;
         final ProgressBar progress;
         @Nullable String current;
         int request;
+        boolean goingUp;
 
         Browser(Context context, Callback callback) {
             this.context = context;
@@ -158,6 +167,13 @@ public final class KodiImagePicker {
             pathView.setSingleLine(true);
             pathView.setEllipsize(TextUtils.TruncateAt.START);
             root.addView(pathView);
+            // Why ".." led to the sources: Kodi lists nothing outside them
+            noteView = new TextView(context);
+            noteView.setPadding(pad, dp(context, 4), pad, dp(context, 8));
+            noteView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            noteView.setText(R.string.kodi_outside_sources);
+            noteView.setVisibility(View.GONE);
+            root.addView(noteView);
             progress = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
             progress.setIndeterminate(true);
             root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -168,7 +184,10 @@ public final class KodiImagePicker {
             list.setOnItemClickListener((parent, view, position, id) -> {
                 Entry e = adapter.getItem(position);
                 if (e == null) return;
-                if (e.up) open(parentOf(current));
+                if (e.up) {
+                    goingUp = true;
+                    open(parentOf(current));
+                }
                 else if (e.folder) open(e.path);
                 else {
                     callback.onPicked(e.path);
@@ -186,15 +205,20 @@ public final class KodiImagePicker {
 
         void open(@Nullable String folder) {
             final int myRequest = ++request;
+            final boolean up = goingUp;
+            goingUp = false;
+            noteView.setVisibility(View.GONE);
             progress.setVisibility(View.VISIBLE);
             HostManager hostManager = HostManager.getInstance(context);
             if (folder == null) {
                 current = null;
                 pathView.setText(R.string.image_sources);
-                // Every kind of source can hold pictures (covers next to the videos, etc.)
+                // Every kind of source can hold pictures (covers next to the videos, etc.), and so can the file
+                // manager's ones, which are only for browsing (a folder of icons, say)
                 final List<Entry> entries = new ArrayList<>();
-                final int[] pending = {3};
-                for (String media : new String[] {"pictures", "video", "music"}) {
+                final String[] kinds = {"pictures", "video", "music", "files"};
+                final int[] pending = {kinds.length};
+                for (String media : kinds) {
                     new GenericApiMethod("Files.GetSources").param("media", media)
                             .execute(hostManager.getConnection(), new ApiCallback<JsonNode>() {
                                 @Override
@@ -253,7 +277,10 @@ public final class KodiImagePicker {
                         public void onError(int errorCode, String description) {
                             if (myRequest != request) return;
                             // Above a source's top folder, or gone: back to the sources
-                            if (folder != null) open(null);
+                            if (folder != null) {
+                                open(null);
+                                if (up) noteView.setVisibility(View.VISIBLE);
+                            }
                         }
                     }, handler);
         }

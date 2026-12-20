@@ -19,6 +19,12 @@
         app:iconTint="?attr/colorOnSurfaceVariant"
         app:showAsAction="ifRoom" />
 
+    <!-- Selection mode: tick files, then act on all of them (picture in lists) -->
+    <item
+        android:id="@+id/action_select_files"
+        android:orderInCategory="19"
+        android:title="@string/action_select_files"
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_sort"
         android:orderInCategory="20"

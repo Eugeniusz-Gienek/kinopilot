@@ -170,8 +170,16 @@ public final class SettingsBackup {
                  typedToJson(moveToHosts(new HashMap<String, Object>(TagPlaylists.storage(context).getAll()), hostIds)));
 
         ObjectNode pictures = root.putObject(KEY_FOLDER_ART);
+        // A phone picture shared by many files (set for a selection) goes along once
+        Map<String, String> firstKeyOf = new HashMap<>();
         for (Map.Entry<String, String> e : new TreeMap<>(moveToHosts(FolderArt.allPictures(context), hostIds)).entrySet()) {
             String url = e.getValue();
+            String first = firstKeyOf.get(url);
+            if (first != null && ArtLoader.isLocal(url)) {
+                pictures.putObject(e.getKey()).put("same", first);
+                exported.pictures++;
+                continue;
+            }
             if (ArtLoader.isLocal(url)) {
                 // A picture from the phone: the file itself goes along
                 String path = Uri.parse(url).getPath();
@@ -183,6 +191,7 @@ public final class SettingsBackup {
                     continue;
                 }
                 pictures.putObject(e.getKey()).put("jpeg", Base64.encodeToString(jpeg, Base64.NO_WRAP));
+                firstKeyOf.put(url, e.getKey());
             } else {
                 pictures.putObject(e.getKey()).put("url", url);
             }
@@ -308,6 +317,14 @@ public final class SettingsBackup {
             JsonNode value = e.getValue();
             if (value.path("url").isTextual()) {
                 pictures.put(key, value.path("url").textValue());
+            } else if (value.path("same").isTextual()) {
+                // The same phone picture as an earlier entry
+                String same = value.path("same").textValue();
+                int sameHost = hostIdOf(same);
+                String sameUrl = hostIds.containsKey(sameHost) ?
+                                 pictures.get(withHostId(same, hostIds.get(sameHost))) : null;
+                if (sameUrl == null) continue;
+                pictures.put(key, sameUrl);
             } else if (value.path("jpeg").isTextual()) {
                 byte[] jpeg;
                 try {

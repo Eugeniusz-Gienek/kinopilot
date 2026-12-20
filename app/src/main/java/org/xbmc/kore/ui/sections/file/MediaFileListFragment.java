@@ -26,12 +26,14 @@ import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -134,6 +136,14 @@ public class MediaFileListFragment extends AbstractListFragment {
     // Picking a folder image from the phone (the folder it's for survives the activity being recreated)
     private static final String PENDING_FOLDER_ART = "pending_folder_art";
     private String pendingFolderArtPath;
+    // Picking one picture from the phone for the selected files (they survive the activity being recreated)
+    private static final String PENDING_PICTURE_PATHS = "pending_picture_paths";
+    private ArrayList<String> pendingPicturePaths;
+
+    /** Selection mode: the ticked files' paths; null when not selecting */
+    @Nullable
+    private java.util.Set<String> selection;
+    private View selectionBar;
     /** Set when this list is a Kore playlist (see TAG_PLAYLIST) */
     private String tagPlaylist;
     private final ActivityResultLauncher<String> pickFolderImage =
@@ -169,6 +179,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             sortMethod = savedInstanceState.getParcelable(SORT_METHOD);
             currentLocation = savedInstanceState.getParcelable(CURRENT_LOCATION);
             pendingFolderArtPath = savedInstanceState.getString(PENDING_FOLDER_ART);
+            pendingPicturePaths = savedInstanceState.getStringArrayList(PENDING_PICTURE_PATHS);
         }
 
         letterIndex = LetterIndex.attach(view, binding.list);
@@ -225,6 +236,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         outState.putParcelable(SORT_METHOD, sortMethod);
         outState.putParcelable(CURRENT_LOCATION, currentLocation);
         outState.putString(PENDING_FOLDER_ART, pendingFolderArtPath);
+        outState.putStringArrayList(PENDING_PICTURE_PATHS, pendingPicturePaths);
     }
 
     @Override
@@ -257,7 +269,202 @@ public class MediaFileListFragment extends AbstractListFragment {
 
     @Override
     protected void onListItemClicked(View view, int position) {
-        handleFileSelect(((MediaFileListAdapter) getAdapter()).getItem(position));
+        FileLocation f = ((MediaFileListAdapter) getAdapter()).getItem(position);
+        if (selection != null) {
+            // Selecting: a tap ticks a file; folders stay put
+            toggleSelection(f);
+            return;
+        }
+        handleFileSelect(f);
+    }
+
+    // ---- Selection mode: tick files, then act on all of them
+
+    private static boolean isSelectable(@Nullable FileLocation f) {
+        return f != null && !f.isDirectory && f.file != null;
+    }
+
+    /** @param first A file to tick right away, or null */
+    private void startSelection(@Nullable FileLocation first) {
+        if (selection == null) selection = new java.util.LinkedHashSet<>();
+        if (isSelectable(first)) selection.add(first.file);
+        showSelectionBar(true);
+        selectionChanged();
+    }
+
+    private void endSelection() {
+        if (selection == null) return;
+        selection = null;
+        showSelectionBar(false);
+        if (getAdapter() != null) getAdapter().notifyDataSetChanged();
+    }
+
+    private void toggleSelection(@Nullable FileLocation f) {
+        if (selection == null || !isSelectable(f)) return;
+        if (!selection.remove(f.file)) selection.add(f.file);
+        selectionChanged();
+    }
+
+    /** Every file shown ticked, or none if they all were */
+    private void toggleSelectAll() {
+        if (selection == null) return;
+        List<String> shown = new ArrayList<>();
+        for (FileLocation f : ((MediaFileListAdapter) getAdapter()).getFileItemList()) {
+            if (isSelectable(f)) shown.add(f.file);
+        }
+        if (selection.containsAll(shown)) selection.removeAll(shown); else selection.addAll(shown);
+        selectionChanged();
+    }
+
+    private boolean allShownSelected() {
+        if (selection == null || getAdapter() == null) return false;
+        boolean any = false;
+        for (FileLocation f : ((MediaFileListAdapter) getAdapter()).getFileItemList()) {
+            if (!isSelectable(f)) continue;
+            any = true;
+            if (!selection.contains(f.file)) return false;
+        }
+        return any;
+    }
+
+    private void selectionChanged() {
+        if (selection != null && selectionBar != null) {
+            ((TextView) selectionBar.findViewById(R.id.selection_count))
+                    .setText(getString(R.string.selection_count, selection.size()));
+            ((TextView) selectionBar.findViewById(R.id.selection_all))
+                    .setText(allShownSelected() ? R.string.selection_none : R.string.selection_all);
+        }
+        if (getAdapter() != null) getAdapter().notifyDataSetChanged();
+    }
+
+    /** The bar on top while selecting, with the list moved down below it */
+    private void showSelectionBar(boolean show) {
+        View root = getView();
+        if (!(root instanceof FrameLayout) || binding == null) return;
+        if (show && selectionBar == null) {
+            selectionBar = LayoutInflater.from(requireContext())
+                                         .inflate(R.layout.files_selection_bar, (ViewGroup) root, false);
+            ((FrameLayout) root).addView(selectionBar, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    getResources().getDimensionPixelSize(R.dimen.files_selection_bar_height), Gravity.TOP));
+            selectionBar.findViewById(R.id.selection_close).setOnClickListener(v -> endSelection());
+            selectionBar.findViewById(R.id.selection_all).setOnClickListener(v -> toggleSelectAll());
+            selectionBar.findViewById(R.id.selection_picture).setOnClickListener(v -> chooseSelectionPicture());
+        }
+        if (selectionBar != null) selectionBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.swipeRefreshLayout.getLayoutParams();
+        lp.topMargin = show ? getResources().getDimensionPixelSize(R.dimen.files_selection_bar_height) : 0;
+        binding.swipeRefreshLayout.setLayoutParams(lp);
+    }
+
+    /** One picture in lists for all the ticked files */
+    private void chooseSelectionPicture() {
+        if (selection == null) return;
+        final List<String> paths = new ArrayList<>(selection);
+        if (paths.isEmpty()) {
+            showToast(R.string.selection_empty);
+            return;
+        }
+        final boolean music = Files.Media.MUSIC.equalsIgnoreCase(mediaType);
+        String[] options = {
+                getString(R.string.image_from_phone),
+                getString(R.string.image_from_kodi),
+                getString(music ? R.string.list_picture_own_cover_each : R.string.list_picture_own_frame_each),
+                getString(R.string.list_picture_copy),
+                getString(R.string.list_picture_default),
+                getString(R.string.selection_save_pictures)
+        };
+        final int hostId = hostId();
+        final Context app = requireContext().getApplicationContext();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getResources().getQuantityString(R.plurals.selection_picture_title, paths.size(),
+                                                           paths.size()))
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        pendingPicturePaths = new ArrayList<>(paths);
+                        try {
+                            pickFolderImage.launch("image/*");
+                        } catch (ActivityNotFoundException e) {
+                            pendingPicturePaths = null;
+                            showToast(R.string.folder_image_failed);
+                        }
+                    } else if (which == 1) {
+                        // Start in this folder, unless it's one of Kodi's library views
+                        String start = currentLocation != null && !isVirtualFolder(currentLocation.file) ?
+                                       currentLocation.file : null;
+                        KodiImagePicker.browse(requireContext(), start, image -> {
+                            FolderArt.setKodiImage(app, hostId, paths, image);
+                            ListPictureChooser.toLibrary(uiContext(app), paths,
+                                    KodiImageUrl.fromFile(image, KodiImageUrl.TYPE_PICTURE), mediaType);
+                            picturesChanged();
+                        });
+                    } else if (which == 2) {
+                        // A frame of each video, or the cover inside each music file
+                        java.util.Map<String, String> own = new java.util.LinkedHashMap<>();
+                        for (String path : paths) {
+                            String picture = KodiImageUrl.fromFile(path, music ? KodiImageUrl.TYPE_MUSIC
+                                                                               : KodiImageUrl.TYPE_VIDEO);
+                            if (picture == null) continue;
+                            FolderArt.setUrl(app, hostId, path, picture);
+                            own.put(path, picture);
+                        }
+                        ListPictureChooser.toLibrary(uiContext(app), own, mediaType);
+                        picturesChanged();
+                    } else if (which == 3) {
+                        // Another file's picture, for all of them (it can be one of them, too)
+                        CopyPictureBrowser.browse(requireContext(), currentLocation, mediaType, null,
+                                                  (from, picture) -> {
+                            for (String path : paths) FolderArt.setUrl(app, hostId, path, picture);
+                            ListPictureChooser.toLibrary(uiContext(app), paths, picture, mediaType);
+                            picturesChanged();
+                        });
+                    } else if (which == 4) {
+                        for (String path : paths) FolderArt.remove(app, hostId, path);
+                        picturesChanged();
+                    } else {
+                        savePictures(paths);
+                    }
+                })
+                .show();
+    }
+
+    /** This screen, for a window showing a job's progress, while it's still shown; else the app */
+    private Context uiContext(Context app) {
+        return isAdded() ? requireContext() : app;
+    }
+
+    /** Saves the pictures the files have in the list to the phone */
+    private void savePictures(List<String> paths) {
+        java.util.Map<String, String> shown = new java.util.HashMap<>();
+        // All of the folder's files, also those a filter hides now
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        List<FileLocation> items = adapter.allItems != null ? adapter.allItems : adapter.getFileItemList();
+        for (FileLocation f : items) {
+            if (isSelectable(f)) shown.put(f.file, f.artUrl);
+        }
+        int hostId = hostId();
+        List<String> pictures = new ArrayList<>(), files = new ArrayList<>();
+        for (String path : paths) {
+            // A picture picked in Kinopilot wins, as in the list
+            String picture = FolderArt.get(requireContext(), hostId, path);
+            if (TextUtils.isEmpty(picture)) picture = shown.get(path);
+            if (TextUtils.isEmpty(picture)) continue;
+            pictures.add(picture);
+            files.add(path);
+        }
+        if (pictures.isEmpty()) {
+            showToast(R.string.picture_save_failed);
+            return;
+        }
+        PictureSaver.save(requireContext(), pictures, files);
+        endSelection();
+    }
+
+    /** The selected files got their picture: done selecting */
+    private void picturesChanged() {
+        if (!isAdded()) return;
+        endSelection();
+        if (getAdapter() != null) getAdapter().notifyDataSetChanged();
     }
 
     @Override
@@ -283,6 +490,9 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         MenuItem library = menu.findItem(R.id.action_library);
         if (library != null) library.setVisible(LibraryUpdater.supports(mediaType));
+        // Selecting is for "picture in lists", which videos and music have
+        MenuItem select = menu.findItem(R.id.action_select_files);
+        if (select != null) select.setVisible(LibraryUpdater.supports(mediaType));
 
         filterMenuItem = menu.findItem(R.id.action_filter);
         if (filterMenuItem != null && !Settings.showFilter(requireContext(), mediaType)) {
@@ -350,8 +560,7 @@ public class MediaFileListFragment extends AbstractListFragment {
 
     /** Kodi's virtual folders (library, playlists, UPnP), not real folders on a disk */
     private static boolean isVirtualFolder(String path) {
-        return path == null || path.startsWith("videodb://") || path.startsWith("musicdb://") ||
-               path.startsWith("special://") || path.startsWith("upnp://") || path.startsWith("plugin://");
+        return FolderListing.isVirtualFolder(path);
     }
 
     /** Shows what changed in Kodi's library (playlists, a file added to it) in this list */
@@ -391,7 +600,8 @@ public class MediaFileListFragment extends AbstractListFragment {
     }
 
     private void chooseFolderImage(final FileLocation loc) {
-        String[] options = {getString(R.string.image_from_phone), getString(R.string.image_from_kodi)};
+        String[] options = {getString(R.string.image_from_phone), getString(R.string.image_from_kodi),
+                            getString(R.string.list_picture_copy)};
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.menu_folder_image)
                 .setItems(options, (d, which) -> {
@@ -403,12 +613,21 @@ public class MediaFileListFragment extends AbstractListFragment {
                             pendingFolderArtPath = null;
                             showToast(R.string.folder_image_failed);
                         }
-                    } else {
+                    } else if (which == 1) {
                         final int hostId = hostId();
                         final Context app = requireContext().getApplicationContext();
                         // Start inside the folder: a cover.jpg there is the usual pick
                         KodiImagePicker.browse(requireContext(), loc.file, image -> {
                             FolderArt.setKodiImage(app, hostId, loc.file, image);
+                            if (isAdded() && getAdapter() != null) getAdapter().notifyDataSetChanged();
+                        });
+                    } else {
+                        final int hostId = hostId();
+                        final Context app = requireContext().getApplicationContext();
+                        // A file's or another folder's picture (an album's cover from one of its songs): start
+                        // inside the folder
+                        CopyPictureBrowser.browse(requireContext(), loc, mediaType, loc.file, (from, picture) -> {
+                            FolderArt.setUrl(app, hostId, loc.file, picture);
                             if (isAdded() && getAdapter() != null) getAdapter().notifyDataSetChanged();
                         });
                     }
@@ -417,6 +636,16 @@ public class MediaFileListFragment extends AbstractListFragment {
     }
 
     private void onFolderImagePicked(@Nullable Uri uri) {
+        final List<String> selected = pendingPicturePaths;
+        pendingPicturePaths = null;
+        if (selected != null) {
+            if (uri == null || !isAdded()) return;
+            FolderArt.setPhoneImage(requireContext(), hostId(), selected, uri, ok -> {
+                if (!isAdded()) return;
+                if (ok) picturesChanged(); else showToast(R.string.folder_image_failed);
+            });
+            return;
+        }
         final String path = pendingFolderArtPath;
         pendingFolderArtPath = null;
         if (uri == null || path == null || !isAdded()) return;
@@ -492,6 +721,9 @@ public class MediaFileListFragment extends AbstractListFragment {
             return true;
         } else if (id == R.id.action_play_folder) {
             onPlayFolderTapped();
+            return true;
+        } else if (id == R.id.action_select_files) {
+            startSelection(null);
             return true;
         } else if (id == R.id.sort_file) {
             changeView(FileListView.SORT_FILE, sortDescending, listStyle);
@@ -677,6 +909,10 @@ public class MediaFileListFragment extends AbstractListFragment {
     }
 
     public boolean navigateToParentDir() {
+        if (selection != null) {
+            endSelection();
+            return true;
+        }
         if (currentLocation != null && !currentLocation.isRoot) {
             handleFileSelect(currentLocation.parentDirectory);
             return true;
@@ -747,6 +983,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      * Like folders, shows the cached list first and then refreshes it from Kodi
      */
     private void browseSources() {
+        endSelection();
         currentLocation = null;
         requestedLocation = SOURCES_REQUEST;
         // Show that something is happening, Kodi can take a while
@@ -847,6 +1084,8 @@ public class MediaFileListFragment extends AbstractListFragment {
      * @param forceRefresh Skip the cache (pull to refresh)
      */
     private void browseDirectory(final FileLocation dir, boolean forceRefresh) {
+        // Another folder: the ticks were for this one
+        if (currentLocation == null || dir.file == null || !dir.file.equals(currentLocation.file)) endSelection();
         requestedLocation = dir;
         final String previews = Settings.getFilePreviews(requireContext());
         final String cacheMode = Settings.getFolderCache(requireContext());
@@ -874,71 +1113,22 @@ public class MediaFileListFragment extends AbstractListFragment {
     }
 
     /**
-     * Properties to ask Kodi for. In "frame" previews mode videos don't use Kodi's thumbnails, and asking
-     * for them makes Kodi look for artwork files next to every file, which is slow for big folders. Kodi's library
-     * folders (videodb://) have their artwork in the database, so it's cheap there, and the category folders
-     * (artists, albums) need it
-     */
-    private String[] directoryProperties(String previews, String path) {
-        List<String> properties = new ArrayList<>(java.util.Arrays.asList(
-                ListType.FieldsFiles.TITLE, ListType.FieldsFiles.ARTIST,
-                ListType.FieldsFiles.ALBUM, ListType.FieldsFiles.TRACK, ListType.FieldsFiles.DURATION,
-                ListType.FieldsFiles.TAGLINE, ListType.FieldsFiles.RUNTIME,
-                ListType.FieldsFiles.SEASON, ListType.FieldsFiles.EPISODE,
-                ListType.FieldsFiles.SHOWTITLE, ListType.FieldsFiles.THUMBNAIL, ListType.FieldsFiles.FILE,
-                ListType.FieldsFiles.DISPLAYARTIST,
-                ListType.FieldsFiles.SIZE, ListType.FieldsFiles.LASTMODIFIED, ListType.FieldsFiles.MIMETYPE));
-        // In "own picture" mode the video's own picture is found from the folder's picture files instead
-        if (mediaType.equalsIgnoreCase(Files.Media.VIDEO) &&
-            (Settings.PREVIEWS_FRAME.equals(previews) || Settings.PREVIEWS_OWN.equals(previews)) &&
-            (path == null || !path.startsWith("videodb://"))) {
-            properties.remove(ListType.FieldsFiles.THUMBNAIL);
-        }
-        return properties.toArray(new String[0]);
-    }
-
-    /**
      * Gets the files of the specified directory from Kodi
      * @param shownFromCache What's already shown from the cache, null if nothing
      */
     private void fetchDirectory(final FileLocation dir, final String cacheKey, final String previews,
                                 final String cacheMode, @Nullable final List<FileLocation> shownFromCache) {
-        Files.GetDirectory action = new Files.GetDirectory(dir.file,
-                                                           mediaType,
-                                                           sortMethod,
-                                                           directoryProperties(previews, dir.file));
-        action.execute(hostManager.getConnection(), new ApiCallback<List<ListType.ItemFile>>() {
+        FolderListing.fetch(requireContext(), hostManager, dir, mediaType, sortMethod, previews, callbackHandler,
+                            new FolderListing.Result() {
             @Override
-            public void onSuccess(List<ListType.ItemFile> result) {
+            public void onListed(List<FileLocation> items) {
                 if (!isAdded() || requestedLocation != dir) return;
                 hideRefreshAnimation();
-
-                final List<FileLocation> items = new ArrayList<>(result.size());
-                for (ListType.ItemFile item : result) {
-                    items.add(FileLocation.newInstanceFromItemFile(getActivity(), item, dir, mediaType, previews));
-                }
-                // Videos' own pictures from the folder's picture files ("own picture" previews)
-                if (Files.Media.VIDEO.equalsIgnoreCase(mediaType) && Settings.PREVIEWS_OWN.equals(previews) &&
-                    !isVirtualFolder(dir.file)) {
-                    addOwnPictures(dir, items, () -> {
-                        if (!isAdded() || requestedLocation != dir) return;
-                        directoryFetched(dir, items, cacheKey, cacheMode, shownFromCache);
-                    });
-                    return;
-                }
-                // Music video artists rarely have pictures of their own in Kodi's video library
-                if (MusicVideoArtistArt.appliesTo(dir.file)) {
-                    MusicVideoArtistArt.fill(requireContext(), items, previews, () -> {
-                        if (!isAdded() || requestedLocation != dir) return;
-                        directoryFetched(dir, items, cacheKey, cacheMode, shownFromCache);
-                    });
-                    return;
-                }
                 directoryFetched(dir, items, cacheKey, cacheMode, shownFromCache);
             }
 
             @Override
-            public void onError(int errorCode, String description) {
+            public void onError(String description) {
                 if (!isAdded() || requestedLocation != dir) return;
                 hideRefreshAnimation();
                 if (shownFromCache != null) {
@@ -947,40 +1137,7 @@ public class MediaFileListFragment extends AbstractListFragment {
                     showStatusMessage(null, String.format(getString(R.string.error_getting_source_info), description));
                 }
             }
-        }, callbackHandler);
-    }
-
-    /**
-     * Lists the folder's pictures (a quick listing, no artwork lookups) and gives each video the picture
-     * made for it ("Video-thumb.jpg" and the like), if there is one; the others keep their frame
-     */
-    private void addOwnPictures(FileLocation dir, final List<FileLocation> items, final Runnable done) {
-        new GenericApiMethod("Files.GetDirectory").param("directory", dir.file).param("media", Files.Media.PICTURES)
-                .params("properties", "file")
-                .execute(hostManager.getConnection(), new ApiCallback<com.fasterxml.jackson.databind.JsonNode>() {
-                    @Override
-                    public void onSuccess(com.fasterxml.jackson.databind.JsonNode result) {
-                        java.util.Map<String, String> pictures = new java.util.HashMap<>();
-                        for (com.fasterxml.jackson.databind.JsonNode f : result.path("files")) {
-                            String file = f.path("file").asText("");
-                            if (!file.isEmpty() && !"directory".equals(f.path("filetype").asText())) {
-                                pictures.put(file.toLowerCase(java.util.Locale.ROOT), file);
-                            }
-                        }
-                        for (FileLocation item : items) {
-                            if (item.isDirectory) continue;
-                            String own = PreviewArt.findOwn(item.file, pictures);
-                            if (own != null) item.artUrl = KodiImageUrl.fromFile(own, KodiImageUrl.TYPE_PICTURE);
-                        }
-                        done.run();
-                    }
-
-                    @Override
-                    public void onError(int errorCode, String description) {
-                        // Frames it is
-                        done.run();
-                    }
-                }, callbackHandler);
+        });
     }
 
     /** Caches what Kodi sent for a folder and shows it, unless it's what the cache already showed */
@@ -1263,6 +1420,11 @@ public class MediaFileListFragment extends AbstractListFragment {
             @Override
             public void onClick(View v) {
                 final int position = (Integer)v.getTag();
+                if (fileLocationItems != null && selection != null) {
+                    // Selecting: the check box (and a long press) ticks
+                    if (position < fileLocationItems.size()) toggleSelection(fileLocationItems.get(position));
+                    return;
+                }
                 if (fileLocationItems != null) {
                     final FileLocation loc = fileLocationItems.get(position);
                     if (!loc.isDirectory) {
@@ -1280,6 +1442,8 @@ public class MediaFileListFragment extends AbstractListFragment {
                             // Which picture this file shows in lists (an exception to the previews setting)
                             if (LibraryUpdater.supports(mediaType)) {
                                 popupMenu.getMenu().add(Menu.NONE, R.id.action_list_picture, 16, R.string.menu_list_picture);
+                                // Tick this and more files, e.g. for one picture for all of them
+                                popupMenu.getMenu().add(Menu.NONE, R.id.action_select, 17, R.string.menu_select);
                             }
                             // Playlists (tags in Kodi's library: music videos and films only)
                             boolean video = Files.Media.VIDEO.equalsIgnoreCase(mediaType);
@@ -1295,8 +1459,11 @@ public class MediaFileListFragment extends AbstractListFragment {
                             }
                             popupMenu.setOnMenuItemClickListener(item -> {
                                 int itemId = item.getItemId();
-                                if (itemId == R.id.action_list_picture) {
-                                    ListPictureChooser.show(requireContext(), loc.file, loc.artUrl,
+                                if (itemId == R.id.action_select) {
+                                    startSelection(loc);
+                                    return true;
+                                } else if (itemId == R.id.action_list_picture) {
+                                    ListPictureChooser.show(requireContext(), loc.file, currentLocation, loc.artUrl,
                                                             loc.rawTitle != null ? loc.rawTitle : loc.title, mediaType,
                                                             () -> { if (isAdded()) getAdapter().notifyDataSetChanged(); });
                                     return true;
@@ -1425,8 +1592,12 @@ public class MediaFileListFragment extends AbstractListFragment {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             FileLocation fileLocation = this.getItem(position);
-            if (fileLocation != null)
+            if (fileLocation != null) {
                 holder.bindView(fileLocation, position, listStyle);
+                holder.showSelection(selection == null ? ViewHolder.NOT_SELECTING :
+                                     !isSelectable(fileLocation) ? ViewHolder.NOT_SELECTABLE :
+                                     selection.contains(fileLocation.file) ? ViewHolder.TICKED : ViewHolder.UNTICKED);
+            }
         }
 
         @Override
@@ -1475,6 +1646,11 @@ public class MediaFileListFragment extends AbstractListFragment {
             sizeDuration = itemView.findViewById(R.id.other_info);
             date = itemView.findViewById(R.id.date);
             contextMenu.setOnClickListener(itemMenuClickListener);
+            moreIcon = contextMenu.getDrawable();
+            moreDescription = contextMenu.getContentDescription();
+            android.util.TypedValue tv = new android.util.TypedValue();
+            selectedColor = context.getTheme().resolveAttribute(R.attr.colorSecondaryContainer, tv, true) ?
+                            (tv.resourceId != 0 ? context.getColor(tv.resourceId) : tv.data) : 0x33808080;
             // Long press opens the same menu as the overflow button
             itemView.setOnLongClickListener(v -> {
                 if (contextMenu.getVisibility() != View.VISIBLE) return false;
@@ -1519,6 +1695,32 @@ public class MediaFileListFragment extends AbstractListFragment {
                 contextMenu.setVisibility(View.VISIBLE);
                 contextMenu.setTag(position);
             }
+        }
+
+        static final int NOT_SELECTING = 0, NOT_SELECTABLE = 1, UNTICKED = 2, TICKED = 3;
+        private final android.graphics.drawable.Drawable moreIcon;
+        private final CharSequence moreDescription;
+        private final int selectedColor;
+
+        /** In selection mode the ⋮ button becomes a check box, and a ticked row is tinted */
+        void showSelection(int state) {
+            if (state == NOT_SELECTING) {
+                contextMenu.setImageDrawable(moreIcon);
+                contextMenu.setContentDescription(moreDescription);
+                itemView.setBackground(null);
+                return;
+            }
+            if (state == NOT_SELECTABLE) {
+                contextMenu.setVisibility(View.GONE);
+                itemView.setBackground(null);
+                return;
+            }
+            boolean ticked = state == TICKED;
+            contextMenu.setVisibility(View.VISIBLE);
+            contextMenu.setImageResource(ticked ? R.drawable.ic_round_check_box_24
+                                                : R.drawable.ic_round_check_box_outline_blank_24);
+            contextMenu.setContentDescription(context.getString(R.string.menu_select));
+            if (ticked) itemView.setBackgroundColor(selectedColor); else itemView.setBackground(null);
         }
 
         private void setViewText(TextView v, String text) {

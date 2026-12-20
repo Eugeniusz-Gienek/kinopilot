@@ -68,11 +68,28 @@ public final class FileListView {
     static String[] artistTitleFromFileName(String fileName) {
         String name = withoutExtension(fileName);
         if (name == null) return null;
-        // "Artist - Title", also with en/em dashes
+        // "Artist - Title", also with en/em dashes, and "Artist- Title" (the space before the dash forgotten):
+        // the first one in the name
+        int best = -1, bestLength = 0;
         for (String separator : new String[] {" - ", " – ", " — "}) {
             int sep = name.indexOf(separator);
-            if (sep > 0) return split(name, sep, separator.length());
+            if (sep > 0 && (best < 0 || sep < best)) {
+                best = sep;
+                bestLength = separator.length();
+            }
         }
+        for (String separator : new String[] {"- ", "– ", "— "}) {
+            for (int sep = name.indexOf(separator, 1); sep > 0; sep = name.indexOf(separator, sep + 1)) {
+                // " - " is the usual separator, found above
+                if (name.charAt(sep - 1) == ' ') continue;
+                if (best < 0 || sep < best) {
+                    best = sep;
+                    bestLength = separator.length();
+                }
+                break;
+            }
+        }
+        if (best > 0) return split(name, best, bestLength);
         // "ARTIST-Title": a bare hyphen only counts after an all-caps artist, so "Anti-Hero" stays one title
         int hyphen = name.indexOf('-');
         if (hyphen >= 2 && isAllCaps(name.substring(0, hyphen))) return split(name, hyphen, 1);

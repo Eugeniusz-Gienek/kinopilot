@@ -74,6 +74,25 @@
             app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"/>
 
+        <SwitchPreferenceCompat
+            android:key="pref_list_pictures_to_library"
+            android:title="@string/pref_list_pictures_to_library_title"
+            android:summary="@string/pref_list_pictures_to_library_summary"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <Preference
+            android:key="pref_list_pictures_send_now"
+            android:title="@string/pref_list_pictures_send_now_title"
+            android:summary="@string/pref_list_pictures_send_now_summary"
+            app:singleLineTitle="false"/>
+
+        <Preference
+            android:key="pref_list_pictures_report"
+            android:title="@string/library_report_title"
+            app:isPreferenceVisible="false"
+            app:singleLineTitle="false"/>
+
         <ListPreference
             android:key="pref_folder_cache"
             android:title="@string/pref_folder_cache_title"

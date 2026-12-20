@@ -36,8 +36,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -87,6 +89,37 @@ public final class FolderArt {
         return new HashMap<>(all(context));
     }
 
+    /**
+     * The pictures set for files (not folders) on one Kodi that Kodi itself can reach (not the phone's),
+     * path -> picture, e.g. to give them to Kodi's library
+     */
+    public static synchronized Map<String, String> filePicturesOnKodi(Context context, int hostId) {
+        Map<String, String> out = new java.util.TreeMap<>();
+        String prefix = hostId + "|";
+        for (Map.Entry<String, String> e : all(context).entrySet()) {
+            if (!e.getKey().startsWith(prefix)) continue;
+            String path = e.getKey().substring(prefix.length());
+            if (path.isEmpty() || path.endsWith("/") || path.endsWith("\\")) continue;
+            if (e.getValue() == null || e.getValue().isEmpty() || ArtLoader.isLocal(e.getValue())) continue;
+            out.put(path, e.getValue());
+        }
+        return out;
+    }
+
+    /** The files (not folders) on one Kodi with a picture from the phone, which Kodi can't reach */
+    public static synchronized java.util.List<String> filesWithPhonePictures(Context context, int hostId) {
+        java.util.List<String> out = new ArrayList<>();
+        String prefix = hostId + "|";
+        for (Map.Entry<String, String> e : all(context).entrySet()) {
+            if (!e.getKey().startsWith(prefix) || !ArtLoader.isLocal(e.getValue())) continue;
+            String path = e.getKey().substring(prefix.length());
+            if (path.isEmpty() || path.endsWith("/") || path.endsWith("\\")) continue;
+            out.add(path);
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
     /** Where pictures from the phone are kept */
     public static File pictureDir(Context context) {
         return new File(context.getApplicationContext().getFilesDir(), DIR);
@@ -125,9 +158,27 @@ public final class FolderArt {
         put(context, hostId, path, KodiImageUrl.fromFile(kodiImagePath, KodiImageUrl.TYPE_PICTURE));
     }
 
+    /** One picture from Kodi's files for several folders or files */
+    public static void setKodiImage(Context context, int hostId, List<String> paths, String kodiImagePath) {
+        String url = KodiImageUrl.fromFile(kodiImagePath, KodiImageUrl.TYPE_PICTURE);
+        for (String path : paths) put(context, hostId, path, url);
+    }
+
     /** Uses a picture from the phone: copies a downscaled JPEG into the app's storage (off the main thread) */
     public static void setPhoneImage(Context context, final int hostId, final String path, final Uri source,
                                      final Done done) {
+        setPhoneImage(context, hostId, java.util.Collections.singletonList(path), source, done);
+    }
+
+    /** One picture from the phone for several folders or files: copied once, shared by all of them */
+    public static void setPhoneImage(Context context, final int hostId, final List<String> paths, final Uri source,
+                                     final Done done) {
+        if (paths.isEmpty()) {
+            done.onDone(false);
+            return;
+        }
+        final String path = paths.get(0);
+        final List<String> all = new ArrayList<>(paths);
         final Context app = context.getApplicationContext();
         io.execute(() -> {
             boolean ok = false;
@@ -144,7 +195,9 @@ public final class FolderArt {
                     }
                     if (ok) {
                         final String url = Uri.fromFile(file).toString();
-                        mainHandler.post(() -> put(app, hostId, path, url));
+                        mainHandler.post(() -> {
+                            for (String p : all) put(app, hostId, p, url);
+                        });
                     } else {
                         //noinspection ResultOfMethodCallIgnored
                         file.delete();
@@ -177,12 +230,15 @@ public final class FolderArt {
     private static void put(Context context, int hostId, String path, @Nullable String url) {
         String k = key(hostId, path);
         String old;
+        boolean oldStillUsed;
         synchronized (FolderArt.class) {
             old = url == null ? all(context).remove(k) : all(context).put(k, url);
+            // One phone picture can be shared by many files (set for a selection): keep it while any uses it
+            oldStillUsed = old != null && all(context).containsValue(old);
         }
         if (url == null) prefs(context).edit().remove(k).apply();
         else prefs(context).edit().putString(k, url).apply();
-        if (ArtLoader.isLocal(old) && !old.equals(url)) {
+        if (ArtLoader.isLocal(old) && !old.equals(url) && !oldStillUsed) {
             final File oldFile = new File(Uri.parse(old).getPath());
             io.execute(() -> {
                 //noinspection ResultOfMethodCallIgnored

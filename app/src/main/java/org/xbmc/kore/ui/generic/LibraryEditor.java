@@ -45,6 +45,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.ui.sections.file.FolderArt;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
@@ -491,6 +492,282 @@ public final class LibraryEditor {
     private static Runnable pendingSync;
 
     /**
+     * Sets pictures as the thumbnails of files' items in Kodi's library, one file after the other, quietly
+     * skipping files that aren't in it; says how many it set
+     * @param pictures File path -> picture Kodi can reach (a Kodi image URL or path)
+     * @param filesMediaType Files tab media type (video/music)
+     */
+    public static void setThumbs(Context context, java.util.Map<String, String> pictures, String filesMediaType) {
+        if (pictures.isEmpty()) return;
+        String media = Files.Media.MUSIC.equalsIgnoreCase(filesMediaType) ? Files.Media.MUSIC : Files.Media.VIDEO;
+        // Several files take a while: a window shows how it goes
+        BatchProgress progress = pictures.size() > 1 ?
+                BatchProgress.show(context, context.getString(R.string.library_send_title), pictures.size()) : null;
+        new ThumbWriter(context.getApplicationContext(), new String[] {media},
+                        new java.util.ArrayList<>(pictures.entrySet()), false, progress).next();
+    }
+
+    private static boolean sending;
+
+    /**
+     * Gives Kodi's library pictures picked earlier, of videos and music alike (see setThumbs), saying when it
+     * starts and how it went
+     */
+    public static void sendThumbs(Context context, java.util.Map<String, String> pictures) {
+        sendThumbs(context, pictures, null);
+    }
+
+    /** @param onDone Called when it's done (e.g. to show the new report) */
+    public static void sendThumbs(Context context, java.util.Map<String, String> pictures,
+                                  @Nullable Runnable onDone) {
+        Context app = context.getApplicationContext();
+        if (sending) return;
+        if (pictures.isEmpty()) {
+            Toast.makeText(app, R.string.library_thumbs_nothing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        sending = true;
+        BatchProgress progress = BatchProgress.show(context, context.getString(R.string.library_send_title),
+                                                    pictures.size());
+        if (progress == null) {
+            Toast.makeText(app, app.getResources().getQuantityString(R.plurals.library_thumbs_sending,
+                                                                     pictures.size(), pictures.size()),
+                           Toast.LENGTH_SHORT).show();
+        }
+        ThumbWriter writer = new ThumbWriter(app, new String[] {Files.Media.VIDEO, Files.Media.MUSIC},
+                                             new java.util.ArrayList<>(pictures.entrySet()), true, progress);
+        writer.onDone = onDone;
+        writer.next();
+    }
+
+    private static final class ThumbWriter {
+        final Context app;
+        /** Kodi's library to look each file up in, in this order (video, music) */
+        final String[] media;
+        final java.util.List<Map.Entry<String, String>> todo;
+        final boolean batch;
+        @Nullable final BatchProgress progress;
+        final Set<Kind> kinds = new java.util.HashSet<>();
+        /** What the library didn't get: file -> Kodi's error, "" when it isn't in the library (see LibraryReport) */
+        final Map<String, String> missed = new LinkedHashMap<>();
+        final java.util.List<String> tried = new java.util.ArrayList<>();
+        final int hostId;
+        int index, written, notInLibrary, failed, moved, gone;
+        @Nullable String error;
+        @Nullable Runnable onDone;
+        /** Kodi answered about the file being looked up (it's there); following: it's a gone file's successor */
+        boolean answered, following;
+
+        ThumbWriter(Context app, String[] media, java.util.List<Map.Entry<String, String>> todo, boolean batch,
+                    @Nullable BatchProgress progress) {
+            this.app = app;
+            this.media = media;
+            this.todo = todo;
+            this.batch = batch;
+            this.progress = progress;
+            HostManager hostManager = HostManager.getInstance(app);
+            this.hostId = hostManager.getHostInfo() != null ? hostManager.getHostInfo().getId() : -1;
+        }
+
+        void next() {
+            if (index >= todo.size() || (progress != null && progress.isStopped())) {
+                finish();
+                return;
+            }
+            Map.Entry<String, String> item = todo.get(index);
+            if (progress != null) progress.update(index, counts(), whereIs(item.getKey()));
+            index++;
+            tried.add(item.getKey());
+            following = false;
+            lookUp(item, 0);
+        }
+
+        /**
+         * Kodi doesn't know the file at all: gone, unless it was renamed or converted (the same name with another
+         * extension in its folder, like a WAV turned FLAC), when its picture goes along to that file
+         */
+        void followOrGone(final Map.Entry<String, String> item) {
+            final String folder = KodiImagePicker.parentOf(item.getKey());
+            if (folder == null || hostId < 0) {
+                gone++;
+                next();
+                return;
+            }
+            new GenericApiMethod("Files.GetDirectory").param("directory", folder).param("media", "files")
+                    .params("properties", "file")
+                    .execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
+                        @Override
+                        public void onSuccess(JsonNode result) {
+                            String base = LibraryReport.withoutExtension(KodiImagePicker.nameOf(item.getKey()));
+                            String successor = null;
+                            int found = 0;
+                            for (JsonNode f : result.path("files")) {
+                                if ("directory".equals(f.path("filetype").asText())) continue;
+                                String path = f.path("file").asText("");
+                                if (path.equals(item.getKey())) {
+                                    // Still there after all: just not in the library
+                                    notInLibrary++;
+                                    missed.put(item.getKey(), noTags ? LibraryReport.NO_TAGS : "");
+                                    next();
+                                    return;
+                                }
+                                if (LibraryReport.isMediaFile(path) &&
+                                    base.equals(LibraryReport.withoutExtension(KodiImagePicker.nameOf(path)))) {
+                                    successor = path;
+                                    found++;
+                                }
+                            }
+                            if (found != 1) {
+                                // None, or several to choose from: left to the person
+                                gone++;
+                                next();
+                                return;
+                            }
+                            FolderArt.move(app, hostId, item.getKey(), successor);
+                            moved++;
+                            following = true;
+                            tried.add(successor);
+                            lookUp(new java.util.AbstractMap.SimpleEntry<>(successor, item.getValue()), 0);
+                        }
+
+                        @Override
+                        public void onError(int errorCode, String description) {
+                            gone++;
+                            next();
+                        }
+                    }, handler);
+        }
+
+        private static boolean hasText(JsonNode node) {
+            if (node.isArray()) {
+                for (JsonNode n : node) if (!n.asText("").trim().isEmpty()) return true;
+                return false;
+            }
+            return !node.asText("").trim().isEmpty();
+        }
+
+        /** "Song.flac", and the folder it's in below */
+        String whereIs(String file) {
+            String folder = KodiImagePicker.parentOf(file);
+            return folder == null ? file : KodiImagePicker.nameOf(file) + "\n" + folder;
+        }
+
+        /** "Set: 20 · Not in the library: 15 · Failed: 2", and files followed or gone when there are some */
+        String counts() {
+            StringBuilder s = new StringBuilder(app.getString(R.string.library_send_counts, written, notInLibrary,
+                                                              failed));
+            if (moved > 0) s.append(" · ").append(app.getString(R.string.library_send_moved, moved));
+            if (gone > 0) s.append(" · ").append(app.getString(R.string.library_send_gone, gone));
+            return s.toString();
+        }
+
+        /** Kodi reads no tags in the file being looked up (as music): its music library won't take it */
+        boolean noTags;
+
+        void lookUp(final Map.Entry<String, String> item, final int mediaIndex) {
+            if (mediaIndex == 0) {
+                noTags = false;
+                answered = false;
+            }
+            if (mediaIndex >= media.length) {
+                if (!answered && !following) {
+                    followOrGone(item);
+                    return;
+                }
+                if (!answered) {
+                    // The file it went to is gone too
+                    gone++;
+                    next();
+                    return;
+                }
+                notInLibrary++;
+                missed.put(item.getKey(), noTags ? LibraryReport.NO_TAGS : "");
+                next();
+                return;
+            }
+            final boolean music = Files.Media.MUSIC.equals(media[mediaIndex]);
+            GenericApiMethod call = new GenericApiMethod("Files.GetFileDetails").param("file", item.getKey())
+                    .param("media", media[mediaIndex]);
+            if (music) call.params("properties", "title", "artist"); else call.params("properties", "title");
+            call.execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
+                        @Override
+                        public void onSuccess(JsonNode result) {
+                            answered = true;
+                            JsonNode details = result.path("filedetails");
+                            final Kind kind = kindFor(details.path("type").asText(null));
+                            int id = details.path("id").asInt(-1);
+                            if (kind == null || id <= 0) {
+                                // What Kodi reads from a music file's own tags: none at all, and its music library
+                                // skips the file whatever is scanned
+                                if (music && details.path("title").asText("").trim().isEmpty() &&
+                                    !hasText(details.path("artist"))) {
+                                    noTags = true;
+                                }
+                                lookUp(item, mediaIndex + 1);
+                                return;
+                            }
+                            ObjectNode art = GenericApiMethod.object();
+                            art.put("thumb", item.getValue());
+                            new GenericApiMethod(kind.setMethod).param(kind.idKey, id).param("art", art)
+                                    .execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
+                                        @Override
+                                        public void onSuccess(JsonNode result) {
+                                            written++;
+                                            kinds.add(kind);
+                                            next();
+                                        }
+
+                                        @Override
+                                        public void onError(int errorCode, String description) {
+                                            error = description;
+                                            failed++;
+                                            missed.put(item.getKey(), description == null ? "?" : description);
+                                            next();
+                                        }
+                                    }, handler);
+                        }
+
+                        @Override
+                        public void onError(int errorCode, String description) {
+                            lookUp(item, mediaIndex + 1);
+                        }
+                    }, handler);
+        }
+
+        void finish() {
+            if (batch) sending = false;
+            if (written > 0) syncLocalCopy(app, kinds);
+            if (hostId >= 0) LibraryReport.update(app, hostId, tried, missed);
+            if (onDone != null) onDone.run();
+            if (progress != null) {
+                // How many were done: all of them, or as far as it got before Stop
+                progress.finish(index, counts(), error != null ? app.getString(R.string.library_error, error) : null,
+                                missed.isEmpty() ? null : app.getString(R.string.library_report_show),
+                                LibraryReport::show);
+                return;
+            }
+            if (written > 0) {
+                Toast.makeText(app, app.getResources().getQuantityString(R.plurals.library_thumbs_set, written,
+                                                                         written), Toast.LENGTH_SHORT).show();
+            } else if (error != null) {
+                Toast.makeText(app, app.getString(R.string.library_error, error), Toast.LENGTH_LONG).show();
+            } else if (batch) {
+                Toast.makeText(app, R.string.library_thumbs_none, Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    /** Refreshes Kore's own copy of the library sections of these kinds (see below) */
+    private static void syncLocalCopy(final Context app, Set<Kind> kinds) {
+        final Intent sync = new Intent(app, LibrarySyncService.class);
+        if (kinds.contains(MOVIE)) sync.putExtra(LibrarySyncService.SYNC_ALL_MOVIES, true);
+        if (kinds.contains(EPISODE)) sync.putExtra(LibrarySyncService.SYNC_ALL_TVSHOWS, true);
+        if (kinds.contains(MUSIC_VIDEO)) sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true);
+        if (kinds.contains(SONG)) sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC, true);
+        scheduleSync(app, sync);
+    }
+
+    /**
      * Refreshes Kore's own copy of the library (Movies, TV shows, Music, Music videos sections) for what was
      * edited, a few seconds later so several edits in a row make one refresh
      */
@@ -509,6 +786,10 @@ public final class LibraryEditor {
         } else {
             sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC, true);
         }
+        scheduleSync(app, sync);
+    }
+
+    private static void scheduleSync(final Context app, final Intent sync) {
         Bundle params = new Bundle();
         params.putBoolean(LibrarySyncService.SILENT_SYNC, true);
         sync.putExtra(LibrarySyncService.SYNC_ITEM_PARAMS, params);

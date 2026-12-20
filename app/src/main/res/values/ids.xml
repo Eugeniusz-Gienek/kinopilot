@@ -12,4 +12,5 @@
     <item name="action_remove_from_playlist" type="id" />
     <item name="action_add_to_library" type="id" />
     <item name="action_list_picture" type="id" />
+    <item name="action_select" type="id" />
 </resources>

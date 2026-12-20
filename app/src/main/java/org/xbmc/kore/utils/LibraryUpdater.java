@@ -150,6 +150,72 @@ public final class LibraryUpdater {
         }, handler);
     }
 
+    public interface Scanned {
+        /** @param error What went wrong, null when Kodi is done */
+        void onScanned(@Nullable String error);
+    }
+
+    /**
+     * Updates the library from a folder without notes of its own (for a job over several folders, which shows its
+     * progress itself); calls back once Kodi is done, or why it couldn't. Kodi busy with that library already:
+     * nothing is sent, as that would stop the running update
+     */
+    public static void scanQuietly(Context context, final String mediaType, final String directory,
+                                   final Scanned done) {
+        final Context app = context.getApplicationContext();
+        isBusy(app, mediaType, busy -> {
+            if (busy == null) {
+                done.onScanned(app.getString(R.string.library_error, "?"));
+                return;
+            }
+            if (busy) {
+                done.onScanned(app.getString(R.string.library_busy_wait));
+                return;
+            }
+            new GenericApiMethod(library(mediaType) + ".Scan").param("showdialogs", true).param("directory", directory)
+                    .execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
+                        @Override
+                        public void onSuccess(JsonNode result) {
+                            watchQuietly(app, mediaType, done);
+                        }
+
+                        @Override
+                        public void onError(int errorCode, String description) {
+                            done.onScanned(app.getString(R.string.library_error, description));
+                        }
+                    }, handler);
+        });
+    }
+
+    /** As watch, without notes or a refresh, always calling back */
+    private static void watchQuietly(final Context app, final String mediaType, final Scanned done) {
+        final long start = SystemClock.elapsedRealtime();
+        final boolean[] seenBusy = {false};
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                isBusy(app, mediaType, busy -> {
+                    long elapsed = SystemClock.elapsedRealtime() - start;
+                    if (busy == null) {
+                        done.onScanned(app.getString(R.string.library_error, "?"));
+                        return;
+                    }
+                    if (busy) {
+                        seenBusy[0] = true;
+                        if (elapsed < MAX_WATCH_MS) handler.postDelayed(this, POLL_MS);
+                        else done.onScanned(null);
+                        return;
+                    }
+                    if (!seenBusy[0] && elapsed < START_GRACE_MS) {
+                        handler.postDelayed(this, POLL_MS);
+                        return;
+                    }
+                    done.onScanned(null);
+                });
+            }
+        }, POLL_MS);
+    }
+
     /** Kodi is busy with that library: sending "update" again would stop it, so ask what's wanted */
     private static void askToStop(final Context context, final String mediaType) {
         final Context app = context.getApplicationContext();
