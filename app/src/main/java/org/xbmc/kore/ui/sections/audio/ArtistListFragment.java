@@ -39,7 +39,6 @@ import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
-import org.xbmc.kore.ui.AbstractCursorListFragment;
 import org.xbmc.kore.ui.AbstractInfoFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
 import org.xbmc.kore.utils.LogUtils;
@@ -49,7 +48,7 @@ import org.xbmc.kore.utils.UIUtils;
 /**
  * Fragment that presents the artists list
  */
-public class ArtistListFragment extends AbstractCursorListFragment {
+public class ArtistListFragment extends MusicCursorListFragment {
     private static final String TAG = LogUtils.makeLogTag(ArtistListFragment.class);
 
     public interface OnArtistSelectedListener {
@@ -94,7 +93,16 @@ public class ArtistListFragment extends AbstractCursorListFragment {
 
     @Override
     protected RecyclerViewCursorAdapter createCursorAdapter() {
-        return new ArtistsAdapter(this);
+        return new ArtistsAdapter(this, tools);
+    }
+
+    @Override
+    protected MusicListTools createListTools() {
+        // Every row is an artist: no band names between them
+        return new MusicListTools(requireContext(), "artists", false, this::restartLoader,
+                new MusicListTools.Sort("name", R.id.music_sort_name, null, ArtistListQuery.ARTIST,
+                                        MusicListTools.TEXT, false,
+                                        MusicListTools.text(MediaContract.Artists.ARTIST)));
     }
 
     @Override
@@ -111,7 +119,8 @@ public class ArtistListFragment extends AbstractCursorListFragment {
         }
 
         return new CursorLoader(requireContext(), uri,
-                ArtistListQuery.PROJECTION, selection, selectionArgs, ArtistListQuery.SORT);
+                ArtistListQuery.PROJECTION, selection, selectionArgs,
+                tools != null ? tools.orderBy() : ArtistListQuery.SORT);
     }
 
     /**
@@ -139,13 +148,14 @@ public class ArtistListFragment extends AbstractCursorListFragment {
         int FANART = 6;
     }
 
-    private static class ArtistsAdapter extends RecyclerViewCursorAdapter {
+    private static class ArtistsAdapter extends MusicCursorListFragment.Adapter {
 
         private final HostManager hostManager;
         private final int artWidth, artHeight;
         Fragment fragment;
 
-        public ArtistsAdapter(Fragment fragment) {
+        public ArtistsAdapter(Fragment fragment, MusicListTools tools) {
+            super(tools);
             this.fragment = fragment;
             this.hostManager = HostManager.getInstance(fragment.requireContext());
 

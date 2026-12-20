@@ -41,7 +41,8 @@ public class MediaDatabase extends SQLiteOpenHelper {
             DB_VERSION_PRE_LAST_PLAYED = 10,
             DB_VERSION_PER_HOST_DIRECT_SHARE_TARGET = 11,
             DB_VERSION_PRE_VOTES_ON_TV_SHOW = 12,
-            DB_VERSION = 13;
+            DB_VERSION_PRE_MUSIC_VIDEO_BAND = 13,
+            DB_VERSION = 14;
 
 	/**
 	 * Tables exposed
@@ -453,6 +454,7 @@ public class MediaDatabase extends SQLiteOpenHelper {
                    MediaContract.MusicVideosColumns.VIDEO_WIDTH + " INTEGER, " +
                    MediaContract.MusicVideosColumns.ALBUM + " TEXT, " +
                    MediaContract.MusicVideosColumns.ARTIST + " TEXT, " +
+                   MediaContract.MusicVideosColumns.BAND + " TEXT, " +
                    MediaContract.MusicVideosColumns.GENRES + " TEXT, " +
                    MediaContract.MusicVideosColumns.STUDIOS + " TEXT, " +
                    MediaContract.MusicVideosColumns.TAG + " TEXT, " +
@@ -547,6 +549,11 @@ public class MediaDatabase extends SQLiteOpenHelper {
                            " TEXT;");
                 db.execSQL("ALTER TABLE " + Tables.EPISODES +
                            " ADD COLUMN " + MediaContract.EpisodesColumns.VOTES +
+                           " TEXT;");
+            case DB_VERSION_PRE_MUSIC_VIDEO_BAND:
+                // Filled in by the next sync; until then the list works it out from the artists
+                db.execSQL("ALTER TABLE " + Tables.MUSIC_VIDEOS +
+                           " ADD COLUMN " + MediaContract.MusicVideosColumns.BAND +
                            " TEXT;");
         }
 	}

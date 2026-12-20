@@ -544,6 +544,12 @@
     <string name="sort_date">Data modyfikacji</string>
     <string name="sort_size">Rozmiar</string>
     <string name="sort_descending">Malejąco</string>
+    <string name="sort_name">Nazwa</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_artist_year">Wykonawca i rok</string>
+    <string name="sort_year">Rok</string>
+    <string name="sort_length">Długość</string>
+    <string name="pref_category_music_library">Biblioteka muzyki</string>
     <string name="action_list_style">Widok listy</string>
     <string name="style_title_artist">Tytuł, potem wykonawca</string>
     <string name="style_artist_title">Wykonawca, potem tytuł</string>

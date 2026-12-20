@@ -28,6 +28,7 @@ import org.xbmc.kore.jsonrpc.type.VideoType;
 import org.xbmc.kore.jsonrpc.type.AudioType;
 import org.xbmc.kore.jsonrpc.type.LibraryType;
 import org.xbmc.kore.provider.MediaContract;
+import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.Utils;
 
 import java.util.ArrayList;
@@ -406,6 +407,7 @@ public class SyncUtils {
         musicVideoValues.put(MediaContract.MusicVideosColumns.ALBUM, musicVideo.album);
         musicVideoValues.put(MediaContract.MusicVideosColumns.ARTIST,
                 Utils.listStringConcat(musicVideo.artist, LIST_DELIMITER));
+        musicVideoValues.put(MediaContract.MusicVideosColumns.BAND, BandName.of(musicVideo.artist));
         musicVideoValues.put(MediaContract.MusicVideosColumns.GENRES,
                 Utils.listStringConcat(musicVideo.genre, LIST_DELIMITER));
         musicVideoValues.put(MediaContract.MusicVideosColumns.STUDIOS,

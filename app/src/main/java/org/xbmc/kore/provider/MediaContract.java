@@ -839,6 +839,8 @@ public class MediaContract {
         // MusicVideo
         String ALBUM = "album";
         String ARTIST = "artist";
+        /** The band, for sorting and grouping by artist: the first artist without guests (see BandName) */
+        String BAND = "band";
         String GENRES = "genre";
         String STUDIOS = "studio";
         String TAG = "tag";

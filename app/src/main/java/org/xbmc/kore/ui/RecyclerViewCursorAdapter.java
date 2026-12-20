@@ -17,6 +17,7 @@
 package org.xbmc.kore.ui;
 
 import android.database.Cursor;
+import android.text.TextUtils;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -81,6 +82,15 @@ abstract public class RecyclerViewCursorAdapter
             throw new IllegalStateException("Could not move cursor to position " + position);
         }
 
+        return sectionNameFor(cursor);
+    }
+
+    /**
+     * The fast scroller's bubble text for the item the cursor is on; by default from
+     * {@link #getSectionColumnIdx()} and {@link #getSectionType()}
+     */
+    @NonNull
+    protected String sectionNameFor(Cursor cursor) {
         int sectionType = getSectionType();
         int sectionColumnIdx = getSectionColumnIdx();
         String sectionName = "";
@@ -92,7 +102,9 @@ abstract public class RecyclerViewCursorAdapter
                 sectionName = dateStr.substring(2, 4);
             }
         } else {
-            sectionName = cursor.getString(sectionColumnIdx).substring(0, 1).toUpperCase(Locale.getDefault());
+            // An empty or missing value (no artist...) shouldn't crash the scroller
+            String text = cursor.getString(sectionColumnIdx);
+            sectionName = TextUtils.isEmpty(text) ? "" : text.substring(0, 1).toUpperCase(Locale.getDefault());
         }
 
         return sectionName;

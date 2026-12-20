@@ -16,16 +16,15 @@
 package org.xbmc.kore.ui.sections.file;
 
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
+import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.utils.BandName;
 
 import java.text.Collator;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -368,21 +367,12 @@ public final class FileListView {
 
     /** First letter, upper case and without diacritics; "#" for digits, symbols and empty keys */
     static String letterOf(String key) {
-        String n = normalize(key).trim();
-        for (int i = 0; i < n.length(); i++) {
-            char c = n.charAt(i);
-            if (c >= 'a' && c <= 'z') return String.valueOf(Character.toUpperCase(c));
-            if (Character.isLetter(c)) return String.valueOf(c).toUpperCase(Locale.ROOT);
-            if (Character.isLetterOrDigit(c)) return "#";
-        }
-        return "#";
+        return LetterIndex.letterOf(key);
     }
 
     /** Lower case, diacritics removed (also ł/Ł, which Unicode doesn't decompose) */
     static String normalize(String s) {
-        if (s == null || s.isEmpty()) return "";
-        String lower = s.toLowerCase(Locale.ROOT).replace('ł', 'l').replace('ß', 's');
-        return Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return LetterIndex.normalize(s);
     }
 
     private static boolean notEmpty(String s) {

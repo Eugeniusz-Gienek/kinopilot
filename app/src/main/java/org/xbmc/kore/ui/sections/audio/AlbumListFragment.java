@@ -16,7 +16,6 @@
 package org.xbmc.kore.ui.sections.audio;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
@@ -24,9 +23,6 @@ import android.os.Bundle;
 import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -37,7 +33,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
 import androidx.preference.PreferenceManager;
 
 import org.xbmc.kore.R;
@@ -48,11 +43,8 @@ import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
-import org.xbmc.kore.ui.AbstractCursorListFragment;
 import org.xbmc.kore.ui.AbstractInfoFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
-import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
-import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.MediaPlayerUtils;
 import org.xbmc.kore.utils.UIUtils;
@@ -63,7 +55,7 @@ import java.util.List;
 /**
  * Fragment that presents the albums list
  */
-public class AlbumListFragment extends AbstractCursorListFragment {
+public class AlbumListFragment extends MusicCursorListFragment {
     private static final String TAG = LogUtils.makeLogTag(AlbumListFragment.class);
 
     public interface OnAlbumSelectedListener {
@@ -79,8 +71,6 @@ public class AlbumListFragment extends AbstractCursorListFragment {
     // Activity listener
     private OnAlbumSelectedListener listenerActivity;
 
-    private BandHeaderDecoration bandHeaders;
-    private Cursor shownCursor;
 
     @Override
     protected String getListSyncType() { return LibrarySyncService.SYNC_ALL_MUSIC; }
@@ -97,70 +87,48 @@ public class AlbumListFragment extends AbstractCursorListFragment {
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        bandHeaders = new BandHeaderDecoration(binding.list);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        // Picks up the setting, if it was just changed
-        showBandNames();
-    }
-
-    @Override
-    public void onDestroyView() {
-        bandHeaders = null;
-        shownCursor = null;
-        super.onDestroyView();
-    }
-
-    @Override
-    public void onLoadFinished(@NonNull Loader<Cursor> cursorLoader, Cursor cursor) {
-        super.onLoadFinished(cursorLoader, cursor);
-        shownCursor = cursor;
-        showBandNames();
-    }
-
-    @Override
-    public void onLoaderReset(@NonNull Loader<Cursor> cursorLoader) {
-        shownCursor = null;
-        if (bandHeaders != null) bandHeaders.setGroups(null);
-        super.onLoaderReset(cursorLoader);
-    }
-
-    private static boolean sortedByArtist(int sortOrder) {
-        return sortOrder == Settings.SORT_BY_ARTIST || sortOrder == Settings.SORT_BY_ARTIST_YEAR;
-    }
-
-    /**
-     * Band names between the groups, when sorted by artist and the setting is on. Not on one artist's albums,
-     * which would all be one group.
-     */
-    private void showBandNames() {
-        if (bandHeaders == null || !isAdded()) return;
-        int sortOrder = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                                         .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER,
-                                                 Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
-        Cursor cursor = shownCursor;
-        if (cursor == null || cursor.isClosed() || artistId != -1 || !sortedByArtist(sortOrder) ||
-            !Settings.showBandNames(requireContext())) {
-            bandHeaders.setGroups(null);
-            return;
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        // Before super, which creates the list's tools: one artist's albums have no artist sorts
+        Bundle args = getArguments();
+        if (args != null) {
+            genreId = args.getInt(BUNDLE_KEY_GENREID, -1);
+            artistId = args.getInt(BUNDLE_KEY_ARTISTID, -1);
         }
-        String unknown = getString(R.string.unknown_artist);
-        List<String> bands = new ArrayList<>(cursor.getCount());
-        int position = cursor.getPosition();
-        if (cursor.moveToFirst()) {
-            do {
-                String band = BandName.of(cursor.getString(AlbumListQuery.DISPLAYARTIST));
-                bands.add(band != null ? band : unknown);
-            } while (cursor.moveToNext());
+        super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected MusicListTools createListTools() {
+        String title = MediaContract.Albums.TITLE, artist = MediaContract.Albums.DISPLAYARTIST,
+                year = MediaContract.Albums.YEAR;
+        MusicListTools.Sort byTitle = new MusicListTools.Sort(
+                "album", R.id.music_sort_title, null, AlbumListQuery.TITLE, MusicListTools.TEXT, false,
+                MusicListTools.text(title));
+        MusicListTools.Sort byYear = new MusicListTools.Sort(
+                "year", R.id.music_sort_year, null, AlbumListQuery.YEAR, MusicListTools.YEAR, false,
+                year, MusicListTools.text(title));
+        if (artistId != -1) {
+            // One artist's albums: by title or year, they're all one band
+            return new MusicListTools(requireContext(), "artist_albums", true, this::restartLoader, byTitle, byYear);
         }
-        cursor.moveToPosition(position);
-        final String[] groups = BandName.groups(bands);
-        bandHeaders.setGroups(p -> p < groups.length ? groups[p] : null);
+        MusicListTools tools = new MusicListTools(requireContext(), "albums", true, this::restartLoader, byTitle,
+                new MusicListTools.Sort("artist", R.id.music_sort_artist, artist, AlbumListQuery.DISPLAYARTIST,
+                                        MusicListTools.TEXT, true, MusicListTools.text(artist),
+                                        MusicListTools.text(title)),
+                new MusicListTools.Sort("artist_year", R.id.music_sort_artist_year, artist,
+                                        AlbumListQuery.DISPLAYARTIST, MusicListTools.TEXT, true,
+                                        MusicListTools.text(artist), year, MusicListTools.text(title)),
+                byYear);
+        if (!tools.hasSavedSort()) {
+            // The sort chosen before the albums had these tools
+            int old = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                                       .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER,
+                                               Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
+            tools.setSort(old == Settings.SORT_BY_ARTIST ? "artist" :
+                          old == Settings.SORT_BY_ARTIST_YEAR ? "artist_year" :
+                          old == Settings.SORT_BY_YEAR ? "year" : "album");
+        }
+        return tools;
     }
 
     @Override
@@ -182,69 +150,6 @@ public class AlbumListFragment extends AbstractCursorListFragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.album_list, menu);
-
-        MenuItem sortByAlbum = menu.findItem(R.id.action_sort_by_album),
-                sortByArtist = menu.findItem(R.id.action_sort_by_artist),
-                sortByArtistYear = menu.findItem(R.id.action_sort_by_artist_year),
-                sortByYear = menu.findItem(R.id.action_sort_by_year);
-
-
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
-
-        int sortOrder = preferences.getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
-        switch (sortOrder) {
-            case Settings.SORT_BY_ALBUM:
-                sortByAlbum.setChecked(true);
-                break;
-            case Settings.SORT_BY_ARTIST:
-                sortByArtist.setChecked(true);
-                break;
-            case Settings.SORT_BY_ARTIST_YEAR:
-                sortByArtistYear.setChecked(true);
-                break;
-            case Settings.SORT_BY_YEAR:
-                sortByYear.setChecked(true);
-                break;
-        }
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        int itemId = item.getItemId();
-        if (itemId == R.id.action_sort_by_album) {
-            item.setChecked(!item.isChecked());
-            preferences.edit()
-                       .putInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.SORT_BY_ALBUM)
-                       .apply();
-            restartLoader();
-        } else if (itemId == R.id.action_sort_by_artist) {
-            item.setChecked(!item.isChecked());
-            preferences.edit()
-                       .putInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.SORT_BY_ARTIST)
-                       .apply();
-            restartLoader();
-        } else if (itemId == R.id.action_sort_by_artist_year) {
-            item.setChecked(!item.isChecked());
-            preferences.edit()
-                       .putInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.SORT_BY_ARTIST_YEAR)
-                       .apply();
-            restartLoader();
-        } else if (itemId == R.id.action_sort_by_year) {
-            item.setChecked(!item.isChecked());
-            preferences.edit()
-                       .putInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.SORT_BY_YEAR)
-                       .apply();
-            restartLoader();
-        }
-
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
     protected void onListItemClicked(View view, int position) {
         super.onListItemClicked(view, position);
         // Get the movie id from the tag
@@ -258,7 +163,7 @@ public class AlbumListFragment extends AbstractCursorListFragment {
 
     @Override
     protected RecyclerViewCursorAdapter createCursorAdapter() {
-        return new AlbumsAdapter(this);
+        return new AlbumsAdapter(this, tools);
     }
 
     @Override
@@ -275,30 +180,14 @@ public class AlbumListFragment extends AbstractCursorListFragment {
             uri = MediaContract.Albums.buildAlbumsListUri(hostId);
         }
 
-        String selection = null;
-        String[] selectionArgs = null;
-        String searchFilter = getSearchFilter();
-        if (!TextUtils.isEmpty(searchFilter)) {
-            selection = MediaContract.Albums.TITLE + " LIKE ?";
-            selectionArgs = new String[] {"%" + searchFilter + "%"};
-        }
+        // Title or artist
+        List<String> args = new ArrayList<>();
+        String selection = MusicListTools.searchIn(getSearchFilter(), args, MediaContract.Albums.TITLE,
+                                                   MediaContract.Albums.DISPLAYARTIST);
+        String[] selectionArgs = selection == null ? null : args.toArray(new String[0]);
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
-
-        String sortOrderStr;
-        int sortOrder = preferences.getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
-        if (sortOrder == Settings.SORT_BY_ARTIST) {
-            sortOrderStr = AlbumListQuery.SORT_BY_ARTIST;
-        } else if (sortOrder == Settings.SORT_BY_ARTIST_YEAR) {
-            sortOrderStr = AlbumListQuery.SORT_BY_ARTIST_YEAR;
-        } else if (sortOrder == Settings.SORT_BY_YEAR) {
-            sortOrderStr = AlbumListQuery.SORT_BY_YEAR;
-        } else {
-            sortOrderStr = AlbumListQuery.SORT_BY_ALBUM;
-        }
-
-        return new CursorLoader(requireContext(), uri,
-                                AlbumListQuery.PROJECTION, selection, selectionArgs, sortOrderStr);
+        return new CursorLoader(requireContext(), uri, AlbumListQuery.PROJECTION, selection, selectionArgs,
+                                tools != null ? tools.orderBy() : AlbumListQuery.SORT_BY_ALBUM);
     }
 
     /**
@@ -333,12 +222,13 @@ public class AlbumListFragment extends AbstractCursorListFragment {
         int RATING = 7;
     }
 
-    private static class AlbumsAdapter extends RecyclerViewCursorAdapter {
+    private static class AlbumsAdapter extends MusicCursorListFragment.Adapter {
         private final HostManager hostManager;
         private final int artWidth, artHeight;
         private final Fragment fragment;
 
-        public AlbumsAdapter(@NonNull Fragment fragment) {
+        public AlbumsAdapter(@NonNull Fragment fragment, MusicListTools tools) {
+            super(tools);
             this.hostManager = HostManager.getInstance(fragment.requireContext());
             this.fragment = fragment;
 
@@ -357,7 +247,7 @@ public class AlbumListFragment extends AbstractCursorListFragment {
                                       .inflate(R.layout.item_music_generic, parent, false);
 
             return new ViewHolder(view, fragment.getContext(), hostManager, artWidth, artHeight,
-                                  albumlistItemMenuClickListener);
+                                  albumlistItemMenuClickListener, this);
         }
 
         private final View.OnClickListener albumlistItemMenuClickListener = new View.OnClickListener() {
@@ -386,26 +276,7 @@ public class AlbumListFragment extends AbstractCursorListFragment {
         };
 
         protected int getSectionColumnIdx() {
-            int sortOrder = PreferenceManager.getDefaultSharedPreferences(fragment.requireContext())
-                    .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
-            if (sortOrder == Settings.SORT_BY_YEAR) {
-                return AlbumListQuery.YEAR;
-            } else if (sortedByArtist(sortOrder)) {
-                // The scroller's letter follows the sort
-                return AlbumListQuery.DISPLAYARTIST;
-            } else {
-                return AlbumListQuery.TITLE;
-            }
-        }
-
-        protected int getSectionType() {
-            int sortOrder = PreferenceManager.getDefaultSharedPreferences(fragment.requireContext())
-                    .getInt(Settings.KEY_PREF_ALBUMS_SORT_ORDER, Settings.DEFAULT_PREF_ALBUMS_SORT_ORDER);
-            if (sortOrder == Settings.SORT_BY_YEAR) {
-                return RecyclerViewCursorAdapter.SECTION_TYPE_YEAR_INTEGER;
-            } else {
-                return RecyclerViewCursorAdapter.SECTION_TYPE_ALPHANUMERIC;
-            }
+            return AlbumListQuery.TITLE;
         }
     }
 
@@ -423,10 +294,12 @@ public class AlbumListFragment extends AbstractCursorListFragment {
         Context context;
 
         AbstractInfoFragment.DataHolder dataHolder = new AbstractInfoFragment.DataHolder(0);
+        final MusicCursorListFragment.Adapter adapter;
 
         ViewHolder(View itemView, Context context, HostManager hostManager, int artWidth, int artHeight,
-                   View.OnClickListener contextMenuClickListener) {
+                   View.OnClickListener contextMenuClickListener, MusicCursorListFragment.Adapter adapter) {
             super(itemView);
+            this.adapter = adapter;
             this.context = context;
             this.hostManager = hostManager;
             this.artWidth = artWidth;
@@ -448,8 +321,14 @@ public class AlbumListFragment extends AbstractCursorListFragment {
             dataHolder.setTitle(cursor.getString(AlbumListQuery.TITLE));
             dataHolder.setUndertitle(cursor.getString(AlbumListQuery.DISPLAYARTIST));
 
-            titleView.setText(dataHolder.getTitle());
-            artistView.setText(dataHolder.getUnderTitle());
+            if (adapter.artistOnTop() && !TextUtils.isEmpty(dataHolder.getUnderTitle())) {
+                // Artist on top, album below
+                titleView.setText(dataHolder.getUnderTitle());
+                artistView.setText(dataHolder.getTitle());
+            } else {
+                titleView.setText(dataHolder.getTitle());
+                artistView.setText(dataHolder.getUnderTitle());
+            }
             int year = cursor.getInt(AlbumListQuery.YEAR);
             String genres = cursor.getString(AlbumListQuery.GENRE);
             String desc = (genres != null) ?

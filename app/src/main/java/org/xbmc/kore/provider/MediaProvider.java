@@ -851,6 +851,8 @@ public class MediaProvider extends ContentProvider {
                 MediaDatabase.Tables.SONGS + "." + MediaContract.Songs.TITLE;
         String SONGS_ALBUMID =
                 MediaDatabase.Tables.SONGS + "." + MediaContract.Songs.ALBUMID;
+        String SONGS_DISC =
+                MediaDatabase.Tables.SONGS + "." + MediaContract.Songs.DISC;
         String SONG_ARTISTS_HOST_ID =
                 MediaDatabase.Tables.SONG_ARTISTS + "." + MediaContract.SongArtists.HOST_ID;
         String SONG_ARTISTS_ARTISTID =

@@ -37,7 +37,6 @@ import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.service.library.LibrarySyncService;
-import org.xbmc.kore.ui.AbstractCursorListFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.MediaPlayerUtils;
@@ -46,7 +45,7 @@ import org.xbmc.kore.utils.UIUtils;
 /**
  * Fragment that presents the album genres list
  */
-public class AudioGenresListFragment extends AbstractCursorListFragment {
+public class AudioGenresListFragment extends MusicCursorListFragment {
     private static final String TAG = LogUtils.makeLogTag(AudioGenresListFragment.class);
 
     public interface OnAudioGenreSelectedListener {
@@ -77,6 +76,14 @@ public class AudioGenresListFragment extends AbstractCursorListFragment {
     }
 
     @Override
+    protected MusicListTools createListTools() {
+        return new MusicListTools(requireContext(), "genres", false, this::restartLoader,
+                new MusicListTools.Sort("name", R.id.music_sort_name, null, AudioGenreListQuery.TITLE,
+                                        MusicListTools.TEXT, false,
+                                        MusicListTools.text(MediaContract.AudioGenres.TITLE)));
+    }
+
+    @Override
     protected CursorLoader createCursorLoader() {
         HostInfo hostInfo = HostManager.getInstance(requireContext()).getHostInfo();
         Uri uri = MediaContract.AudioGenres.buildAudioGenresListUri(hostInfo != null ? hostInfo.getId() : -1);
@@ -90,7 +97,8 @@ public class AudioGenresListFragment extends AbstractCursorListFragment {
         }
 
         return new CursorLoader(requireContext(), uri,
-                AudioGenreListQuery.PROJECTION, selection, selectionArgs, AudioGenreListQuery.SORT);
+                AudioGenreListQuery.PROJECTION, selection, selectionArgs,
+                tools != null ? tools.orderBy() : AudioGenreListQuery.SORT);
     }
 
     @Override
@@ -129,12 +137,13 @@ public class AudioGenresListFragment extends AbstractCursorListFragment {
         int THUMBNAIL = 3;
     }
 
-    private class AudioGenresAdapter extends RecyclerViewCursorAdapter {
+    private class AudioGenresAdapter extends MusicCursorListFragment.Adapter {
 
         private final HostManager hostManager;
         private final int artWidth, artHeight;
 
         public AudioGenresAdapter(Context context) {
+            super(AudioGenresListFragment.this.tools);
             this.hostManager = HostManager.getInstance(context);
 
             // Get the art dimensions

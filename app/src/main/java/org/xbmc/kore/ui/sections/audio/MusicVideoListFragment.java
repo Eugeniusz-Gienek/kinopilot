@@ -36,16 +36,17 @@ import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
-import org.xbmc.kore.ui.AbstractCursorListFragment;
+import org.xbmc.kore.service.library.SyncUtils;
 import org.xbmc.kore.ui.AbstractInfoFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
+import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
 
 /**
  * Fragment that presents the artists list
  */
-public class MusicVideoListFragment extends AbstractCursorListFragment {
+public class MusicVideoListFragment extends MusicCursorListFragment {
     private static final String TAG = LogUtils.makeLogTag(MusicVideoListFragment.class);
 
     public interface OnMusicVideoSelectedListener {
@@ -89,7 +90,38 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
 
     @Override
     protected RecyclerViewCursorAdapter createCursorAdapter() {
-        return new MusicVideosAdapter(getActivity());
+        return new MusicVideosAdapter(getActivity(), tools);
+    }
+
+    @Override
+    protected MusicListTools createListTools() {
+        String title = MediaContract.MusicVideos.TITLE, album = MediaContract.MusicVideos.ALBUM,
+                year = MediaContract.MusicVideos.YEAR,
+                // Synced before the band was kept: the artists, as stored
+                band = "COALESCE(" + MediaContract.MusicVideos.BAND + ", " + MediaContract.MusicVideos.ARTIST + ")";
+        return new MusicListTools(requireContext(), "music_videos", true, this::restartLoader,
+                new MusicListTools.Sort("title", R.id.music_sort_title, null, MusicVideosListQuery.TITLE,
+                                        MusicListTools.TEXT, false, MusicListTools.text(title)),
+                new MusicListTools.Sort("artist", R.id.music_sort_artist, band, MusicVideosListQuery.ARTIST,
+                                        MusicListTools.TEXT, true, MusicListTools.text(band),
+                                        MusicListTools.text(title))
+                        .withReader(MusicVideoListFragment::bandOf),
+                new MusicListTools.Sort("album", R.id.music_sort_album, album, MusicVideosListQuery.ALBUM,
+                                        MusicListTools.TEXT, false, MusicListTools.text(album),
+                                        MusicListTools.text(title)),
+                new MusicListTools.Sort("year", R.id.music_sort_year, null, MusicVideosListQuery.YEAR,
+                                        MusicListTools.YEAR, false, year, MusicListTools.text(band),
+                                        MusicListTools.text(title)));
+    }
+
+    /** The clip's band; for clips synced before it was kept, the first of the stored artists */
+    private static String bandOf(Cursor c) {
+        String band = c.getString(MusicVideosListQuery.BAND);
+        if (band != null) return band;
+        String artists = c.getString(MusicVideosListQuery.ARTIST);
+        if (artists == null) return null;
+        int comma = artists.indexOf(SyncUtils.LIST_DELIMITER);
+        return BandName.of(comma > 0 ? artists.substring(0, comma) : artists);
     }
 
     @Override
@@ -97,16 +129,16 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
         HostInfo hostInfo = HostManager.getInstance(requireContext()).getHostInfo();
         Uri uri = MediaContract.MusicVideos.buildMusicVideosListUri(hostInfo != null ? hostInfo.getId() : -1);
 
-        String selection = null;
-        String[] selectionArgs = null;
-        String searchFilter = getSearchFilter();
-        if (!TextUtils.isEmpty(searchFilter)) {
-            selection = MediaContract.MusicVideosColumns.TITLE + " LIKE ?";
-            selectionArgs = new String[] {"%" + searchFilter + "%"};
-        }
+        // Title, artist or album
+        java.util.List<String> args = new java.util.ArrayList<>();
+        String selection = MusicListTools.searchIn(getSearchFilter(), args, MediaContract.MusicVideos.TITLE,
+                                                   MediaContract.MusicVideos.ARTIST,
+                                                   MediaContract.MusicVideos.ALBUM);
+        String[] selectionArgs = selection == null ? null : args.toArray(new String[0]);
 
         return new CursorLoader(requireContext(), uri,
-                MusicVideosListQuery.PROJECTION, selection, selectionArgs, MusicVideosListQuery.SORT);
+                MusicVideosListQuery.PROJECTION, selection, selectionArgs,
+                tools != null ? tools.orderBy() : MusicVideosListQuery.SORT);
     }
 
     /**
@@ -124,6 +156,7 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
                 MediaContract.MusicVideos.GENRES,
                 MediaContract.MusicVideos.YEAR,
                 MediaContract.MusicVideos.PLOT,
+                MediaContract.MusicVideos.BAND,
         };
 
         String SORT = MediaDatabase.sortCommonTokens(MediaContract.MusicVideos.TITLE) + " COLLATE NOCASE ASC";
@@ -138,15 +171,17 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
         int GENRES = 7;
         int YEAR = 8;
         int PLOT = 9;
+        int BAND = 10;
     }
 
-    private static class MusicVideosAdapter extends RecyclerViewCursorAdapter {
+    private static class MusicVideosAdapter extends MusicCursorListFragment.Adapter {
 
         private final HostManager hostManager;
         private final int artWidth, artHeight;
         private final Context context;
 
-        public MusicVideosAdapter(Context context) {
+        public MusicVideosAdapter(Context context, MusicListTools tools) {
+            super(tools);
             this.context = context;
 
             this.hostManager = HostManager.getInstance(context);
@@ -162,7 +197,7 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
         public CursorViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View view = LayoutInflater.from(context)
                                       .inflate(R.layout.item_music_generic, parent, false);
-            return new ViewHolder(view, context, hostManager, artWidth, artHeight);
+            return new ViewHolder(view, context, hostManager, artWidth, artHeight, this);
         }
         protected int getSectionColumnIdx() { return MusicVideosListQuery.TITLE; }
     }
@@ -181,9 +216,12 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
         Context context;
 
         AbstractInfoFragment.DataHolder dataHolder = new AbstractInfoFragment.DataHolder(0);
+        final MusicCursorListFragment.Adapter adapter;
 
-        ViewHolder(View itemView, Context context, HostManager hostManager, int artWidth, int artHeight) {
+        ViewHolder(View itemView, Context context, HostManager hostManager, int artWidth, int artHeight,
+                   MusicCursorListFragment.Adapter adapter) {
             super(itemView);
+            this.adapter = adapter;
             this.context = context;
             this.hostManager = hostManager;
             this.artWidth = artWidth;
@@ -199,10 +237,20 @@ public class MusicVideoListFragment extends AbstractCursorListFragment {
             dataHolder.setId(cursor.getInt(MusicVideosListQuery.MUSICVIDEOID));
             dataHolder.setTitle(cursor.getString(MusicVideosListQuery.TITLE));
 
-            titleView.setText(dataHolder.getTitle());
-            String artistAlbum = cursor.getString(MusicVideosListQuery.ARTIST) + "  |  " +
-                                 cursor.getString(MusicVideosListQuery.ALBUM);
-            artistAlbumView.setText(artistAlbum);
+            String artist = cursor.getString(MusicVideosListQuery.ARTIST),
+                    album = cursor.getString(MusicVideosListQuery.ALBUM);
+            // No dangling "|" (or "null") when there's no album
+            String artistAlbum = TextUtils.isEmpty(album) ? artist :
+                                 TextUtils.isEmpty(artist) ? album : artist + "  |  " + album;
+            if (adapter.artistOnTop() && !TextUtils.isEmpty(artist)) {
+                // Artist on top, title | album below
+                titleView.setText(artist);
+                artistAlbumView.setText(TextUtils.isEmpty(album) ? dataHolder.getTitle()
+                                                                 : dataHolder.getTitle() + "  |  " + album);
+            } else {
+                titleView.setText(dataHolder.getTitle());
+                artistAlbumView.setText(artistAlbum);
+            }
             dataHolder.setUndertitle(artistAlbum);
 
             int runtime = cursor.getInt(MusicVideosListQuery.RUNTIME);

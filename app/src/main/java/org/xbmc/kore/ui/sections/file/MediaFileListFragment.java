@@ -26,15 +26,12 @@ import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -45,7 +42,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.xbmc.kore.R;
@@ -67,7 +63,7 @@ import org.xbmc.kore.ui.generic.LibraryEditor;
 import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
 import org.xbmc.kore.ui.sections.playlists.TagPlaylists;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
-import org.xbmc.kore.ui.widgets.LetterIndexBar;
+import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
 import org.xbmc.kore.utils.ArtLoader;
 import org.xbmc.kore.utils.BandName;
@@ -142,12 +138,8 @@ public class MediaFileListFragment extends AbstractListFragment {
     private String tagPlaylist;
     private final ActivityResultLauncher<String> pickFolderImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onFolderImagePicked);
-    private LetterIndexBar letterIndexBar;
+    private LetterIndex letterIndex;
     private BandHeaderDecoration bandHeaders;
-    private TextView letterBubble;
-    private final List<Integer> letterPositions = new ArrayList<>();
-    private int listPaddingEnd = -1;
-    private static final int LETTER_INDEX_MIN_ITEMS = 25;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -179,56 +171,8 @@ public class MediaFileListFragment extends AbstractListFragment {
             pendingFolderArtPath = savedInstanceState.getString(PENDING_FOLDER_ART);
         }
 
-        setupLetterIndex((ViewGroup) view);
+        letterIndex = LetterIndex.attach(view, binding.list);
         bandHeaders = new BandHeaderDecoration(binding.list);
-    }
-
-    /**
-     * A–Z strip on the right of long lists, plus the big letter shown while dragging over it
-     */
-    private void setupLetterIndex(ViewGroup root) {
-        if (!(root instanceof FrameLayout)) return;
-        int barWidth = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24, getResources().getDisplayMetrics());
-        int bubbleSize = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 88, getResources().getDisplayMetrics());
-
-        letterIndexBar = new LetterIndexBar(requireContext());
-        letterIndexBar.setVisibility(View.GONE);
-        root.addView(letterIndexBar, new FrameLayout.LayoutParams(barWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
-
-        letterBubble = new TextView(requireContext());
-        letterBubble.setGravity(Gravity.CENTER);
-        letterBubble.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44);
-        letterBubble.setBackgroundResource(R.drawable.background_round);
-        TypedValue tv = new TypedValue();
-        if (requireContext().getTheme().resolveAttribute(R.attr.colorPrimaryContainer, tv, true)) {
-            letterBubble.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    tv.resourceId != 0 ? requireContext().getColor(tv.resourceId) : tv.data));
-        }
-        if (requireContext().getTheme().resolveAttribute(R.attr.colorOnPrimaryContainer, tv, true)) {
-            letterBubble.setTextColor(tv.resourceId != 0 ? requireContext().getColor(tv.resourceId) : tv.data);
-        }
-        letterBubble.setCompoundDrawableTintList(letterBubble.getTextColors());
-        letterBubble.setPaddingRelative(bubbleSize / 8, 0, bubbleSize / 8, 0);
-        letterBubble.setVisibility(View.GONE);
-        root.addView(letterBubble, new FrameLayout.LayoutParams(bubbleSize * 5 / 4, bubbleSize, Gravity.CENTER));
-
-        letterIndexBar.setListener((index, touching) -> {
-            if (index < 0 || index >= letterPositions.size() || binding == null) return;
-            RecyclerView.LayoutManager lm = binding.list.getLayoutManager();
-            if (lm instanceof LinearLayoutManager) {
-                ((LinearLayoutManager) lm).scrollToPositionWithOffset(letterPositions.get(index), 0);
-            }
-            if (touching) {
-                letterBubble.setText(letterIndexBar.getTag() instanceof List ?
-                                     String.valueOf(((List<?>) letterIndexBar.getTag()).get(index)) : "");
-                // Folder letters get a folder icon in the bubble, so it's clear which group you're in
-                letterBubble.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        0, letterIndexBar.isFolderLetter(index) ? R.drawable.ic_round_folder_24 : 0, 0, 0);
-                letterBubble.setVisibility(View.VISIBLE);
-            } else {
-                letterBubble.postDelayed(() -> letterBubble.setVisibility(View.GONE), 250);
-            }
-        });
     }
 
     /**
@@ -236,21 +180,14 @@ public class MediaFileListFragment extends AbstractListFragment {
      */
     void onShownItemsChanged(List<FileLocation> shown) {
         showBandNames(shown);
-        if (letterIndexBar == null || binding == null) return;
+        if (letterIndex == null || binding == null) return;
         List<String> letters = new ArrayList<>();
+        List<Integer> positions = new ArrayList<>();
         List<Boolean> folderLetters = new ArrayList<>();
         FileListView.letters(shown, sortMode, !Settings.foldersAmongFiles(requireContext(), mediaType),
-                             letters, letterPositions, folderLetters);
-        boolean show = Settings.showLetterIndex(requireContext(), mediaType) &&
-                       shown.size() >= LETTER_INDEX_MIN_ITEMS && letters.size() >= 2;
-        letterIndexBar.setTag(letters);
-        letterIndexBar.setLetters(letters, folderLetters);
-        letterIndexBar.setVisibility(show ? View.VISIBLE : View.GONE);
-        // Keep the list (and its ⋮ buttons) clear of the strip
-        if (listPaddingEnd < 0) listPaddingEnd = binding.list.getPaddingEnd();
-        int end = listPaddingEnd + (show ? letterIndexBar.getLayoutParams().width : 0);
-        binding.list.setPaddingRelative(binding.list.getPaddingStart(), binding.list.getPaddingTop(),
-                                        end, binding.list.getPaddingBottom());
+                             letters, positions, folderLetters);
+        letterIndex.show(letters, positions, folderLetters,
+                         Settings.showLetterIndex(requireContext(), mediaType) && shown.size() >= LetterIndex.MIN_ITEMS);
     }
 
     /** Band names between the groups when sorted by artist (and the setting is on) */

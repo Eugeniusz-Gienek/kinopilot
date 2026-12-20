@@ -176,6 +176,16 @@
             app:singleLineTitle="false"/>
     </PreferenceCategory>
 
+    <!-- The Music section's lists -->
+    <PreferenceCategory android:title="@string/pref_category_music_library">
+        <SwitchPreferenceCompat
+            android:key="pref_show_letter_index_library_music"
+            android:title="@string/pref_show_letter_index_title"
+            android:summary="@string/pref_show_letter_index_summary"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/theme">
         <ListPreference
             android:key="pref_theme_color"

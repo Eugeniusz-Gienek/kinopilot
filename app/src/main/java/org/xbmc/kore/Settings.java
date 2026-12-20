@@ -326,6 +326,14 @@ public class Settings {
         return perTab(context, KEY_PREF_SHOW_LETTER_INDEX, mediaType, true);
     }
 
+    /** A–Z strip on the long lists of the Music section (artists, albums, songs...) */
+    public static final String KEY_PREF_SHOW_LETTER_INDEX_IN_MUSIC = "pref_show_letter_index_library_music";
+
+    public static boolean showLetterIndexInMusic(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                                .getBoolean(KEY_PREF_SHOW_LETTER_INDEX_IN_MUSIC, true);
+    }
+
     public static boolean showFilter(Context context, String mediaType) {
         return perTab(context, KEY_PREF_SHOW_FILTER, mediaType, true);
     }

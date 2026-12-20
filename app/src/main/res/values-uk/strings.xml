@@ -517,6 +517,12 @@
     <string name="sort_date">Дата зміни</string>
     <string name="sort_size">Розмір</string>
     <string name="sort_descending">За спаданням</string>
+    <string name="sort_name">Назва</string>
+    <string name="sort_album">Альбом</string>
+    <string name="sort_artist_year">Виконавець і рік</string>
+    <string name="sort_year">Рік</string>
+    <string name="sort_length">Тривалість</string>
+    <string name="pref_category_music_library">Музична бібліотека</string>
     <string name="action_list_style">Вигляд списку</string>
     <string name="style_title_artist">Назва, потім виконавець</string>
     <string name="style_artist_title">Виконавець, потім назва</string>
