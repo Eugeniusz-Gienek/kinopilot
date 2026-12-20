@@ -47,6 +47,7 @@ import org.xbmc.kore.jsonrpc.type.PVRType;
 import org.xbmc.kore.ui.AbstractSearchableFragment;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,8 +73,12 @@ public class PVRRecordingsListFragment
     @Override
     protected void onListItemClicked(View view, int position) {
         // Get the id from the tag
-        RecordingViewHolder tag = (RecordingViewHolder) view.getTag();
+        final RecordingViewHolder tag = (RecordingViewHolder) view.getTag();
+        PlayConfirm.thenPlay(requireContext(), tag.title, () -> startRecording(tag));
+    }
 
+    private void startRecording(RecordingViewHolder tag) {
+        if (!isAdded()) return;
         // Start the recording
         UIUtils.showSnackbar(getView(), String.format(getString(R.string.starting_recording), tag.title));
         Player.Open action = new Player.Open(Player.Open.TYPE_RECORDING, tag.recordingId);

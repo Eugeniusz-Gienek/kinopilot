@@ -223,6 +223,13 @@
             app:singleLineTitle="false"/>
 
         <SwitchPreferenceCompat
+            android:key="pref_always_ask_before_playing"
+            android:title="@string/pref_always_ask_before_playing_title"
+            android:summary="@string/pref_always_ask_before_playing_summary"
+            android:defaultValue="false"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
             android:key="pref_band_names"
             android:title="@string/pref_band_names_title"
             android:summary="@string/pref_band_names_summary"

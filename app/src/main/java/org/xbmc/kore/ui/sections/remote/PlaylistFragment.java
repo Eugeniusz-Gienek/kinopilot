@@ -60,6 +60,7 @@ import org.xbmc.kore.utils.LibraryText;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
 import org.xbmc.kore.utils.Utils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -141,8 +142,11 @@ public class PlaylistFragment extends Fragment
         binding.playlist.setOnItemClickListener((parent, v, position, id) -> {
             PlaylistHolder holder = playlists.get(binding.playlistsBar.getSelectedPlaylistType());
             if (holder != null) {
-                Player.Open action = new Player.Open(Player.Open.TYPE_PLAYLIST, holder.getPlaylistId(), position);
-                action.execute(hostManager.getConnection(), defaultStringActionCallback, callbackHandler);
+                final int playlistId = holder.getPlaylistId();
+                PlayConfirm.thenPlay(requireContext(), titleOf(playListAdapter.getItem(position)), () -> {
+                    Player.Open action = new Player.Open(Player.Open.TYPE_PLAYLIST, playlistId, position);
+                    action.execute(hostManager.getConnection(), defaultStringActionCallback, callbackHandler);
+                });
             }
         });
 
@@ -488,6 +492,13 @@ public class PlaylistFragment extends Fragment
     /**
      * Adapter used to show the hosts in the ListView
      */
+    /** An item's name, as the list shows it */
+    private static String titleOf(ListType.ItemsAll item) {
+        if (item == null) return null;
+        if (!TextUtils.isEmpty(item.title)) return item.title;
+        return TextUtils.isEmpty(item.label) ? item.file : item.label;
+    }
+
     private class PlayListAdapter extends BaseAdapter
             implements DynamicListView.DynamicListAdapter {
         private final View.OnClickListener playlistItemMenuClickListener = new View.OnClickListener() {

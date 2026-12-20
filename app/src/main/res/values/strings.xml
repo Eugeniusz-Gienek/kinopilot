@@ -604,6 +604,10 @@
     <string name="pref_band_names_title">Band names between groups</string>
     <string name="pref_band_names_summary">In lists sorted by artist, pinned at the top while scrolling. The band is the first artist in the tags (guests after “feat.” left out); files without artist tags are grouped by names like “Band Name - Song name”.</string>
     <string name="unknown_artist">Unknown artist</string>
+    <string name="pref_always_ask_before_playing_title">Always ask before playing</string>
+    <string name="pref_always_ask_before_playing_summary">When a tap would start playing straight away, ask first. Not asked twice where Kinopilot already asks about replacing the playlist.</string>
+    <string name="play_confirm_title">Play this?</string>
+    <string name="play_confirm_message">You\'re about to play “%1$s”.</string>
     <string name="pref_show_filter_title">Filter button in the toolbar</string>
     <string name="pref_category_files_video">Files: video</string>
     <string name="pref_category_files_music">Files: music</string>

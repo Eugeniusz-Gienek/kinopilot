@@ -526,6 +526,10 @@
     <string name="pref_band_names_title">Назви гуртів між групами</string>
     <string name="pref_band_names_summary">У списках, упорядкованих за виконавцем, закріплені вгорі під час прокручування. Гурт — це перший виконавець у тегах (без гостей після «feat.»); файли без тегів виконавця групуються за назвами на кшталт «Назва гурту - Назва пісні».</string>
     <string name="unknown_artist">Невідомий виконавець</string>
+    <string name="pref_always_ask_before_playing_title">Завжди питати перед відтворенням</string>
+    <string name="pref_always_ask_before_playing_summary">Коли дотик одразу запустив би відтворення, спершу запитати. Без подвійного питання там, де Kinopilot уже питає про заміну плейлиста.</string>
+    <string name="play_confirm_title">Відтворити?</string>
+    <string name="play_confirm_message">Зараз буде відтворено «%1$s».</string>
     <string name="pref_show_filter_title">Кнопка фільтра на панелі інструментів</string>
     <string name="pref_category_files_video">Файли: відео</string>
     <string name="pref_category_files_music">Файли: музика</string>

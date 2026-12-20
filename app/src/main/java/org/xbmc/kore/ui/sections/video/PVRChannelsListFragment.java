@@ -44,6 +44,7 @@ import org.xbmc.kore.ui.AbstractSearchableFragment;
 import org.xbmc.kore.ui.OnBackPressedListener;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -271,23 +272,26 @@ public class PVRChannelsListFragment
             listenerActivity.onChannelGroupSelected(holder.channelGroupId, holder.channelGroupName);
             browseChannels(holder.channelGroupId);
         } else {
-            ChannelViewHolder holder = (ChannelViewHolder) tag;
-
-            // Start the channel
-            UIUtils.showSnackbar(getView(), String.format(getString(R.string.channel_switching), holder.channelName));
-            Player.Open action = new Player.Open(Player.Open.TYPE_CHANNEL, holder.channelId);
-            action.execute(hostManager.getConnection(), new ApiCallback<String>() {
-                @Override
-                public void onSuccess(String result) { }
-
-                @Override
-                public void onError(int errorCode, String description) {
-                    if (!isResumed()) return;
-                    LogUtils.LOGD(TAG, "Error starting channel: " + description);
-                    UIUtils.showSnackbar(getView(), String.format(getString(R.string.error_starting_channel), description));
-                }
-            }, callbackHandler);
+            final ChannelViewHolder holder = (ChannelViewHolder) tag;
+            PlayConfirm.thenPlay(requireContext(), holder.channelName, () -> startChannel(holder));
         }
+    }
+
+    private void startChannel(ChannelViewHolder holder) {
+        if (!isAdded()) return;
+        UIUtils.showSnackbar(getView(), String.format(getString(R.string.channel_switching), holder.channelName));
+        Player.Open action = new Player.Open(Player.Open.TYPE_CHANNEL, holder.channelId);
+        action.execute(hostManager.getConnection(), new ApiCallback<String>() {
+            @Override
+            public void onSuccess(String result) { }
+
+            @Override
+            public void onError(int errorCode, String description) {
+                if (!isResumed()) return;
+                LogUtils.LOGD(TAG, "Error starting channel: " + description);
+                UIUtils.showSnackbar(getView(), String.format(getString(R.string.error_starting_channel), description));
+            }
+        }, callbackHandler);
     }
 
     /**

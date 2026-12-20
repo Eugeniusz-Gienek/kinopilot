@@ -334,6 +334,15 @@ public class Settings {
         return perTab(context, KEY_PREF_FOLDERS_AMONG_FILES, mediaType, false);
     }
 
+    /** Ask before a tap starts playing right away (see PlayConfirm) */
+    public static final String KEY_PREF_ALWAYS_ASK_BEFORE_PLAYING = "pref_always_ask_before_playing";
+    public static final boolean DEFAULT_PREF_ALWAYS_ASK_BEFORE_PLAYING = false;
+
+    public static boolean alwaysAskBeforePlaying(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                                .getBoolean(KEY_PREF_ALWAYS_ASK_BEFORE_PLAYING, DEFAULT_PREF_ALWAYS_ASK_BEFORE_PLAYING);
+    }
+
     /** Band names between the groups of lists sorted by artist, pinned at the top while scrolling */
     public static final String KEY_PREF_BAND_NAMES = "pref_band_names";
     public static final boolean DEFAULT_PREF_BAND_NAMES = true;

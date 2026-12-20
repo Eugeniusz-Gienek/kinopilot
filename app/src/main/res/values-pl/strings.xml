@@ -553,6 +553,10 @@
     <string name="pref_band_names_title">Nazwy zespołów między grupami</string>
     <string name="pref_band_names_summary">Na listach sortowanych według wykonawcy, przypięte u góry podczas przewijania. Zespół to pierwszy wykonawca z tagów (bez gości po „feat.”); pliki bez tagów wykonawcy są grupowane według nazw w stylu „Nazwa zespołu - Tytuł utworu”.</string>
     <string name="unknown_artist">Nieznany wykonawca</string>
+    <string name="pref_always_ask_before_playing_title">Zawsze pytaj przed odtworzeniem</string>
+    <string name="pref_always_ask_before_playing_summary">Gdy dotknięcie od razu uruchomiłoby odtwarzanie, najpierw zapytaj. Bez podwójnego pytania tam, gdzie Kinopilot już pyta o zastąpienie playlisty.</string>
+    <string name="play_confirm_title">Odtworzyć?</string>
+    <string name="play_confirm_message">Zaraz zostanie odtworzone: „%1$s”.</string>
     <string name="pref_show_filter_title">Przycisk filtrowania na pasku narzędzi</string>
     <string name="pref_category_files_video">Pliki: wideo</string>
     <string name="pref_category_files_music">Pliki: muzyka</string>

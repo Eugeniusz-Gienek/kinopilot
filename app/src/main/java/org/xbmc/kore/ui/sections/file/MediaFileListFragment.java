@@ -79,6 +79,7 @@ import org.xbmc.kore.utils.MediaFavourites;
 import org.xbmc.kore.utils.PictureRefresh;
 import org.xbmc.kore.utils.UIUtils;
 import org.xbmc.kore.utils.Utils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -602,22 +603,27 @@ public class MediaFileListFragment extends AbstractListFragment {
      * Settings). Instead it asks whether to queue it, play it next or replace the playlist.
      */
     private void onMediaFileTapped(final FileLocation f) {
+        // Plays straight away, unless "Always ask before playing" is on
+        final Runnable playNow = () -> PlayConfirm.thenPlay(requireContext(),
+                                                            UIUtils.applyMarkup(requireContext(), f.title),
+                                                            () -> playMediaFile(f.file));
         // Pictures don't touch the audio/video playlists, nothing to protect there
         if (mediaType.equalsIgnoreCase(Files.Media.PICTURES)) {
-            playMediaFile(f.file);
+            playNow.run();
             return;
         }
 
         String confirm = Settings.getConfirmFilePlay(requireContext());
         if (Settings.CONFIRM_NEVER.equals(confirm)) {
-            playMediaFile(f.file);
+            playNow.run();
         } else if (Settings.CONFIRM_WHEN_PLAYING.equals(confirm)) {
             new Player.GetActivePlayers().execute(hostManager.getConnection(),
                     new ApiCallback<ArrayList<PlayerType.GetActivePlayersReturnType>>() {
                 @Override
                 public void onSuccess(ArrayList<PlayerType.GetActivePlayersReturnType> result) {
                     if (!isAdded()) return;
-                    if (result.isEmpty()) playMediaFile(f.file);
+                    // The choice dialog asks already: no second question
+                    if (result.isEmpty()) playNow.run();
                     else showFileChoiceDialog(f);
                 }
 

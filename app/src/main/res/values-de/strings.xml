@@ -508,6 +508,10 @@
     <string name="pref_band_names_title">Bandnamen zwischen den Gruppen</string>
     <string name="pref_band_names_summary">In nach Interpret sortierten Listen, beim Scrollen oben angeheftet. Die Band ist der erste Interpret in den Tags (ohne Gäste nach „feat.“); Dateien ohne Interpret-Tags werden nach Namen wie „Bandname - Songtitel“ gruppiert.</string>
     <string name="unknown_artist">Unbekannter Interpret</string>
+    <string name="pref_always_ask_before_playing_title">Vor dem Abspielen immer fragen</string>
+    <string name="pref_always_ask_before_playing_summary">Wenn ein Antippen sofort die Wiedergabe starten würde, vorher fragen. Nicht doppelt, wo Kinopilot schon nach dem Ersetzen der Wiedergabeliste fragt.</string>
+    <string name="play_confirm_title">Wiedergeben?</string>
+    <string name="play_confirm_message">Gleich wird „%1$s“ wiedergegeben.</string>
     <string name="pref_show_filter_title">Filter-Schaltfläche in der Symbolleiste</string>
     <string name="pref_category_files_video">Dateien: Video</string>
     <string name="pref_category_files_music">Dateien: Musik</string>

@@ -62,6 +62,7 @@ import org.xbmc.kore.ui.OnBackPressedListener;
 import org.xbmc.kore.utils.CharacterDrawable;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -213,7 +214,7 @@ public class LocalMediaFileListFragment extends AbstractListFragment implements 
                     dirStack.add(f);
                     show();
                 } else {
-                    playMediaFile(f, null);
+                    PlayConfirm.thenPlay(requireContext(), f.fileName, () -> playMediaFile(f, null));
                 }
         }
     }

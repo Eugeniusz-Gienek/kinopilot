@@ -46,6 +46,7 @@ import org.xbmc.kore.ui.AbstractListFragment;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.MediaPlayerUtils;
 import org.xbmc.kore.utils.UIUtils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,7 +96,8 @@ public class FavouritesListFragment
                    !TextUtils.isEmpty(detailsFavourite.path)) {
             final PlaylistType.Item playlistItem = new PlaylistType.Item();
             playlistItem.file = detailsFavourite.path;
-            MediaPlayerUtils.play(FavouritesListFragment.this, playlistItem);
+            PlayConfirm.thenPlay(requireContext(), detailsFavourite.title,
+                                 () -> MediaPlayerUtils.play(FavouritesListFragment.this, playlistItem));
         } else {
             UIUtils.showSnackbar(getView(), R.string.unable_to_play_favourite_item);
         }

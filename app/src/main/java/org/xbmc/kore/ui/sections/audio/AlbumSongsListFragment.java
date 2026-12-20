@@ -53,6 +53,7 @@ import org.xbmc.kore.utils.FileDownloadHelper;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.MediaPlayerUtils;
 import org.xbmc.kore.utils.UIUtils;
+import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
 
@@ -183,7 +184,10 @@ public class AlbumSongsListFragment
         } while (cursor.moveToNext());
     }
 
-    View.OnClickListener songClickListener = v -> playSong(((FileDownloadHelper.SongInfo)v.getTag()).songId);
+    View.OnClickListener songClickListener = v -> {
+        final FileDownloadHelper.SongInfo song = (FileDownloadHelper.SongInfo) v.getTag();
+        PlayConfirm.thenPlay(requireContext(), song.title, () -> playSong(song.songId));
+    };
 
     private final ApiCallback<String> defaultStringActionCallback = ApiMethod.getDefaultActionCallback();
 
