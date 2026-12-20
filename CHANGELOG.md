@@ -1,6 +1,16 @@
 Changelog
 ---------
 
+Kinopilot 1.2.0
+---------------
+Lists sorted by artist (Files, Music, Music videos) show band names between the groups now, pinned on top while scrolling; the band comes from the tags, and for files without tags from names like "Band - Song" (also "Band- Song"). It can be turned off in the settings.
+
+The Music lists got the tools Files has: sort, filter, the A–Z strip and list style. Albums, artists and songs can be edited in Kodi's library (info and artwork), and the library can be updated or cleaned from the Music, Movies and TV shows lists.
+
+Pictures in lists: select files and give them all one picture, copy one from another file or folder, or save them to the phone. Kodi's library gets them too, so Kodi shows them as well (a setting, on by default, plus a button for the ones set before). Longer jobs show their progress, and there's a list of the files Kodi's library couldn't take and why (usually no tags), with a way to fix them and try again.
+
+Also new: optionally ask before playing anything. Fixed: a song's menu in an album's screen didn't play or queue that song.
+
 Kinopilot 1.1.0
 ---------------
 Sharing a link that needs a Kodi add-on Kodi doesn't have yet (YouTube for example) now lets Kodi ask on the TV to install it, and the link waits on the remote screen until it's set up. Easier on Kodi's remote connection, which helps against freezes. Files no longer spins forever when it's the start screen.
