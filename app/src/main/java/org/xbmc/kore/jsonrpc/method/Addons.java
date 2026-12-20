@@ -88,6 +88,19 @@ public class Addons {
             addParameterToRequest("properties", properties);
         }
 
+        /**
+         * Gets the addons of a type, installed or not
+         * @param type Addon type. See {AddonType.Types}
+         * @param installed True for the installed addons, false for the ones Kodi's addon sources offer to install
+         * @param properties Properties to retrieve. See {AddonType.Fields}
+         */
+        public GetAddons(String type, boolean installed, String... properties) {
+            super();
+            addParameterToRequest("type", type);
+            addParameterToRequest("installed", installed);
+            addParameterToRequest("properties", properties);
+        }
+
         @Override
         public String getMethodName() {
             return METHOD_NAME;

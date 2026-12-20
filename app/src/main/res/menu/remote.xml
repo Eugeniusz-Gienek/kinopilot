@@ -17,6 +17,14 @@
 <menu
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- A shared link waiting for its Kodi add-on: shown, named and labelled from code -->
+    <item
+        android:id="@+id/action_pending_share"
+        android:title="@string/play"
+        android:orderInCategory="0"
+        android:visible="false"
+        app:actionLayout="@layout/action_pending_share"
+        app:showAsAction="always"/>
     <item
         android:id="@+id/action_on_off"
         android:title="@string/power"

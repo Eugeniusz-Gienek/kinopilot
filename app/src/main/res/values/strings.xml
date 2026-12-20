@@ -308,8 +308,20 @@
     <string name="add_to_playlist">Queue</string>
     <string name="item_added_to_playlist">Added to play queue</string>
     <string name="item_sent_to_kodi">Sent to Kodi</string>
-    <string name="share_addon_missing">The %1$s add-on isn\'t installed in Kodi. Install it there first, then share again.</string>
-    <string name="share_addon_disabled">The %1$s add-on is disabled in Kodi. Enable it there first, then share again.</string>
+    <string name="share_addon_missing_title">Kodi can\'t play %1$s yet</string>
+    <string name="share_addon_missing_message">Kodi needs its free %1$s add-on for this. Tap Show on TV: Kodi asks there whether to install it, then opens it so it can be set up. Your link waits at the top of the remote screen.</string>
+    <string name="share_addon_show_on_tv">Show on TV</string>
+    <string name="share_addon_not_found_title">Kodi couldn\'t get %1$s</string>
+    <string name="share_addon_not_found_message">Kodi didn\'t find the %1$s add-on to install. If it doesn\'t come from Kodi\'s own add-on collection, it has to be installed on Kodi by hand first.</string>
+    <string name="share_addon_disabled_title">%1$s is turned off in Kodi</string>
+    <string name="share_addon_disabled_message">Kodi has the %1$s add-on, but it\'s turned off. Kinopilot can turn it on and play this.</string>
+    <string name="share_addon_enable">Turn on and play</string>
+    <string name="share_pending_title">Link waiting for %1$s</string>
+    <string name="share_pending_message">Once %1$s is installed and set up on Kodi, your link is ready to go.</string>
+    <string name="share_pending_dismiss">Dismiss</string>
+    <string name="share_pending_not_yet">%1$s isn\'t installed on Kodi yet</string>
+    <string name="share_pending_later">Later</string>
+    <string name="share_pending_not_yet_message">Kodi can ask about it on the TV again.</string>
     <string name="no_suitable_playlist">No suitable play queue found to add media type.</string>
     <string name="download">Download</string>
 

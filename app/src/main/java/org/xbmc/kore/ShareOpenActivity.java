@@ -3,16 +3,21 @@ package org.xbmc.kore;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
+import android.view.ContextThemeWrapper;
 import android.webkit.MimeTypeMap;
 import android.widget.Toast;
 
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.color.DynamicColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
@@ -26,6 +31,7 @@ import org.xbmc.kore.ui.sections.localfile.HttpApp;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.PluginUrlUtils;
+import org.xbmc.kore.utils.Utils;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -52,8 +58,24 @@ public class ShareOpenActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The app's own language setting, for the messages and dialogs shown from here
+        String preferredLocale = PreferenceManager.getDefaultSharedPreferences(this)
+                                                  .getString(Settings.KEY_PREF_SELECTED_LANGUAGE, null);
+        if (!TextUtils.isEmpty(preferredLocale)) Utils.setLocale(this, preferredLocale);
 
         handleStartIntent(getIntent());
+    }
+
+    /** This screen has no theme of its own (it's see-through): dialogs get the app's theme */
+    private Context dialogContext() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        String themeColor = prefs.getString(Settings.KEY_PREF_THEME_COLOR, Settings.DEFAULT_PREF_THEME_COLOR),
+                themeVariant = prefs.getString(Settings.KEY_PREF_THEME_VARIANT, Settings.DEFAULT_PREF_THEME_VARIANT);
+        Context themed = new ContextThemeWrapper(this, Settings.getThemeResourceId(themeColor, themeVariant));
+        if (Utils.isSOrLater() && themeColor.equals(Settings.THEME_COLOR_SYSTEM)) {
+            themed = DynamicColors.wrapContextIfAvailable(themed);
+        }
+        return themed;
     }
 
     /**
@@ -71,6 +93,8 @@ public class ShareOpenActivity extends Activity {
      */
     protected void handleStartIntent(Intent intent, boolean queue) {
         LogUtils.LOGD(TAG, "Got Share Intent: " + intent);
+        // Something new was shared: it replaces a link still waiting for its add-on
+        PendingShare.clear(this);
         final HostManager hostManager = HostManager.getInstance(this);
 
         // If a host was passed from the intent switch to it
@@ -145,58 +169,164 @@ public class ShareOpenActivity extends Activity {
             playlistType = PlaylistType.VIDEO_PLAYLISTID;
         }
 
-        // An add-on that isn't there would make Kodi ask whether to install it, in a dialog opened from inside
-        // this request, which holds up Kodi's remote connections (port 9090) for every remote until it's answered.
-        // Say it on the phone instead.
+        // An add-on that isn't there would make Kodi ask whether to install it and install it from inside this
+        // request, which can lock Kodi up. Check first, and let a missing one be installed the usual way.
         final List<String> addonIds = new ArrayList<>();
         for (String url : urls) {
             String id = PluginUrlUtils.addonIdOf(url);
             if (id != null && !addonIds.contains(id)) addonIds.add(id);
         }
         final HostConnection connection = hostManager.getConnection();
-        checkAddons(connection, addonIds, 0, () -> openUrls(connection, urls, queue, playlistType));
+        checkAddons(connection, urls, addonIds, 0, queue, playlistType,
+                    () -> openUrls(connection, urls, queue, playlistType));
     }
 
     /**
      * Checks that the add-ons are installed and enabled on Kodi, one after the other, then runs {@code then}.
-     * If one isn't, tells the user and finishes.
+     * For one that's missing or turned off, offers to fix that.
      */
-    private void checkAddons(final HostConnection connection, final List<String> addonIds, final int index,
-                             final Runnable then) {
+    private void checkAddons(final HostConnection connection, final List<String> urls, final List<String> addonIds,
+                             final int index, final boolean queue, final int playlistType, final Runnable then) {
         if (index >= addonIds.size()) {
             then.run();
             return;
         }
         final String addonId = addonIds.get(index);
+        final Runnable next = () -> checkAddons(connection, urls, addonIds, index + 1, queue, playlistType, then);
         new Addons.GetAddonDetails(addonId, AddonType.Fields.ENABLED)
                 .execute(connection, new ApiCallback<>() {
                     @Override
                     public void onSuccess(AddonType.Details details) {
                         if (Boolean.FALSE.equals(details.enabled)) {
-                            addonNotUsable(R.string.share_addon_disabled, addonId);
-                            return;
+                            askToEnable(connection, addonId, next);
+                        } else {
+                            next.run();
                         }
-                        checkAddons(connection, addonIds, index + 1, then);
                     }
 
                     @Override
                     public void onError(int errorCode, String description) {
                         // Kodi answered with an error: there's no add-on with that id
                         if (errorCode == ApiException.API_ERROR) {
-                            addonNotUsable(R.string.share_addon_missing, addonId);
+                            askToInstall(addonId, urls, queue, playlistType);
                             return;
                         }
                         // Couldn't ask (no connection...): let the share itself try, and report what goes wrong
-                        checkAddons(connection, addonIds, index + 1, then);
+                        next.run();
                     }
                 }, new Handler(Looper.getMainLooper()));
     }
 
-    private void addonNotUsable(int message, String addonId) {
-        LogUtils.LOGD(TAG, "Not sharing, add-on not usable on Kodi: " + addonId);
-        Toast.makeText(getApplicationContext(), getString(message, PluginUrlUtils.addonName(addonId)),
-                       Toast.LENGTH_LONG).show();
-        finish();
+    /**
+     * The add-on is missing. Kodi 21 can lock up when it installs an add-on from inside a request to play, so
+     * Kodi is asked to open it instead, which installs it another way: first check that Kodi's add-on sources have
+     * it, then offer that. The link waits on the remote screen until the user says the add-on is ready
+     * (see {@link PendingShare}).
+     */
+    private void askToInstall(final String addonId, final List<String> urls, final boolean queue,
+                              final int playlistType) {
+        final HostConnection http = httpConnection();
+        new Addons.GetAddons(AddonType.Types.XBMC_PYTHON_PLUGINSOURCE, false, AddonType.Fields.NAME)
+                .execute(http, new ApiCallback<>() {
+                    @Override
+                    public void onSuccess(List<AddonType.Details> installable) {
+                        for (AddonType.Details addon : installable) {
+                            if (addonId.equals(addon.addonid)) {
+                                offerToShow(addonId, displayName(addonId, addon.name), urls, queue, playlistType);
+                                return;
+                            }
+                        }
+                        showNotFound(PluginUrlUtils.addonName(addonId));
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) {
+                        // Couldn't tell what Kodi can install: offer it anyway, the TV shows what's there
+                        LogUtils.LOGD(TAG, "Listing installable add-ons: " + description);
+                        offerToShow(addonId, PluginUrlUtils.addonName(addonId), urls, queue, playlistType);
+                    }
+                }, new Handler(Looper.getMainLooper()));
+    }
+
+    private HostConnection httpConnection() {
+        HostConnection http = new HostConnection(HostManager.getInstance(this).getHostInfo());
+        http.setProtocol(HostConnection.PROTOCOL_HTTP);
+        return http;
+    }
+
+    /** The name Kodi's add-on sources give, without Kodi's formatting tags, or a known one */
+    private static String displayName(String addonId, String sourceName) {
+        String name = sourceName == null ? "" : sourceName.replaceAll("\\[[^\\]]*\\]", "").trim();
+        return name.isEmpty() ? PluginUrlUtils.addonName(addonId) : name;
+    }
+
+    private void offerToShow(final String addonId, final String name,
+                             final List<String> urls, final boolean queue, final int playlistType) {
+        if (isFinishing()) return;
+        new MaterialAlertDialogBuilder(dialogContext())
+                .setTitle(getString(R.string.share_addon_missing_title, name))
+                .setMessage(getString(R.string.share_addon_missing_message, name))
+                .setPositiveButton(R.string.share_addon_show_on_tv, (dialog, which) ->
+                        showOnTv(addonId, name, urls, queue, playlistType))
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
+    }
+
+    /** Has Kodi open the add-on, which makes it offer to install it, then opens the remote screen, where the link waits */
+    private void showOnTv(final String addonId, final String name, final List<String> urls,
+                          final boolean queue, final int playlistType) {
+        final HostInfo hostInfo = HostManager.getInstance(this).getHostInfo();
+        PendingShare.showOnTv(this, hostInfo, addonId, new ApiCallback<>() {
+            @Override
+            public void onSuccess(String result) {
+                PendingShare.save(ShareOpenActivity.this, hostInfo, addonId, name, urls, queue, playlistType);
+                startActivity(new Intent(ShareOpenActivity.this, RemoteActivity.class)
+                                      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                finish();
+            }
+
+            @Override
+            public void onError(int errorCode, String description) {
+                LogUtils.LOGE(TAG, "Opening the add-on on Kodi: " + description);
+                Toast.makeText(getApplicationContext(), description, Toast.LENGTH_LONG).show();
+                finish();
+            }
+        });
+    }
+
+    private void showNotFound(String name) {
+        if (isFinishing()) return;
+        new MaterialAlertDialogBuilder(dialogContext())
+                .setTitle(getString(R.string.share_addon_not_found_title, name))
+                .setMessage(getString(R.string.share_addon_not_found_message, name))
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
+    }
+
+    /** The add-on is installed but turned off: offer to turn it on and go on */
+    private void askToEnable(final HostConnection connection, final String addonId, final Runnable then) {
+        final String name = PluginUrlUtils.addonName(addonId);
+        new MaterialAlertDialogBuilder(dialogContext())
+                .setTitle(getString(R.string.share_addon_disabled_title, name))
+                .setMessage(getString(R.string.share_addon_disabled_message, name))
+                .setPositiveButton(R.string.share_addon_enable, (dialog, which) ->
+                        new Addons.SetAddonEnabled(addonId, true).execute(connection, new ApiCallback<>() {
+                            @Override
+                            public void onSuccess(String result) {
+                                then.run();
+                            }
+
+                            @Override
+                            public void onError(int errorCode, String description) {
+                                Toast.makeText(getApplicationContext(), description, Toast.LENGTH_LONG).show();
+                                finish();
+                            }
+                        }, new Handler(Looper.getMainLooper())))
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
     }
 
     private void openUrls(HostConnection connection, List<String> urls, final boolean queue, int playlistType) {

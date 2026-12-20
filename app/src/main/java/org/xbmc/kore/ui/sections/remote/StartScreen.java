@@ -20,6 +20,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 
+import org.xbmc.kore.PendingShare;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.ui.sections.addon.AddonsActivity;
 import org.xbmc.kore.ui.sections.audio.MusicActivity;
@@ -65,6 +66,8 @@ public final class StartScreen {
     /** Opens the start section on top of the remote screen, if the setting asks for one */
     public static void openSection(Activity activity, @Nullable Bundle savedInstanceState) {
         if (!freshLauncherStart(activity, savedInstanceState)) return;
+        // A shared link waits on the remote screen: keep that in sight
+        if (PendingShare.get(activity) != null) return;
         Class<? extends Activity> section = sectionFor(Settings.getStartScreen(activity));
         if (section == null) return;
         activity.startActivity(new Intent(activity, section));

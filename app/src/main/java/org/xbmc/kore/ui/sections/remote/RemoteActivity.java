@@ -27,9 +27,11 @@ import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.Toolbar;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
@@ -38,11 +40,16 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.xbmc.kore.PendingShare;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.databinding.ActivityRemoteBinding;
 import org.xbmc.kore.host.HostConnectionObserver;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.method.Application;
 import org.xbmc.kore.jsonrpc.method.AudioLibrary;
 import org.xbmc.kore.jsonrpc.method.GUI;
@@ -212,6 +219,9 @@ public class RemoteActivity
         hostConnectionObserver.refreshWhatsPlaying();
         hostConnectionObserver.refreshPlaylists();
 
+        // A shared link may be waiting for its add-on (toolbar button)
+        invalidateOptionsMenu();
+
         // Check whether we should keep the remote activity above the lockscreen
         boolean keepAboveLockscreen = PreferenceManager
             .getDefaultSharedPreferences(this)
@@ -235,6 +245,80 @@ public class RemoteActivity
         }
     }
 
+    /**
+     * A shared link waiting for its Kodi add-on: a button in the toolbar, named after the add-on, opens what can be
+     * done with it. Nothing covers the remote, and nothing is sent until the user says the add-on is ready.
+     */
+    private void setUpPendingShareButton(Menu menu) {
+        MenuItem item = menu.findItem(R.id.action_pending_share);
+        if (item == null) return;
+        final PendingShare pending = PendingShare.get(this);
+        item.setVisible(pending != null);
+        if (pending == null) return;
+
+        String title = getString(R.string.share_pending_title, pending.name);
+        item.setTitle(title);
+        MaterialButton button = (MaterialButton) item.getActionView();
+        if (button == null) return;
+        button.setText(pending.name);
+        button.setIconResource(pending.queue ? R.drawable.ic_round_queue_24 : R.drawable.ic_round_play_arrow_24);
+        button.setContentDescription(title);
+        TooltipCompat.setTooltipText(button, title);
+        button.setOnClickListener(v -> askAboutPendingShare(pending));
+    }
+
+    private void askAboutPendingShare(final PendingShare pending) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.share_pending_title, pending.name))
+                .setMessage(getString(R.string.share_pending_message, pending.name))
+                .setPositiveButton(pending.queue ? R.string.add_to_playlist : R.string.play,
+                                   (dialog, which) -> sendPendingShare(pending))
+                .setNegativeButton(R.string.share_pending_later, null)
+                .setNeutralButton(R.string.share_pending_dismiss, (dialog, which) -> {
+                    PendingShare.clear(this);
+                    invalidateOptionsMenu();
+                })
+                .show();
+    }
+
+    private void sendPendingShare(final PendingShare pending) {
+        pending.send(this, new PendingShare.Callback() {
+            @Override
+            public void onSent(boolean wasAlreadyPlaying) {
+                invalidateOptionsMenu();
+                Toast.makeText(RemoteActivity.this,
+                               pending.queue && wasAlreadyPlaying ? R.string.item_added_to_playlist
+                                                                  : R.string.item_sent_to_kodi,
+                               Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onNotInstalled() {
+                if (isFinishing()) return;
+                new MaterialAlertDialogBuilder(RemoteActivity.this)
+                        .setTitle(getString(R.string.share_pending_not_yet, pending.name))
+                        .setMessage(R.string.share_pending_not_yet_message)
+                        .setPositiveButton(R.string.share_addon_show_on_tv, (dialog, which) ->
+                                pending.showOnTv(RemoteActivity.this, new ApiCallback<>() {
+                                    @Override
+                                    public void onSuccess(String result) { }
+
+                                    @Override
+                                    public void onError(int errorCode, String description) {
+                                        Toast.makeText(RemoteActivity.this, description, Toast.LENGTH_LONG).show();
+                                    }
+                                }))
+                        .setNegativeButton(R.string.share_pending_later, null)
+                        .show();
+            }
+
+            @Override
+            public void onError(String description) {
+                Toast.makeText(RemoteActivity.this, description, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     @Override
     public void onPause() {
         super.onPause();
@@ -248,6 +332,7 @@ public class RemoteActivity
             // Only show items in the action bar relevant to this screen if the drawer is not showing.
             // Otherwise, let the drawer decide what to show in the action bar.
             getMenuInflater().inflate(R.menu.remote, menu);
+            setUpPendingShareButton(menu);
         }
         return super.onCreateOptionsMenu(menu);
     }
