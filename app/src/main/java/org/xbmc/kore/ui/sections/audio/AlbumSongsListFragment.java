@@ -205,9 +205,13 @@ public class AlbumSongsListFragment
 
         final PopupMenu popupMenu = new PopupMenu(getActivity(), v);
         popupMenu.getMenuInflater().inflate(R.menu.song_item, popupMenu.getMenu());
+        popupMenu.getMenu().add(android.view.Menu.NONE, R.id.action_library_edit, 10, R.string.menu_library_edit);
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
-            if (itemId == R.id.action_play_song) {
+            if (itemId == R.id.action_library_edit) {
+                org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), "song", songId, null);
+                return true;
+            } else if (itemId == R.id.action_play_song) {
                 playSong(songId);
                 return true;
             } else if (itemId == R.id.action_add_to_playlist) {
@@ -319,12 +323,17 @@ public class AlbumSongsListFragment
         final ViewHolder viewHolder = (ViewHolder) v.getTag();
 
         final PlaylistType.Item playListItem = new PlaylistType.Item();
+        playListItem.songid = viewHolder.songInfo.songId;
 
         final PopupMenu popupMenu = new PopupMenu(getActivity(), v);
         popupMenu.getMenuInflater().inflate(R.menu.song_item, popupMenu.getMenu());
+        popupMenu.getMenu().add(android.view.Menu.NONE, R.id.action_library_edit, 10, R.string.menu_library_edit);
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
-            if (itemId == R.id.action_play_song) {
+            if (itemId == R.id.action_library_edit) {
+                org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), "song", playListItem.songid, null);
+                return true;
+            } else if (itemId == R.id.action_play_song) {
                 MediaPlayerUtils.play(AlbumSongsListFragment.this, playListItem);
                 return true;
             } else if (itemId == R.id.action_add_to_playlist) {

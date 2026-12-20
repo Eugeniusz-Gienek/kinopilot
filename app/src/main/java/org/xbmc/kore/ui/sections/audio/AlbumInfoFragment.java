@@ -68,6 +68,11 @@ public class AlbumInfoFragment extends AbstractInfoFragment
     }
 
     @Override
+    protected String getLibraryType() {
+        return "album";
+    }
+
+    @Override
     protected String getSyncType() {
         // Don't start refresh on details screen
         return null;

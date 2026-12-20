@@ -609,6 +609,11 @@
     <string name="edit_first_aired">Erstausstrahlung</string>
     <string name="edit_track">Titelnummer</string>
     <string name="edit_comment">Kommentar</string>
+    <string name="edit_description">Beschreibung</string>
+    <string name="edit_album_label">Label</string>
+    <string name="edit_name">Name</string>
+    <string name="edit_born">Geboren</string>
+    <string name="edit_formed">Gegründet</string>
     <string name="edit_list_hint">Mehrere mit \" / \" trennen</string>
     <string name="edit_artwork">Bilder</string>
     <string name="edit_note">Kodi behält diese Änderungen, bis der Eintrag aus dem Scraper oder der .nfo-Datei aktualisiert wird.</string>

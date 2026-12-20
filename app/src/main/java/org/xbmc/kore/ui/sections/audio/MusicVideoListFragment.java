@@ -74,6 +74,11 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
     }
 
     @Override
+    protected String getKodiLibrary() {
+        return org.xbmc.kore.jsonrpc.method.Files.Media.VIDEO;
+    }
+
+    @Override
     protected String getListSyncType() { return LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS; }
 
     @Override

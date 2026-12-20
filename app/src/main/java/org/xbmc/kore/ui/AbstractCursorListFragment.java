@@ -136,7 +136,20 @@ public abstract class AbstractCursorListFragment
 			setupSearchMenuItem(menu, inflater);
 		}
 
+		// Updating and cleaning the Kodi library this list shows, as in Files
+		if (getKodiLibrary() != null) {
+			android.view.SubMenu library = menu.addSubMenu(Menu.NONE, R.id.action_library, 50, R.string.action_library);
+			library.add(Menu.NONE, R.id.library_scan_all, 1, R.string.library_scan_all);
+			library.add(Menu.NONE, R.id.library_clean, 2, R.string.library_clean);
+		}
+
 		super.onCreateOptionsMenu(menu, inflater);
+	}
+
+	/** The Kodi library this list shows (Files media type: "video" or "music"), or null for none */
+	@Nullable
+	protected String getKodiLibrary() {
+		return null;
 	}
 
 	@Override
@@ -144,6 +157,13 @@ public abstract class AbstractCursorListFragment
 		int itemId = item.getItemId();
 		if (itemId == R.id.action_refresh) {
 			onRefresh();
+		} else if (itemId == R.id.library_scan_all && getKodiLibrary() != null) {
+			// Kore's copy of the library is refreshed once Kodi is done
+			org.xbmc.kore.utils.LibraryUpdater.scan(requireContext(), getKodiLibrary(), null);
+			return true;
+		} else if (itemId == R.id.library_clean && getKodiLibrary() != null) {
+			org.xbmc.kore.utils.LibraryUpdater.clean(requireContext(), getKodiLibrary());
+			return true;
 		}
 		return super.onOptionsItemSelected(item);
 	}

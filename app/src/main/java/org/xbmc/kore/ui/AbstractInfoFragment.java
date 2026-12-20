@@ -200,7 +200,26 @@ abstract public class AbstractInfoFragment
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.refresh_item, menu);
+        if (getLibraryType() != null) {
+            menu.add(Menu.NONE, R.id.action_library_edit, Menu.NONE, R.string.menu_library_edit);
+        }
         super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    /**
+     * What this screen shows in Kodi's library ("movie", "episode", "musicvideo", "album", "artist"), for
+     * "Edit in Kodi library"; null for none
+     */
+    @Nullable
+    protected String getLibraryType() {
+        return null;
+    }
+
+    /** Opens the library editor for what's shown; once saved, refreshes Kore's copy so the screen shows it */
+    private void editInLibrary() {
+        if (getDataHolder() == null) return;
+        org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), getLibraryType(), getDataHolder().getId(),
+                () -> { if (isAdded() && binding != null && getSyncType() != null) startSync(true); });
     }
 
     @Override
@@ -259,6 +278,9 @@ abstract public class AbstractInfoFragment
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_refresh) {
             onRefresh();
+        } else if (item.getItemId() == R.id.action_library_edit) {
+            editInLibrary();
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }

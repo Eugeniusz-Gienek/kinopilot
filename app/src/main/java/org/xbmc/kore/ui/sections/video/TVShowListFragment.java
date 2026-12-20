@@ -70,6 +70,11 @@ public class TVShowListFragment extends AbstractCursorListFragment {
     private static boolean showWatchedStatus;
 
     @Override
+    protected String getKodiLibrary() {
+        return org.xbmc.kore.jsonrpc.method.Files.Media.VIDEO;
+    }
+
+    @Override
     protected String getListSyncType() { return LibrarySyncService.SYNC_ALL_TVSHOWS; }
 
     @Override

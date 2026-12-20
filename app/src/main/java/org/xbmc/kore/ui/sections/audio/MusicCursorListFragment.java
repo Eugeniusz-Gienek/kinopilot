@@ -47,6 +47,11 @@ abstract class MusicCursorListFragment extends AbstractCursorListFragment {
     protected abstract MusicListTools createListTools();
 
     @Override
+    protected String getKodiLibrary() {
+        return org.xbmc.kore.jsonrpc.method.Files.Media.MUSIC;
+    }
+
+    @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         // Before super, which creates the adapter (it reads the list style and sort)
         tools = createListTools();

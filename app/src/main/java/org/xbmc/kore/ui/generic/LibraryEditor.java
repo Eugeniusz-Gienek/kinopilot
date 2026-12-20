@@ -77,11 +77,18 @@ public final class LibraryEditor {
         final String key;
         @StringRes final int label;
         final FieldType type;
+        /** Asked for by name; false for one Kodi always sends and won't take as a property (an artist's name) */
+        final boolean asked;
 
         Field(String key, @StringRes int label, FieldType type) {
+            this(key, label, type, true);
+        }
+
+        Field(String key, @StringRes int label, FieldType type, boolean asked) {
             this.key = key;
             this.label = label;
             this.type = type;
+            this.asked = asked;
         }
     }
 
@@ -106,7 +113,7 @@ public final class LibraryEditor {
 
         String[] properties() {
             List<String> p = new ArrayList<>();
-            for (Field f : fields) p.add(f.key);
+            for (Field f : fields) if (f.asked) p.add(f.key);
             p.add("art");
             // To refresh just that show in Kore's copy of the library
             if ("episodeid".equals(idKey)) p.add("tvshowid");
@@ -136,6 +143,18 @@ public final class LibraryEditor {
             TITLE, ARTIST, YEAR, GENRE, new Field("track", R.string.edit_track, FieldType.NUMBER),
             new Field("comment", R.string.edit_comment, FieldType.LONG_TEXT)},
             "thumb");
+    private static final Field DESCRIPTION = new Field("description", R.string.edit_description, FieldType.LONG_TEXT);
+    static final Kind ALBUM = new Kind("AudioLibrary", "Album", "albumid", "albumdetails", true, new Field[] {
+            TITLE, ARTIST, YEAR, GENRE, new Field("albumlabel", R.string.edit_album_label, FieldType.TEXT),
+            DESCRIPTION},
+            "thumb", "fanart");
+    static final Kind ARTIST_ITEM = new Kind("AudioLibrary", "Artist", "artistid", "artistdetails", true,
+            new Field[] {
+                    // Its name: always sent, and not a property Kodi takes in the list
+                    new Field("artist", R.string.edit_name, FieldType.TEXT, false), GENRE,
+                    new Field("born", R.string.edit_born, FieldType.TEXT),
+                    new Field("formed", R.string.edit_formed, FieldType.TEXT), DESCRIPTION},
+            "thumb", "fanart", "clearlogo");
 
     @Nullable
     static Kind kindFor(String type) {
@@ -145,6 +164,8 @@ public final class LibraryEditor {
             case "episode": return EPISODE;
             case "musicvideo": return MUSIC_VIDEO;
             case "song": return SONG;
+            case "album": return ALBUM;
+            case "artist": return ARTIST_ITEM;
             default: return null;
         }
     }
@@ -182,6 +203,17 @@ public final class LibraryEditor {
                         Toast.makeText(context, R.string.edit_not_in_library, Toast.LENGTH_LONG).show();
                     }
                 }, handler);
+    }
+
+    /**
+     * Opens the editor for an item of Kodi's library
+     * @param type "movie", "episode", "musicvideo", "song", "album" or "artist"
+     * @param onSaved Called after Kodi saved a change (e.g. to reload the screen it was asked from)
+     */
+    public static void editItem(Context context, String type, int id, @Nullable Runnable onSaved) {
+        Kind kind = kindFor(type);
+        if (kind == null || id <= 0) return;
+        load(context, kind, id, null, onSaved);
     }
 
     private static void load(final Context context, final Kind kind, final int id, @Nullable final String folder,
@@ -763,7 +795,9 @@ public final class LibraryEditor {
         if (kinds.contains(MOVIE)) sync.putExtra(LibrarySyncService.SYNC_ALL_MOVIES, true);
         if (kinds.contains(EPISODE)) sync.putExtra(LibrarySyncService.SYNC_ALL_TVSHOWS, true);
         if (kinds.contains(MUSIC_VIDEO)) sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true);
-        if (kinds.contains(SONG)) sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC, true);
+        if (kinds.contains(SONG) || kinds.contains(ALBUM) || kinds.contains(ARTIST_ITEM)) {
+            sync.putExtra(LibrarySyncService.SYNC_ALL_MUSIC, true);
+        }
         scheduleSync(app, sync);
     }
 

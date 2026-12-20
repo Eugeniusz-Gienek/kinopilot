@@ -80,6 +80,11 @@ public class ArtistInfoFragment extends AbstractInfoFragment
     }
 
     @Override
+    protected String getLibraryType() {
+        return "artist";
+    }
+
+    @Override
     protected String getSyncType() {
         // Don't start refresh on details screen
         return null;

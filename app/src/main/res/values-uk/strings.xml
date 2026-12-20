@@ -631,6 +631,11 @@
     <string name="edit_first_aired">Прем\'єра</string>
     <string name="edit_track">Трек</string>
     <string name="edit_comment">Коментар</string>
+    <string name="edit_description">Опис</string>
+    <string name="edit_album_label">Лейбл</string>
+    <string name="edit_name">Назва</string>
+    <string name="edit_born">Дата народження</string>
+    <string name="edit_formed">Дата заснування</string>
     <string name="edit_list_hint">Кілька розділяйте \" / \"</string>
     <string name="edit_artwork">Зображення</string>
     <string name="edit_note">Kodi зберігатиме ці зміни, доки запис не оновиться зі скрейпера або файлу .nfo.</string>

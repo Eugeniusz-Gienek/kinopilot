@@ -708,6 +708,11 @@
     <string name="edit_first_aired">First aired</string>
     <string name="edit_track">Track</string>
     <string name="edit_comment">Comment</string>
+    <string name="edit_description">Description</string>
+    <string name="edit_album_label">Record label</string>
+    <string name="edit_name">Name</string>
+    <string name="edit_born">Born</string>
+    <string name="edit_formed">Formed</string>
     <string name="edit_list_hint">Separate several with \" / \"</string>
     <string name="edit_artwork">Artwork</string>
     <string name="edit_note">Kodi keeps these changes until the item is refreshed from its scraper or .nfo file.</string>

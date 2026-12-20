@@ -76,6 +76,11 @@ public class TVShowEpisodeInfoFragment extends AbstractInfoFragment
     }
 
     @Override
+    protected String getLibraryType() {
+        return "episode";
+    }
+
+    @Override
     protected String getSyncType() {
         return LibrarySyncService.SYNC_SINGLE_TVSHOW;
     }

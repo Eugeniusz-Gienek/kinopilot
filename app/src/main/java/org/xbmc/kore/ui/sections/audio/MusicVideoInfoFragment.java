@@ -67,6 +67,11 @@ public class MusicVideoInfoFragment extends AbstractInfoFragment
     }
 
     @Override
+    protected String getLibraryType() {
+        return "musicvideo";
+    }
+
+    @Override
     protected String getSyncType() {
         return LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS;
     }

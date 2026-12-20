@@ -71,6 +71,11 @@ public class MovieInfoFragment extends AbstractInfoFragment
     private FileDownloadHelper.MovieInfo movieDownloadInfo;
 
     @Override
+    protected String getLibraryType() {
+        return "movie";
+    }
+
+    @Override
     protected String getSyncType() {
         return LibrarySyncService.SYNC_SINGLE_MOVIE;
     }
