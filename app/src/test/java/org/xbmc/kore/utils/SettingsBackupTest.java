@@ -53,6 +53,7 @@ public class SettingsBackupTest {
         assertEquals(7, SettingsBackup.hostIdOf("pref_phone_audio_ledger_7"));
         assertEquals("pref_phone_audio_along_shift_9", SettingsBackup.withHostId("pref_phone_audio_along_shift_2", 9));
         assertEquals(-1, SettingsBackup.hostIdOf("pref_phone_audio_buffer"));
+        assertEquals(6, SettingsBackup.hostIdOf("pref_live_view_offered_6"));
         assertEquals(1, SettingsBackup.hostIdOf("1|smb://nas/Music videos/"));
         assertEquals(-1, SettingsBackup.hostIdOf("pref_theme_color"));
         assertEquals(-1, SettingsBackup.hostIdOf("pref_show_filter_music"));

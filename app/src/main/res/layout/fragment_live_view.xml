@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- Live view: Kodi's screen, the guide while it isn't there, the touchpad help and the keys row -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <org.xbmc.kore.liveview.ScreenView
+        android:id="@+id/live_view_screen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/live_view"/>
+
+    <ScrollView
+        android:id="@+id/live_view_status_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:background="?attr/colorSurface">
+        <LinearLayout
+            android:id="@+id/live_view_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="24dp"/>
+    </ScrollView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/live_view_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="16dp"
+        android:visibility="gone"
+        style="?attr/materialCardViewElevatedStyle">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/live_view_hint_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/live_view_hint"
+                android:textAppearance="?attr/textAppearanceBodyMedium"/>
+            <Button
+                android:id="@+id/live_view_hint_done"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:text="@string/live_view_got_it"
+                style="?attr/materialButtonStyle"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <HorizontalScrollView
+        android:id="@+id/live_view_keys"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="?attr/colorSurfaceContainer"
+        android:visibility="gone">
+        <LinearLayout
+            android:id="@+id/live_view_keys_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"/>
+    </HorizontalScrollView>
+
+    <!-- In full screen, where the toolbar is gone: Kodi's Back, and back out -->
+    <LinearLayout
+        android:id="@+id/live_view_full_screen_buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:orientation="horizontal"
+        android:alpha="0.6"
+        android:visibility="gone">
+        <ImageButton
+            android:id="@+id/live_view_full_screen_kodi_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/live_view_round_button"
+            android:contentDescription="@string/live_view_kodi_back"
+            android:src="@drawable/ic_live_view_kodi_back_24"
+            app:tint="@android:color/white"/>
+        <ImageButton
+            android:id="@+id/live_view_exit_full_screen"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/live_view_round_button"
+            android:contentDescription="@string/live_view_exit_full_screen"
+            android:src="@drawable/ic_live_view_exit_full_screen_24"
+            app:tint="@android:color/white"/>
+    </LinearLayout>
+
+</FrameLayout>

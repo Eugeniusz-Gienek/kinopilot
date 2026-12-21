@@ -34,13 +34,13 @@ import java.util.List;
  * Only window opening and key presses, which Kodi doesn't wait on; what's on screen is read over HTTP
  * (HostConnection sends GUI and info label calls there).
  */
-final class AddonOnTv {
-    interface Done {
+public final class AddonOnTv {
+    public interface Done {
         /** @param onItsPage The add-on's page is open; false: the browser is (or may be) up, the rest is the person's */
         void done(boolean onItsPage);
     }
 
-    interface StillWanted {
+    public interface StillWanted {
         boolean stillWanted();
     }
 
@@ -53,6 +53,8 @@ final class AddonOnTv {
     private final HostConnection connection;
     private final Handler main;
     private final String addonId, type, search;
+    private final String[] repositories;
+    private int repository;
     private final StillWanted wanted;
     private final Done done;
     private String path;
@@ -63,8 +65,9 @@ final class AddonOnTv {
     private int lastDistance = Integer.MAX_VALUE;
 
     private AddonOnTv(HostConnection connection, Handler main, String addonId, String type, String search,
-                      StillWanted wanted, Done done) {
+                      String[] repositories, StillWanted wanted, Done done) {
         this.connection = connection;
+        this.repositories = repositories;
         this.main = main;
         this.addonId = addonId;
         this.type = type;
@@ -79,20 +82,40 @@ final class AddonOnTv {
      */
     static void show(HostConnection connection, Handler main, String addonId, String type, String search,
                      StillWanted wanted, Done done) {
-        new AddonOnTv(connection, main, addonId, type, search, wanted, done).begin();
+        show(connection, main, addonId, type, search, new String[]{LE_REPO}, wanted, done);
+    }
+
+    /**
+     * @param repositories Where it is offered, tried in turn: the first one installed on Kodi is opened. An
+     *                     add-on browser folder (addons://...) is opened as it is.
+     */
+    public static void show(HostConnection connection, Handler main, String addonId, String type, String search,
+                            String[] repositories, StillWanted wanted, Done done) {
+        new AddonOnTv(connection, main, addonId, type, search, repositories, wanted, done).begin();
     }
 
     private void begin() {
-        new GenericApiMethod("Addons.GetAddonDetails").param("addonid", LE_REPO)
+        if (repository >= repositories.length) {
+            open("addons://search/" + search);
+            return;
+        }
+        String repo = repositories[repository];
+        // A folder of Kodi's add-on browser (the installed ones: addons://user/...)
+        if (repo.startsWith("addons://")) {
+            open(repo);
+            return;
+        }
+        new GenericApiMethod("Addons.GetAddonDetails").param("addonid", repo)
                 .execute(connection, new ApiCallback<JsonNode>() {
                     @Override
                     public void onSuccess(JsonNode result) {
-                        open("addons://" + LE_REPO + "/" + type + "/");
+                        open("addons://" + repo + "/" + type + "/");
                     }
 
                     @Override
                     public void onError(int errorCode, String description) {
-                        open("addons://search/" + search);
+                        repository++;
+                        begin();
                     }
                 }, main);
     }

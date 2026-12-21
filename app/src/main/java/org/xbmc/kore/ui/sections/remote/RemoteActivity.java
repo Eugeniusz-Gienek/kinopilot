@@ -359,6 +359,10 @@ public class RemoteActivity
         if (itemId == R.id.action_phone_audio_panel) {
             org.xbmc.kore.phoneaudio.PhoneAudioDialog.show(this);
             return true;
+        } else if (itemId == R.id.action_live_view) {
+            startActivity(new android.content.Intent(this, org.xbmc.kore.liveview.LiveViewActivity.class));
+            overridePendingTransition(R.anim.activity_enter, R.anim.activity_exit);
+            return true;
         } else if (itemId == R.id.action_wake_up) {
             UIUtils.sendWolAsync(this, hostManager.getHostInfo());
             return true;

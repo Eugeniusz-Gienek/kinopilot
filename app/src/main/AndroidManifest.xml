@@ -205,6 +205,10 @@
         <activity android:name=".ui.sections.musicvideos.MusicVideosActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistsActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistActivity" />
+        <!-- Live view keeps its connection when the phone turns or a keyboard comes and goes -->
+        <activity android:name=".liveview.LiveViewActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Providers -->
         <provider

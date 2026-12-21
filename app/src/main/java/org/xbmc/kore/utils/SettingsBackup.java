@@ -95,6 +95,8 @@ public final class SettingsBackup {
             Pattern.compile("^(pending_)(\\d+)()$"),
             // Kodi's sound on the phone: lip sync per Kodi, and the videos waiting for their own audio offset back
             Pattern.compile("^(pref_phone_audio_(?:lip_trim|along_shift|ledger)_)(\\d+)()$"),
+            // Live view added to a Kodi's side menu entries once
+            Pattern.compile("^(pref_live_view_offered_)(\\d+)()$"),
             Pattern.compile("^()(\\d+)(\\|.*)$", Pattern.DOTALL),
     };
 

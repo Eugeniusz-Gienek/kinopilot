@@ -168,7 +168,8 @@ public abstract class BaseMediaActivity
     @Override
     protected void onResume() {
         super.onResume();
-        showNowPlayingPanel = PreferenceManager.getDefaultSharedPreferences(this)
+        showNowPlayingPanel = hasNowPlayingPanel() &&
+                              PreferenceManager.getDefaultSharedPreferences(this)
                                                .getBoolean(Settings.KEY_PREF_SHOW_NOW_PLAYING_PANEL,
                                                            Settings.DEFAULT_PREF_SHOW_NOW_PLAYING_PANEL);
         if (showNowPlayingPanel) {
@@ -204,6 +205,11 @@ public abstract class BaseMediaActivity
             VolumeControllerDialogFragmentListener.showIfNotShown(getSupportFragmentManager());
         }
         return handled || super.dispatchKeyEvent(event);
+    }
+
+    /** False for screens where the now playing panel would be in the way */
+    protected boolean hasNowPlayingPanel() {
+        return true;
     }
 
     public boolean getDrawerIndicatorIsArrow() {

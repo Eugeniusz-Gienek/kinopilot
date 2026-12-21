@@ -117,6 +117,7 @@
 
     <!-- Navigation Drawer items -->
     <string-array name="entries_nav_drawer_items">
+        <item>@string/live_view</item>
         <item>@string/movies</item>
         <item>@string/tv_shows</item>
         <item>@string/music</item>
@@ -132,6 +133,7 @@
 
     <!-- CAUTION: Keep this synced with the entries ids in NavigationDrawerFragment.java -->
     <string-array translatable="false" name="entry_values_nav_drawer_items">
+        <item>14</item>
         <item>2</item>
         <item>3</item>
         <item>4</item>

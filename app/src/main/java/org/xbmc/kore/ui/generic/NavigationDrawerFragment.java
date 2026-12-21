@@ -62,6 +62,8 @@ import org.xbmc.kore.ui.sections.video.MoviesActivity;
 import org.xbmc.kore.ui.sections.video.PVRActivity;
 import org.xbmc.kore.ui.sections.video.TVShowsActivity;
 import org.xbmc.kore.ui.sections.weather.WeatherActivity;
+import org.xbmc.kore.liveview.LiveView;
+import org.xbmc.kore.liveview.LiveViewActivity;
 import org.xbmc.kore.utils.LogUtils;
 
 import java.util.ArrayList;
@@ -96,7 +98,8 @@ public class NavigationDrawerFragment extends Fragment {
             ACTIVITY_LOCAL_FILES = 10,
             ACTIVITY_WEATHER = 11,
             ACTIVITY_MUSIC_VIDEOS = 12,
-            ACTIVITY_PLAYLISTS = 13;
+            ACTIVITY_PLAYLISTS = 13,
+            ACTIVITY_LIVE_VIEW = 14;
 
 
     // The current selected item id (based on the activity)
@@ -145,7 +148,20 @@ public class NavigationDrawerFragment extends Fragment {
             DrawerItem item = (DrawerItem)parent.getItemAtPosition(position);
             selectItem(item, position);
         });
+        fillItems();
 
+        // Live view comes and goes by itself with Kodi sharing its screen (unless set to always or never)
+        HostInfo current = HostManager.getInstance(requireContext()).getHostInfo();
+        if (current != null) {
+            LiveView.checkMenu(requireContext(), HostManager.getInstance(requireContext()).getConnection(),
+                               current.getId(), () -> {
+                        if (isAdded() && mDrawerListView != null) fillItems();
+                    });
+        }
+        return mDrawerListView;
+    }
+
+    private void fillItems() {
         HostInfo hostInfo = HostManager.getInstance(requireContext()).getHostInfo();
         String hostName = (hostInfo != null) ? hostInfo.getName() : getString(R.string.xbmc_media_center);
         int hostId = (hostInfo != null) ? hostInfo.getId() : 0;
@@ -160,6 +176,9 @@ public class NavigationDrawerFragment extends Fragment {
         items.add(new DrawerItem()); // Divider
         items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_REMOTE,
                                  getString(R.string.remote), R.drawable.ic_round_gamepad_24));
+        if (LiveView.inMenu(requireContext(), hostId))
+            items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_LIVE_VIEW,
+                                     getString(R.string.live_view), R.drawable.ic_live_view_24));
         if (shownItems.contains(String.valueOf(ACTIVITY_MOVIES)))
             items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_MOVIES,
                                      getString(R.string.movies), R.drawable.ic_round_movie_24));
@@ -201,8 +220,6 @@ public class NavigationDrawerFragment extends Fragment {
                 getActivity(),
                 R.layout.item_navigation_drawer,
                 items.toArray(new DrawerItem[items.size()])));
-
-        return mDrawerListView;
     }
 
     @Override
@@ -351,6 +368,8 @@ public class NavigationDrawerFragment extends Fragment {
             return ACTIVITY_MUSIC_VIDEOS;
         else if (activity instanceof PlaylistsActivity || activity instanceof PlaylistActivity)
             return ACTIVITY_PLAYLISTS;
+        else if (activity instanceof LiveViewActivity)
+            return ACTIVITY_LIVE_VIEW;
 
         return -1;
     }
@@ -375,6 +394,7 @@ public class NavigationDrawerFragment extends Fragment {
         activityItemIdMap.put(ACTIVITY_WEATHER, WeatherActivity.class);
         activityItemIdMap.put(ACTIVITY_MUSIC_VIDEOS, MusicVideosActivity.class);
         activityItemIdMap.put(ACTIVITY_PLAYLISTS, PlaylistsActivity.class);
+        activityItemIdMap.put(ACTIVITY_LIVE_VIEW, LiveViewActivity.class);
 
     }
     private void selectItem(DrawerItem item, int position) {

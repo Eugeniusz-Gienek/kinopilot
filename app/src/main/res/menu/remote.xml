@@ -80,6 +80,12 @@
         android:title="@string/phone_audio_title"
         android:orderInCategory="1"
         app:showAsAction="always"/>
+    <!-- Live view: Kodi's screen here, whether or not it's in the side menu -->
+    <item
+        android:id="@+id/action_live_view"
+        android:title="@string/live_view_remote_menu"
+        android:orderInCategory="3"
+        app:showAsAction="never"/>
     <item android:id="@+id/toggle_fullscreen"
         android:title="@string/toggle_fullscreen"
         android:orderInCategory="4"
