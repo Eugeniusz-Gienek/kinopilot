@@ -93,6 +93,8 @@ public final class SettingsBackup {
             Pattern.compile("^(pref_remote_bar_items|pref_nav_drawer_items|bookmarked)(\\d+)()$"),
             Pattern.compile("^(name_)(\\d+)(_.*)$", Pattern.DOTALL),
             Pattern.compile("^(pending_)(\\d+)()$"),
+            // Kodi's sound on the phone: lip sync per Kodi, and the videos waiting for their own audio offset back
+            Pattern.compile("^(pref_phone_audio_(?:lip_trim|along_shift|ledger)_)(\\d+)()$"),
             Pattern.compile("^()(\\d+)(\\|.*)$", Pattern.DOTALL),
     };
 

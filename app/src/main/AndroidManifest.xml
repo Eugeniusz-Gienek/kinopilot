@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Phone audio: Wi-Fi and the phone kept awake while Kodi's sound plays on it, screen off -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!--
     Added notification permission so that code in MediaSessionService doesn't show errors.
     This is not really necessary, given that notifications are sent via MediaService, and those
@@ -213,6 +215,10 @@
         <!-- Services -->
         <service
             android:name=".service.library.LibrarySyncService"
+            android:exported="false" />
+        <service
+            android:name=".phoneaudio.PhoneAudioService"
+            android:foregroundServiceType="mediaPlayback"
             android:exported="false" />
         <service
             android:name=".service.MediaSessionService"

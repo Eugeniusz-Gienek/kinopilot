@@ -53,6 +53,12 @@
             android:defaultValue="@array/default_values_remote_bar_items"
             app:singleLineTitle="false"/>
 
+        <!-- Kodi's sound on the phone: lip sync for this Kodi and the buffer, any time -->
+        <Preference
+            android:key="pref_phone_audio"
+            android:title="@string/phone_audio_title"
+            app:singleLineTitle="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_category_files">

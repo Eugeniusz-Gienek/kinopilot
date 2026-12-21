@@ -186,6 +186,8 @@ public class VolumeControllerDialogFragmentListener extends AppCompatDialogFragm
     }
 
     public static boolean handleVolumeKeyEvent(Context context, KeyEvent event) {
+        // Kodi's sound plays on the phone: the keys are the phone's
+        if (org.xbmc.kore.phoneaudio.PhoneAudio.soundOnPhone()) return false;
         String useHWVolKeysPreferences = PreferenceManager.getDefaultSharedPreferences(context)
                                                           .getString(Settings.KEY_PREF_USE_HW_VOL_KEYS,
                                                                      Settings.DEFAULT_PREF_USE_HW_VOL_KEYS);

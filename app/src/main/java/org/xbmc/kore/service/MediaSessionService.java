@@ -177,6 +177,7 @@ public class MediaSessionService extends Service
             mediaSession.setPlaybackToRemote(remoteVolumePC);
         }
         metadataBuilder = new MediaMetadataCompat.Builder();
+        org.xbmc.kore.phoneaudio.PhoneAudio.addListener(phoneAudioListener);
     }
 
     @Override
@@ -242,6 +243,7 @@ public class MediaSessionService extends Service
     public void onDestroy() {
         // Gracefully stop
         isRunning = false;
+        org.xbmc.kore.phoneaudio.PhoneAudio.removeListener(phoneAudioListener);
         mediaSession.release();
         if (hostConnectionObserver != null) {
             unregisterObservers();
@@ -279,6 +281,11 @@ public class MediaSessionService extends Service
         notifyPlaying(getActivePlayerResult, getPropertiesResult, getItemResult);
         if (callStateListener != null) {
             callStateListener.onPlay(getActivePlayerResult.playerid);
+        }
+        // A video that kept the audio offset from listening on the phone gets its own back
+        if (getItemResult != null) {
+            org.xbmc.kore.phoneaudio.PhoneAudio.kodiPlays(this, getActivePlayerResult.playerid,
+                                                          getActivePlayerResult.type, getItemResult.file);
         }
     }
 
@@ -538,6 +545,20 @@ public class MediaSessionService extends Service
 
         notificationManager.notify(NOTIFICATION_ID, nothingPlayingNotification);
     }
+
+    /**
+     * While Kodi's sound plays on the phone, the volume keys are the phone's (its media volume); after, Kodi's
+     * again if the settings say so
+     */
+    private final org.xbmc.kore.phoneaudio.PhoneAudio.Listener phoneAudioListener = state -> {
+        if (mediaSession == null) return;
+        if (org.xbmc.kore.phoneaudio.PhoneAudio.soundOnPhone()) {
+            mediaSession.setPlaybackToLocal(AudioManager.STREAM_MUSIC);
+        } else if (hardwareVolumeKeysEnabled()) {
+            if (remoteVolumePC == null) remoteVolumePC = new RemoteVolumeProviderCompat(hostConnection);
+            mediaSession.setPlaybackToRemote(remoteVolumePC);
+        }
+    };
 
     private boolean hardwareVolumeKeysEnabled() {
         String useHWVolKeysPreferences = PreferenceManager.getDefaultSharedPreferences(this)

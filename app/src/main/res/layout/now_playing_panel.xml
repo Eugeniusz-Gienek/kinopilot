@@ -125,4 +125,10 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/buttonbar_height"
         android:orientation="horizontal" />
+
+    <!-- Kodi's sound on the phone: its window, and lip sync while it plays -->
+    <org.xbmc.kore.ui.widgets.PhoneAudioBar
+        android:id="@+id/phone_audio_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/buttonbar_height" />
 </merge>

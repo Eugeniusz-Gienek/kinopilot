@@ -221,6 +221,9 @@ public class RemoteActivity
 
         // A shared link may be waiting for its add-on (toolbar button)
         invalidateOptionsMenu();
+        // Kodi's sound on the phone: the menu follows it; and if it ended with the app gone, the TV gets it back
+        org.xbmc.kore.phoneaudio.PhoneAudio.addListener(phoneAudioListener);
+        org.xbmc.kore.phoneaudio.PhoneAudio.restoreIfLeftOver(this);
 
         // Check whether we should keep the remote activity above the lockscreen
         boolean keepAboveLockscreen = PreferenceManager
@@ -322,9 +325,16 @@ public class RemoteActivity
     @Override
     public void onPause() {
         super.onPause();
+        org.xbmc.kore.phoneaudio.PhoneAudio.removeListener(phoneAudioListener);
         if (hostConnectionObserver != null) hostConnectionObserver.unregisterPlayerObserver(this);
         hostConnectionObserver = null;
     }
+
+    private final org.xbmc.kore.phoneaudio.PhoneAudio.Listener phoneAudioListener = state -> {
+        invalidateOptionsMenu();
+        // Something to see and the window was closed (a problem, or it's starting after a wait): show it
+        org.xbmc.kore.phoneaudio.PhoneAudioDialog.showIfNeeded(this);
+    };
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -333,6 +343,11 @@ public class RemoteActivity
             // Otherwise, let the drawer decide what to show in the action bar.
             getMenuInflater().inflate(R.menu.remote, menu);
             setUpPendingShareButton(menu);
+            // Kodi's sound on the phone: the headphones in the toolbar, dimmed while it's off
+            MenuItem panel = menu.findItem(R.id.action_phone_audio_panel);
+            if (panel != null && panel.getIcon() != null) {
+                panel.getIcon().mutate().setAlpha(org.xbmc.kore.phoneaudio.PhoneAudio.isActive() ? 255 : 150);
+            }
         }
         return super.onCreateOptionsMenu(menu);
     }
@@ -341,7 +356,10 @@ public class RemoteActivity
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle action bar item clicks here.
         int itemId = item.getItemId();
-        if (itemId == R.id.action_wake_up) {
+        if (itemId == R.id.action_phone_audio_panel) {
+            org.xbmc.kore.phoneaudio.PhoneAudioDialog.show(this);
+            return true;
+        } else if (itemId == R.id.action_wake_up) {
             UIUtils.sendWolAsync(this, hostManager.getHostInfo());
             return true;
         } else if (itemId == R.id.action_quit) {

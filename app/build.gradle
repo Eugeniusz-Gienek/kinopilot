@@ -103,6 +103,8 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.media:media:1.6.0'
+    // Phone audio, playing along with Kodi: the same file's sound, from Kodi's web server
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
     implementation "androidx.viewpager2:viewpager2:1.1.0-beta02"
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
 

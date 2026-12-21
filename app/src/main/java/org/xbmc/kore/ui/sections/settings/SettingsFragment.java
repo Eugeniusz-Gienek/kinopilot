@@ -169,11 +169,19 @@ public class SettingsFragment extends PreferenceFragmentCompat
     public void onResume() {
         super.onResume();
         updateLibraryReport();
+        updatePhoneAudio();
         // Runs started elsewhere (the list's "Scan and try again", Files) change it while this is shown
         LibraryReport.setListener(() -> { if (isAdded()) updateLibraryReport(); });
         SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
         if (sharedPreferences != null)
             sharedPreferences.registerOnSharedPreferenceChangeListener(this);
+    }
+
+    private void updatePhoneAudio() {
+        Preference phoneAudio = findPreference("pref_phone_audio");
+        if (phoneAudio != null && isAdded()) {
+            phoneAudio.setSummary(org.xbmc.kore.phoneaudio.PhoneAudioSettings.summary(requireContext()));
+        }
     }
 
     @Override
@@ -309,6 +317,15 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (clearPictures != null) {
             clearPictures.setOnPreferenceClickListener(preference -> {
                 PictureRefresh.refresh(context, null, () -> { });
+                return true;
+            });
+        }
+
+        // Kodi's sound on the phone: lip sync for this Kodi and the buffer, any time
+        Preference phoneAudio = findPreference("pref_phone_audio");
+        if (phoneAudio != null) {
+            phoneAudio.setOnPreferenceClickListener(preference -> {
+                org.xbmc.kore.phoneaudio.PhoneAudioSettings.show(requireContext(), this::updatePhoneAudio);
                 return true;
             });
         }

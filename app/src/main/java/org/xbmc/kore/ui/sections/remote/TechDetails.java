@@ -23,8 +23,12 @@ import androidx.annotation.Nullable;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostConnection;
+import com.fasterxml.jackson.databind.JsonNode;
+
 import org.xbmc.kore.jsonrpc.ApiCallback;
+import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
+import org.xbmc.kore.phoneaudio.PhoneAudio;
 import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.utils.UIUtils;
 
@@ -118,6 +122,8 @@ public final class TechDetails {
     private boolean loading = false;
     private String lastFile;
     private Files.FileDetails lastFileDetails;
+    /** Kodi's audio offset for the video playing (it keeps one per video), in seconds; null when not known */
+    @Nullable private Double audioOffset;
 
     public TechDetails(Context context) {
         this.context = context.getApplicationContext();
@@ -137,10 +143,11 @@ public final class TechDetails {
                         .execute(connection, new ApiCallback<Map<String, Boolean>>() {
                     @Override
                     public void onSuccess(Map<String, Boolean> booleans) {
-                        withFileDetails(connection, handler, labels.get(FILE), () -> {
-                            loading = false;
-                            callback.onDetails(build(labels, booleans));
-                        });
+                        withAudioOffset(connection, handler, () ->
+                                withFileDetails(connection, handler, labels.get(FILE), () -> {
+                                    loading = false;
+                                    callback.onDetails(build(labels, booleans));
+                                }));
                     }
 
                     @Override
@@ -154,6 +161,23 @@ public final class TechDetails {
             @Override
             public void onError(int errorCode, String description) {
                 loading = false;
+            }
+        }, handler);
+    }
+
+    /** Kodi's audio offset for what plays (videos only; an error for music) */
+    private void withAudioOffset(HostConnection connection, Handler handler, Runnable then) {
+        new GenericApiMethod("Player.GetAudioDelay").execute(connection, new ApiCallback<JsonNode>() {
+            @Override
+            public void onSuccess(JsonNode result) {
+                audioOffset = result.path("offset").isNumber() ? result.path("offset").asDouble() : null;
+                then.run();
+            }
+
+            @Override
+            public void onError(int errorCode, String description) {
+                audioOffset = null;
+                then.run();
             }
         }, handler);
     }
@@ -258,6 +282,12 @@ public final class TechDetails {
         String tracks = l.get(A_TRACKS);
         add(audio, "atracks", R.string.tech_tracks, isZero(tracks) ? null : tracks);
         add(audio, "adecoder", R.string.tech_decoder, l.get(P_A_DECODER));
+        // Kodi keeps one per video, set in its audio settings while it plays; made visible here
+        if (hasVideo && audioOffset != null) {
+            String offset = String.format(Locale.ROOT, "%+.3f s", audioOffset);
+            if (PhoneAudio.lipSyncMs() >= 0) offset = context.getString(R.string.tech_audio_offset_listening, offset);
+            add(audio, "aoffset", R.string.tech_audio_offset, offset);
+        }
         addSection(sections, R.string.tech_audio, audio);
 
         // Subtitles
