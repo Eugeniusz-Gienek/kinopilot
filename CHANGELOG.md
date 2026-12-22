@@ -1,6 +1,16 @@
 Changelog
 ---------
 
+Kinopilot 1.3.0
+---------------
+Kodi's sound on the phone: listen to what Kodi plays on the phone instead of the TV, from the headphones in the remote's toolbar or the now playing panel. Kinopilot picks the way that works by itself: through a Snapserver on Kodi's machine (LibreELEC's add-on, set up with one press on the TV), or the phone plays along while Kodi is muted. Lip sync is set by itself and can be fine-tuned. On LibreELEC two quirks can keep Snapserver's sound from the phone; Kinopilot explains them and gives one command to paste over SSH that fixes both for good.
+
+Live view: Kodi's screen on the phone, used as a touchpad (tap to click, two fingers to right-click or scroll, pinch to zoom), with a keyboard and a Back button. It finds the screen by itself, and when Kodi doesn't share it, says what to do on that system, including a VNC Server add-on for LibreELEC.
+
+Built-in player: Kodi's files and library play on the phone too, with subtitles, audio tracks and speed, music in the background and on the lock screen, and playback moves between Kodi and the phone where it was. It's laid out like phones' video apps: double tap to jump 15 seconds, drag down for picture in picture, turn sideways for full screen. A switch in the top bar of the media screens says where taps play, Kodi or this phone.
+
+Also fixed: the now playing panel no longer keeps showing a video after it stopped.
+
 Kinopilot 1.2.0
 ---------------
 Lists sorted by artist (Files, Music, Music videos) show band names between the groups now, pinned on top while scrolling; the band comes from the tags, and for files without tags from names like "Band - Song" (also "Band- Song"). It can be turned off in the settings.
