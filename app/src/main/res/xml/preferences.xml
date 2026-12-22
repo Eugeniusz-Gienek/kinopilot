@@ -264,6 +264,26 @@
             android:defaultValue="false"
             app:singleLineTitle="false"/>
 
+        <!-- Kodi's files played on the phone: in Kinopilot's player, another app, or asked each time -->
+        <ListPreference
+            android:key="pref_phone_player"
+            android:title="@string/pref_phone_player_title"
+            android:entries="@array/phone_player_entries"
+            android:entryValues="@array/phone_player_values"
+            android:defaultValue="builtin"
+            app:useSimpleSummaryProvider="true"
+            app:singleLineTitle="false"/>
+
+        <!-- A video in Kinopilot's player when the screen locks: paused, or its sound goes on -->
+        <ListPreference
+            android:key="pref_player_screen_lock"
+            android:title="@string/pref_player_screen_lock_title"
+            android:entries="@array/player_screen_lock_entries"
+            android:entryValues="@array/player_screen_lock_values"
+            android:defaultValue="pause"
+            app:useSimpleSummaryProvider="true"
+            app:singleLineTitle="false"/>
+
         <SwitchPreferenceCompat
             android:key="pref_band_names"
             android:title="@string/pref_band_names_title"

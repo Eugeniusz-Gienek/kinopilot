@@ -36,6 +36,12 @@ import java.nio.ByteBuffer;
  * several rooms in step; here the picture on the TV is what the sound has to keep up with).
  */
 final class SnapClient {
+    /** When sound last came from Snapserver (elapsedRealtime), 0 before any. It sends sound while its stream gets
+     *  some, silence too, so none at all while Kodi plays means Kodi's sound doesn't reach it */
+    long lastChunkAt() {
+        return lastChunkAt;
+    }
+
     interface Listener {
         /** Connected and introduced: the server knows the client now */
         void onConnected();
@@ -55,6 +61,8 @@ final class SnapClient {
     private final Listener listener;
     private final TimeSync time = new TimeSync();
     private volatile long delayUs;
+    /** When sound last came (elapsedRealtime), 0 before any */
+    private volatile long lastChunkAt;
     private volatile boolean running;
     private volatile Socket socket;
     private OutputStream out;
@@ -167,6 +175,7 @@ final class SnapClient {
                 break;
             }
             case SnapMessages.WIRE_CHUNK: {
+                lastChunkAt = android.os.SystemClock.elapsedRealtime();
                 long serverUs = SnapMessages.readTv(p);
                 byte[] data = SnapMessages.readBytes(p);
                 Decoder d = decoder;

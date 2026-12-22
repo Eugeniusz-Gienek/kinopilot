@@ -55,6 +55,7 @@ public final class MediaActionsMenu {
     private static final int ID_SHUFFLE = 1005;
     private static final int ID_LIBRARY_EDIT = 1006;
     private static final int ID_ADD_TO_PLAYLIST = 1007;
+    private static final int ID_TO_PHONE = 1008;
 
     private static final String FILE = "Player.Filenameandpath";
     private static final String TITLE = "Player.Title";
@@ -109,6 +110,8 @@ public final class MediaActionsMenu {
                      isFavourite ? R.string.menu_remove_favourite : R.string.menu_add_favourite);
         }
         if (!TextUtils.isEmpty(labels.get(FILE))) {
+            // Carry on with it on the phone (the phone's player, at the same spot)
+            menu.add(Menu.NONE, ID_TO_PHONE, 0, R.string.player_continue_on_phone);
             menu.add(Menu.NONE, ID_LIBRARY_EDIT, 4, R.string.menu_library_edit);
             // Playlists are tags in Kodi's video library: music videos and films
             if (isVideo) menu.add(Menu.NONE, ID_ADD_TO_PLAYLIST, 4, R.string.menu_add_to_playlist);
@@ -120,7 +123,10 @@ public final class MediaActionsMenu {
 
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == ID_QUEUE) {
+            if (id == ID_TO_PHONE) {
+                Activity activity = findActivity(context);
+                if (activity != null) org.xbmc.kore.player.Handoff.toPhone(activity);
+            } else if (id == ID_QUEUE) {
                 openQueue(context);
             } else if (id == ID_FILE_DETAILS) {
                 TechDetailsDialog.show(context);

@@ -15,8 +15,13 @@
  */
 package org.xbmc.kore.phoneaudio;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContextWrapper;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -38,6 +43,7 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.xbmc.kore.R;
+import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 
@@ -53,7 +59,21 @@ public final class PhoneAudioDialog {
 
     /** Opens it (or leaves the open one) */
     public static void show(final Context context) {
-        if (shown != null && shown.isShowing()) return;
+        if (shown != null) {
+            // Turning the phone makes a new screen: the old one's window is gone but still says it's showing
+            Activity owner = activityOf(shown.getContext());
+            if (shown.isShowing() && owner != null && owner == activityOf(context)
+                && !owner.isFinishing() && !owner.isDestroyed()) {
+                return;
+            }
+            AlertDialog old = shown;
+            shown = null;
+            try {
+                old.dismiss();
+            } catch (RuntimeException ignored) {
+                // Its screen took the window with it
+            }
+        }
         final Window w = new Window(context);
         final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.phone_audio_title)
@@ -70,6 +90,15 @@ public final class PhoneAudioDialog {
         w.render();
         shown = dialog;
         dialog.show();
+    }
+
+    @Nullable
+    private static Activity activityOf(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) return (Activity) context;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
     }
 
     /**
@@ -94,10 +123,11 @@ public final class PhoneAudioDialog {
             case PhoneAudio.ADDON_TIMEOUT:
                 return c.getString(R.string.phone_audio_addon_timeout);
             case PhoneAudio.NO_OUTPUT:
-                return c.getString(PhoneAudio.restartedForOutput() ? R.string.phone_audio_need_output_again :
-                                   R.string.phone_audio_need_output);
-            case PhoneAudio.KODI_GONE:
-                return c.getString(R.string.phone_audio_kodi_gone);
+                return c.getString(R.string.phone_audio_need_output);
+            case PhoneAudio.NO_SOUND:
+                return c.getString(R.string.phone_audio_no_sound);
+            case PhoneAudio.NO_SOUND_LE:
+                return c.getString(R.string.phone_audio_no_sound) + "\n\n" + c.getString(R.string.phone_audio_no_sound_le);
             case PhoneAudio.CODEC:
                 return c.getString(R.string.phone_audio_codec, detail);
             case PhoneAudio.FOCUS_LOST:
@@ -134,6 +164,49 @@ public final class PhoneAudioDialog {
             default:
                 return c.getString(R.string.phone_audio_along_waiting);
         }
+    }
+
+    /** LibreELEC's Kodi hides Snapserver's output: one command to paste over SSH fixes it for good */
+    static void showSshFix(Context c) {
+        HostInfo host = HostManager.getInstance(c).getHostInfo();
+        String address = host != null && host.getAddress() != null ? host.getAddress() : "…";
+        int p = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24, c.getResources().getDisplayMetrics());
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(p, p / 3, p, 0);
+        TextView hint = new TextView(c);
+        hint.setText(c.getString(R.string.phone_audio_ssh_text, address));
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        box.addView(hint);
+        TextView command = new TextView(c);
+        command.setText(LibreElecFix.COMMAND);
+        command.setTypeface(Typeface.MONOSPACE);
+        command.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        command.setTextIsSelectable(true);
+        command.setPadding(p / 2, p / 2, p / 2, p / 2);
+        command.setBackgroundColor(MaterialColors.getColor(c, com.google.android.material.R.attr.colorSurfaceVariant,
+                                                           0x22888888));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                                                     ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = p / 2;
+        box.addView(command, lp);
+        MaterialButton copy = new MaterialButton(c);
+        copy.setText(R.string.phone_audio_copy_command);
+        copy.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) return;
+            clipboard.setPrimaryClip(ClipData.newPlainText(c.getString(R.string.phone_audio_ssh_title),
+                                                           LibreElecFix.COMMAND));
+            copy.setText(R.string.phone_audio_copied);
+        });
+        box.addView(copy);
+        ScrollView scroll = new ScrollView(c);
+        scroll.addView(box);
+        new MaterialAlertDialogBuilder(c)
+                .setTitle(R.string.phone_audio_ssh_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.phone_audio_close, null)
+                .show();
     }
 
     /** For tinkerers: a Snapserver of their own on Kodi's machine, which Kinopilot then uses by itself */
@@ -280,19 +353,23 @@ public final class PhoneAudioDialog {
                         actions.addView(filled(R.string.phone_audio_install, () -> PhoneAudio.installAddon(context)));
                         actions.addView(outlined(R.string.phone_audio_along_instead, along2));
                         break;
-                    case PhoneAudio.NO_OUTPUT:
-                        if (PhoneAudio.restartedForOutput()) {
-                            actions.addView(filled(R.string.phone_audio_open_le_settings,
-                                                   () -> PhoneAudio.openLibreElecSettings(context)));
-                            actions.addView(outlined(R.string.phone_audio_restart,
-                                                     () -> PhoneAudio.restartKodi(context)));
-                        } else {
-                            actions.addView(filled(R.string.phone_audio_restart, () -> PhoneAudio.restartKodi(context)));
-                        }
+                    case PhoneAudio.NO_SOUND_LE:
+                        actions.addView(filled(R.string.phone_audio_ssh_button, () -> showSshFix(context)));
+                        actions.addView(outlined(R.string.phone_audio_try_again, () -> PhoneAudio.start(context)));
+                        actions.addView(text(R.string.phone_audio_along_instead, along2));
+                        break;
+                    case PhoneAudio.NO_SOUND:
+                        actions.addView(filled(R.string.phone_audio_try_again, () -> PhoneAudio.start(context)));
                         actions.addView(outlined(R.string.phone_audio_along_instead, along2));
+                        break;
+                    case PhoneAudio.NO_OUTPUT:
+                        actions.addView(filled(R.string.phone_audio_along_instead, along2));
+                        actions.addView(outlined(R.string.phone_audio_try_again, () -> PhoneAudio.start(context)));
+                        actions.addView(text(R.string.phone_audio_ssh_button, () -> showSshFix(context)));
                         break;
                     case PhoneAudio.NO_OUTPUT_OWN:
                         actions.addView(filled(R.string.phone_audio_along_instead, along2));
+                        actions.addView(outlined(R.string.phone_audio_try_again, () -> PhoneAudio.start(context)));
                         actions.addView(text(R.string.phone_audio_own, () -> showOwnSnapserver(context)));
                         break;
                     case PhoneAudio.NO_HOST:

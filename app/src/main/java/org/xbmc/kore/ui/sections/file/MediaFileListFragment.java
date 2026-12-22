@@ -772,6 +772,11 @@ public class MediaFileListFragment extends AbstractListFragment {
      * Settings). Instead it asks whether to queue it, play it next or replace the playlist.
      */
     private void onMediaFileTapped(final FileLocation f) {
+        // Taps play on this phone (the switch in the top bar)
+        if (org.xbmc.kore.player.PlayTarget.phone(requireContext())) {
+            playOnPhone(f);
+            return;
+        }
         // Plays straight away, unless "Always ask before playing" is on
         final Runnable playNow = () -> PlayConfirm.thenPlay(requireContext(),
                                                             UIUtils.applyMarkup(requireContext(), f.title),
@@ -1233,6 +1238,36 @@ public class MediaFileListFragment extends AbstractListFragment {
     };
 
     /**
+     * Plays a file on this phone: music with the rest of the folder's music after it, a video on its own; pictures
+     * still go to the phone's picture app
+     */
+    private void playOnPhone(FileLocation loc) {
+        if (mediaType.equalsIgnoreCase(Files.Media.PICTURES)) {
+            playMediaFileLocally(loc.file);
+            return;
+        }
+        boolean music = mediaType.equalsIgnoreCase(Files.Media.MUSIC);
+        java.util.List<org.xbmc.kore.player.PlayItem> items = new ArrayList<>();
+        int start = 0;
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        java.util.List<FileLocation> shown = adapter == null ? null : adapter.fileLocationItems;
+        java.util.List<FileLocation> around = music && shown != null ? shown : java.util.Collections.singletonList(loc);
+        for (FileLocation f : around) {
+            if (f.isDirectory || f.file == null) continue;
+            if (f == loc || f.file.equals(loc.file)) start = items.size();
+            boolean video = !music && (mediaType.equalsIgnoreCase(Files.Media.VIDEO)
+                                       || !org.xbmc.kore.player.PlayItem.looksLikeAudio(f.file));
+            org.xbmc.kore.player.PlayItem item = new org.xbmc.kore.player.PlayItem(
+                    f.file, !TextUtils.isEmpty(f.rawTitle) ? f.rawTitle : f.title, video)
+                    .subtitle(!TextUtils.isEmpty(f.artist) ? f.artist : f.album)
+                    .art(f.artUrl);
+            if (f.libraryId > 0) item.library(f.libraryType, f.libraryId);
+            items.add(item);
+        }
+        org.xbmc.kore.player.PhonePlayer.play(requireActivity(), items, start);
+    }
+
+    /**
      * Starts playing the given media file on the local device
      * @param filename Filename to start playing
      */
@@ -1509,7 +1544,7 @@ public class MediaFileListFragment extends AbstractListFragment {
                                     playMediaFile(loc.file);
                                     return true;
                                 } else if (itemId == R.id.action_play_local_item) {
-                                    playMediaFileLocally(loc.file);
+                                    playOnPhone(loc);
                                     return true;
                                 } else if (itemId == R.id.action_play_from_this_item) {
                                     mediaQueueFileLocation.clear();

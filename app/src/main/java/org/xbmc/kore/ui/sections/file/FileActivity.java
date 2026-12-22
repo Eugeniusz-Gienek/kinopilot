@@ -33,5 +33,9 @@ public class FileActivity extends BaseMediaActivity {
     protected Fragment createFragment() {
         return new FileListFragment();
     }
-}
 
+    @Override
+    protected boolean offersPlayTarget() {
+        return true;
+    }
+}

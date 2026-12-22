@@ -89,8 +89,7 @@ final class SnapControl implements Closeable {
         JSONObject status = status();
         String stream = kodiStream(status);
         if (stream == null) {
-            Object added = call("Stream.AddStream", new JSONObject().put("streamUri", KODI_STREAM_URI));
-            stream = added instanceof JSONObject ? ((JSONObject) added).optString("stream_id", null) : null;
+            stream = addedStream(call("Stream.AddStream", new JSONObject().put("streamUri", KODI_STREAM_URI)));
             if (stream == null) throw new IOException("Snapserver didn't add the stream");
             status = status();
         }
@@ -105,6 +104,17 @@ final class SnapControl implements Closeable {
             call("Group.SetStream", new JSONObject().put("id", group[0]).put("stream_id", stream));
         }
         return stream;
+    }
+
+    /** The id of the stream Stream.AddStream made: Snapserver answers {"id": ...} (stream_id taken as well) */
+    @VisibleForTesting
+    @Nullable
+    static String addedStream(@Nullable Object result) {
+        if (!(result instanceof JSONObject)) return null;
+        JSONObject r = (JSONObject) result;
+        String id = r.optString("id", "");
+        if (id.isEmpty()) id = r.optString("stream_id", "");
+        return id.isEmpty() ? null : id;
     }
 
     /** The stream reading Kodi's sound, or null */

@@ -238,7 +238,15 @@ abstract public class AbstractInfoFragment
         View.OnClickListener listener = getFABClickListener();
         if (getActivity() instanceof fabPlayProvider && listener != null) {
             fabPlay = ((fabPlayProvider) getActivity()).getFABPlay();
-            fabPlay.setOnClickListener(listener);
+            // Playing on this phone (the switch in the top bar): the play button does what "On phone" does
+            fabPlay.setOnClickListener(v -> {
+                if (streamListener != null && binding.infoActionStream.isEnabled()
+                    && org.xbmc.kore.player.PlayTarget.phone(requireContext())) {
+                    streamListener.onClick(v);
+                } else {
+                    listener.onClick(v);
+                }
+            });
         }
         hostManager.getHostConnectionObserver().registerConnectionStatusObserver(this);
     }
@@ -641,7 +649,10 @@ abstract public class AbstractInfoFragment
      * Listener to set in the Stream button. Setting this will add the button to the UI
      * @param listener Click listener to call
      */
+    @Nullable private View.OnClickListener streamListener;
+
     protected void setOnStreamClickListener(View.OnClickListener listener) {
+        streamListener = listener;
         binding.infoActionStream.setVisibility(View.VISIBLE);
         binding.infoActionStream.setOnClickListener(listener);
     }

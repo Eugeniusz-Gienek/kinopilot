@@ -33,4 +33,9 @@ public class MusicVideosActivity extends BaseMediaActivity {
     protected Fragment createFragment() {
         return new MusicVideosFragment();
     }
+
+    @Override
+    protected boolean offersPlayTarget() {
+        return true;
+    }
 }

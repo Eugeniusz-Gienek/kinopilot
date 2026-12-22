@@ -186,6 +186,11 @@ public class AlbumSongsListFragment
 
     View.OnClickListener songClickListener = v -> {
         final FileDownloadHelper.SongInfo song = (FileDownloadHelper.SongInfo) v.getTag();
+        if (org.xbmc.kore.player.PlayTarget.phone(requireContext())) {
+            // Taps play on this phone (the switch in the top bar): the album, from this song
+            org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "albumid", albumId, true, song.songId);
+            return;
+        }
         PlayConfirm.thenPlay(requireContext(), song.title, () -> playSong(song.songId));
     };
 
@@ -208,6 +213,10 @@ public class AlbumSongsListFragment
         popupMenu.getMenu().add(android.view.Menu.NONE, R.id.action_library_edit, 10, R.string.menu_library_edit);
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
+            if (itemId == R.id.action_play_on_phone) {
+                org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "albumid", albumId, true, songId);
+                return true;
+            }
             if (itemId == R.id.action_library_edit) {
                 org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), "song", songId, null);
                 return true;
@@ -330,6 +339,10 @@ public class AlbumSongsListFragment
         popupMenu.getMenu().add(android.view.Menu.NONE, R.id.action_library_edit, 10, R.string.menu_library_edit);
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
+            if (itemId == R.id.action_play_on_phone) {
+                org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "albumid", albumId, true, playListItem.songid);
+                return true;
+            }
             if (itemId == R.id.action_library_edit) {
                 org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), "song", playListItem.songid, null);
                 return true;

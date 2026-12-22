@@ -16,6 +16,15 @@
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Where a tap plays: Kodi or this phone (screens with media to play show it) -->
+    <item
+        android:id="@+id/action_play_target"
+        android:title="@string/play_target_kodi"
+        android:icon="@drawable/ic_round_tv_24"
+        android:orderInCategory="1"
+        android:visible="false"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_show_remote"
         android:title="@string/remote"

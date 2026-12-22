@@ -93,6 +93,16 @@ public class MusicVideoInfoFragment extends AbstractInfoFragment
 
         setOnDownloadClickListener(view -> download());
 
+        setOnStreamClickListener(v -> {
+            if (musicVideoFile == null || musicVideoFile.isEmpty()) return;
+            String poster = getDataHolder().getPosterUrl();
+            org.xbmc.kore.player.PhonePlayer.play(requireActivity(), new org.xbmc.kore.player.PlayItem(
+                    musicVideoFile, getDataHolder().getTitle(), true)
+                    .subtitle(getDataHolder().getUnderTitle())
+                    .art(poster != null && !poster.isEmpty() ? poster : getDataHolder().getFanArtUrl())
+                    .library(org.xbmc.kore.player.PlayItem.MUSIC_VIDEO, getDataHolder().getId()));
+        });
+
         return true;
     }
 

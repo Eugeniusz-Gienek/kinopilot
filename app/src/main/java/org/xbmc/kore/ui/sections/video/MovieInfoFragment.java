@@ -156,7 +156,15 @@ public class MovieInfoFragment extends AbstractInfoFragment
             MediaPlayerUtils.queue(MovieInfoFragment.this, item, PlaylistType.GetPlaylistsReturnType.VIDEO);
         });
 
-        setOnStreamClickListener(v -> streamItemFromKodi(movieDownloadInfo.getMediaUrl(getHostInfo()), "video/*"));
+        setOnStreamClickListener(v -> {
+            if (movieDownloadInfo == null) return;
+            String poster = getDataHolder().getPosterUrl();
+            org.xbmc.kore.player.PhonePlayer.play(requireActivity(), new org.xbmc.kore.player.PlayItem(
+                    movieDownloadInfo.fileName, getDataHolder().getTitle(), true)
+                    .subtitle(getDataHolder().getUnderTitle())
+                    .art(poster != null && !poster.isEmpty() ? poster : getDataHolder().getFanArtUrl())
+                    .library(org.xbmc.kore.player.PlayItem.MOVIE, getDataHolder().getId()));
+        });
         return true;
     }
 

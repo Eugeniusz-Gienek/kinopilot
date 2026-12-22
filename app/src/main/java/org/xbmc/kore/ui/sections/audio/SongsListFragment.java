@@ -449,6 +449,10 @@ public class SongsListFragment extends MusicCursorListFragment {
         popupMenu.getMenu().add(android.view.Menu.NONE, R.id.action_library_edit, 10, R.string.menu_library_edit);
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
+            if (itemId == R.id.action_play_on_phone) {
+                org.xbmc.kore.player.PhonePlayer.playSong(requireActivity(), playListItem.songid);
+                return true;
+            }
             if (itemId == R.id.action_library_edit) {
                 org.xbmc.kore.ui.generic.LibraryEditor.editItem(requireContext(), "song", playListItem.songid, null);
                 return true;

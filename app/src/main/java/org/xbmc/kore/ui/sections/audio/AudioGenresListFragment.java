@@ -224,6 +224,10 @@ public class AudioGenresListFragment extends MusicCursorListFragment {
         popupMenu.getMenuInflater().inflate(R.menu.musiclist_item, popupMenu.getMenu());
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
+            if (itemId == R.id.action_play_on_phone) {
+                org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "genreid", playListItem.genreid, false, -1);
+                return true;
+            }
             if (itemId == R.id.action_play) {
                 MediaPlayerUtils.play(AudioGenresListFragment.this, playListItem);
                 return true;

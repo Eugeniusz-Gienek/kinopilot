@@ -268,6 +268,12 @@ public class HostConnectionObserver
                          (hostState.lastPlayerEventsResult == PlayerEventsObserver.PLAYER_CONNECTION_ERROR))) {
                         LogUtils.LOGD(TAG, "Checking what's playing because we don't have info about it");
                         checkWhatsPlaying();
+                        pingsSinceCheck = 0;
+                    } else if (!playerEventsObservers.isEmpty() && ++pingsSinceCheck >= PINGS_PER_CHECK) {
+                        // A notification can go missing (or come before Kodi's answer changes): a look now and
+                        // then, so the screen doesn't keep showing something that has stopped
+                        checkWhatsPlaying();
+                        pingsSinceCheck = 0;
                     }
 
                     if ((!playlistEventsObservers.isEmpty()) &&
@@ -292,6 +298,10 @@ public class HostConnectionObserver
             }, checkerHandler);
         }
     };
+
+    /** Every third ping (15 s) also asks what's playing */
+    private static final int PINGS_PER_CHECK = 3;
+    private int pingsSinceCheck;
 
     private static class HostState {
         int lastPlayerEventsResult = PlayerEventsObserver.PLAYER_NO_RESULT;
@@ -560,6 +570,11 @@ public class HostConnectionObserver
         // there's a playlist change, onStop is triggered, which caused the UI to display
         // that nothing was being played. Checking what's playing prevents this.
         checkWhatsPlaying();
+        // Right after a stop Kodi can still list the player as active: asked again a moment later
+        checkerHandler.postDelayed(() -> {
+            forceReply = true;
+            checkWhatsPlaying();
+        }, 1500);
     }
 
     public void onAVStart(org.xbmc.kore.jsonrpc.notification.Player.OnAVStart notification) {

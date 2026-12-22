@@ -205,6 +205,14 @@
         <activity android:name=".ui.sections.musicvideos.MusicVideosActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistsActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistActivity" />
+        <!-- The phone's own player: picture in picture, and turning the phone doesn't restart it -->
+        <activity android:name=".player.PlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Material3.Dark.NoActionBar"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <!-- Live view keeps its connection when the phone turns or a keyboard comes and goes -->
         <activity android:name=".liveview.LiveViewActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
@@ -220,6 +228,15 @@
         <service
             android:name=".service.library.LibrarySyncService"
             android:exported="false" />
+        <!-- The phone's own player: plays on with the screen off, controlled from the notification and lock screen -->
+        <service
+            android:name=".player.PlayerService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
         <service
             android:name=".phoneaudio.PhoneAudioService"
             android:foregroundServiceType="mediaPlayback"

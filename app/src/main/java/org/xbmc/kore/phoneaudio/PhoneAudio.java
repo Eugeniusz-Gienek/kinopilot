@@ -48,7 +48,7 @@ public final class PhoneAudio {
     public static final int IDLE = 0, STARTING = 1, LISTENING = 2, WAITING = 3;
     /** Why it isn't playing (shown in the window, with what can be done about it) */
     public static final int NO_PROBLEM = 0, NO_HOST = 1, NO_ADDON = 2, NO_OUTPUT = 3, FAILED = 4, CODEC = 5,
-            FOCUS_LOST = 6, ADDON_TIMEOUT = 7, KODI_GONE = 8, SNAP_SILENT = 9, NO_OUTPUT_OWN = 10;
+            FOCUS_LOST = 6, ADDON_TIMEOUT = 7, SNAP_SILENT = 9, NO_OUTPUT_OWN = 10, NO_SOUND = 12, NO_SOUND_LE = 13;
     /**
      * How the sound gets here: Snapserver on Kodi's machine sends Kodi's own sound (LibreELEC's add-on, or one
      * set up by hand); or, without one, the phone plays along (the same file, in step, Kodi muted; PlayAlong)
@@ -75,8 +75,6 @@ public final class PhoneAudio {
     @Nullable private static volatile String detail;
     /** What it's doing while starting, a string resource; 0 for nothing */
     private static volatile int step;
-    /** Kodi was restarted for the Snapserver output to show up (if it still doesn't, something else is missing) */
-    private static volatile boolean restartedForOutput;
     /** Kodi's system, for when the add-on is missing ("LibreELEC (official): 12.0.1") */
     @Nullable private static volatile String kodiSystem;
 
@@ -196,10 +194,6 @@ public final class PhoneAudio {
         return step;
     }
 
-    public static boolean restartedForOutput() {
-        return restartedForOutput;
-    }
-
     @Nullable
     public static String kodiSystem() {
         return kodiSystem;
@@ -227,7 +221,6 @@ public final class PhoneAudio {
     static void setProblem(int p, @Nullable String d) {
         problem = p;
         detail = d;
-        if (p != NO_OUTPUT) restartedForOutput = false;
     }
 
     public static void addListener(Listener l) {
@@ -270,7 +263,7 @@ public final class PhoneAudio {
     // ---- Getting Kodi ready: the add-on installed, Kodi restarted; then it starts by itself
 
     private static final long POLL_MS = 3000;
-    private static final long ADDON_WAIT_MS = 5 * 60 * 1000, RESTART_WAIT_MS = 3 * 60 * 1000;
+    private static final long ADDON_WAIT_MS = 5 * 60 * 1000;
     /** Which wait is on (a newer one, or a start, ends the older) */
     private static int waitingFor;
 
@@ -326,51 +319,6 @@ public final class PhoneAudio {
         }, POLL_MS);
     }
 
-    /**
-     * Restarts Kodi (on LibreELEC, quitting it starts it again), so it sees the Snapserver output; starts once Kodi
-     * answers again
-     */
-    public static void restartKodi(final Context context) {
-        final Context app = context.getApplicationContext();
-        new GenericApiMethod("Application.Quit").execute(HostManager.getInstance(app).getConnection(), null, null);
-        restartedForOutput = true;
-        final int my = ++waitingFor;
-        final long until = System.currentTimeMillis() + RESTART_WAIT_MS;
-        problem = NO_PROBLEM;
-        setStep(R.string.phone_audio_restarting);
-        setState(WAITING);
-        // Give it time to go down first, or the old Kodi answers
-        main.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (my != waitingFor) return;
-                new GenericApiMethod("JSONRPC.Ping")
-                        .execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
-                            @Override
-                            public void onSuccess(JsonNode result) {
-                                if (my != waitingFor) return;
-                                waitingFor++;
-                                attention = true;
-                                setState(IDLE);
-                                // Kodi answers before its add-ons are all up
-                                main.postDelayed(() -> start(app), 5000);
-                            }
-
-                            @Override
-                            public void onError(int errorCode, String description) {
-                                if (my != waitingFor) return;
-                                if (System.currentTimeMillis() > until) {
-                                    setProblem(KODI_GONE, null);
-                                    setState(IDLE);
-                                } else {
-                                    main.postDelayed(() -> run(), POLL_MS);
-                                }
-                            }
-                        }, main);
-            }
-        }, 8000);
-    }
-
     /** A wait ended and it's starting by itself: the window should be up (once) */
     private static volatile boolean attention;
 
@@ -381,24 +329,17 @@ public final class PhoneAudio {
     }
 
     /**
-     * Someone has to do something on the TV (install the add-on, LibreELEC's settings): the window carries arrows
-     * and OK, so it can be done from there
+     * Someone has to do something on the TV (install the add-on): the window carries arrows and OK, so it can be
+     * done from there
      */
     public static boolean tvNeedsYou() {
-        if (state == WAITING) return step != R.string.phone_audio_restarting;
-        return state == IDLE && problem == NO_OUTPUT && restartedForOutput;
+        return state == WAITING;
     }
 
     /** Stops waiting for the add-on or Kodi */
     public static void cancelWaiting() {
         waitingFor++;
         if (state == WAITING) setState(IDLE);
-    }
-
-    /** Opens LibreELEC's settings on the TV (Bluetooth, for its PulseAudio) */
-    public static void openLibreElecSettings(Context context) {
-        new GenericApiMethod("Addons.ExecuteAddon").param("addonid", "service.libreelec.settings")
-                .execute(HostManager.getInstance(context).getConnection(), null, null);
     }
 
     public static void stop(Context context) {

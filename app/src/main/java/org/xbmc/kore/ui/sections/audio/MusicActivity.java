@@ -213,4 +213,9 @@ public class MusicActivity extends BaseMediaActivity
         showFragment(MusicVideoInfoFragment.class, dataHolder.getBundle(), sharedImageView);
         updateActionBar(selectedMusicVideoTitle, true);
     }
+
+    @Override
+    protected boolean offersPlayTarget() {
+        return true;
+    }
 }

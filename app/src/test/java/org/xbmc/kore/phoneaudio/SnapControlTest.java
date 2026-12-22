@@ -56,4 +56,38 @@ public class SnapControlTest {
                              + "{\"label\":\"Snapserver (PULSEAUDIO)\",\"value\":\"PULSE:Snapserver\"}]")));
         assertNull(KodiAudioOutput.snapserverOption(m.readTree("[{\"label\":\"HDMI\",\"value\":\"ALSA:hdmi\"}]")));
     }
+
+    @Test
+    public void libreElecsLoneDefaultOutput() throws Exception {
+        ObjectMapper m = new ObjectMapper();
+        // Only "Default" from PulseAudio: its one output, the add-on's
+        assertEquals("PULSE:Default", KodiAudioOutput.lonePulseDefault(m.readTree(
+                "[{\"label\":\"HDMI\",\"value\":\"ALSA:hdmi\"},{\"label\":\"Bluetooth Audio\",\"value\":\"PULSE:Default\"}]")));
+        // Another PulseAudio output is listed: "Default" could be either
+        assertNull(KodiAudioOutput.lonePulseDefault(m.readTree(
+                "[{\"value\":\"PULSE:Default\"},{\"label\":\"librespot\",\"value\":\"PULSE:librespot\"}]")));
+        assertNull(KodiAudioOutput.lonePulseDefault(m.readTree("[{\"value\":\"ALSA:hdmi\"}]")));
+    }
+
+    @Test
+    public void theLibreElecFixIsOneLineForTheAutostartFile() {
+        String c = LibreElecFix.COMMAND;
+        org.junit.Assert.assertFalse(c.contains("\n"));
+        // With room to spare: LibreELEC's shell cuts a pasted line at 1024 characters
+        org.junit.Assert.assertTrue(c.length() + " characters", c.length() <= LibreElecFix.SHELL_LINE_MAX - 100);
+        org.junit.Assert.assertTrue(c.startsWith("f=/storage/.config/autostart.sh;"));
+        // Every line it puts there is marked, so pasting it again replaces them
+        for (String line : LibreElecFix.LINES) org.junit.Assert.assertTrue(line, line.contains(LibreElecFix.TAG));
+        org.junit.Assert.assertTrue(c.contains("-e '/" + LibreElecFix.TAG + "/d'"));
+        org.junit.Assert.assertTrue(c.endsWith("systemctl restart service.snapserver;echo Done"));
+    }
+
+    @Test
+    public void theAddedStreamsIdAsSnapserverAnswers() throws Exception {
+        // Snapserver 0.31 to 0.34: {"id":"Kodi"}
+        org.junit.Assert.assertEquals("Kodi", SnapControl.addedStream(new org.json.JSONObject("{\"id\":\"Kodi\"}")));
+        org.junit.Assert.assertEquals("Kodi", SnapControl.addedStream(new org.json.JSONObject("{\"stream_id\":\"Kodi\"}")));
+        org.junit.Assert.assertNull(SnapControl.addedStream(new org.json.JSONObject("{}")));
+        org.junit.Assert.assertNull(SnapControl.addedStream("ok"));
+    }
 }

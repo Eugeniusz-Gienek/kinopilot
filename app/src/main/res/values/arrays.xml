@@ -147,6 +147,26 @@
         <item>7</item>
     </string-array>
 
+    <!-- Where Kodi's files play on the phone -->
+    <string-array name="phone_player_entries">
+        <item>@string/pref_phone_player_builtin</item>
+        <item>@string/pref_phone_player_ask</item>
+        <item>@string/pref_phone_player_other</item>
+    </string-array>
+    <string-array name="player_screen_lock_entries">
+        <item>@string/pref_player_screen_lock_pause</item>
+        <item>@string/pref_player_screen_lock_sound</item>
+    </string-array>
+    <string-array translatable="false" name="player_screen_lock_values">
+        <item>pause</item>
+        <item>sound</item>
+    </string-array>
+    <string-array translatable="false" name="phone_player_values">
+        <item>builtin</item>
+        <item>ask</item>
+        <item>other</item>
+    </string-array>
+
     <!-- Download connection types -->
     <string-array name="entries_download_media_items">
         <item>@string/wifi_network</item>

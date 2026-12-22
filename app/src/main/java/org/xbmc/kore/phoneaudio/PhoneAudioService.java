@@ -253,15 +253,20 @@ public class PhoneAudioService extends Service {
         PhoneAudio.setStep(R.string.phone_audio_step_output);
         KodiAudioOutput.find(connection, handler, new KodiAudioOutput.Found() {
             @Override
-            public void onFound(@Nullable String snapserver, @Nullable String current) {
+            public void onFound(@Nullable String snapserver, @Nullable String current,
+                                @Nullable String loneDefault) {
                 if (my != attempt) return;
                 if (snapserver == null) {
-                    // LibreELEC's add-on (a restart usually brings the output), or a Snapserver set up by hand
+                    // LibreELEC's add-on (its Kodi can leave the output out of the list), or a Snapserver set up by hand
                     new GenericApiMethod("Addons.GetAddonDetails").param("addonid", ADDON)
+                            .param("properties", GenericApiMethod.array().add("enabled"))
                             .execute(connection, new ApiCallback<JsonNode>() {
                                 @Override
                                 public void onSuccess(JsonNode result) {
-                                    if (my == attempt) finish(PhoneAudio.NO_OUTPUT, null);
+                                    if (my != attempt) return;
+                                    boolean on = result.path("addon").path("enabled").asBoolean(false);
+                                    if (on && loneDefault != null) connect(my, connection, loneDefault, current);
+                                    else finish(PhoneAudio.NO_OUTPUT, null);
                                 }
 
                                 @Override
@@ -370,7 +375,100 @@ public class PhoneAudioService extends Service {
                 lipSync.start();
             }
             showNotification(getString(R.string.phone_audio_listening));
+            playingSince = -1;
+            lastKodiMs = -1;
+            final int my = attempt;
+            handler.postDelayed(() -> checkSound(my), SOUND_CHECK_MS);
         }
+    }
+
+    private static final long SOUND_CHECK_MS = 2000, NO_SOUND_MS = 8000;
+    /** Since when Kodi has been playing something with sound (elapsedRealtime), -1 while it isn't */
+    private long playingSince = -1;
+    /** Kodi's play time at the last look: when it doesn't move on, Kodi isn't really playing (buffering, stuck) */
+    private long lastKodiMs = -1;
+
+    /**
+     * Kodi playing for a while and no sound at all from Snapserver: Kodi's sound doesn't get there (on LibreELEC
+     * usually its Spotify add-on putting the output to sleep). It ends, so the sound is back on the TV, and says why.
+     * Never for a video without sound (no audio track) or a silent one (Snapserver sends silence too), and only while
+     * Kodi's play time moves on. Once: phone audio has ended then
+     */
+    private void checkSound(final int my) {
+        if (my != attempt || PhoneAudio.state() != PhoneAudio.LISTENING || client == null) return;
+        final HostConnection connection = HostManager.getInstance(this).getConnection();
+        final Runnable again = () -> handler.postDelayed(() -> checkSound(my), SOUND_CHECK_MS);
+        new GenericApiMethod("Player.GetActivePlayers").execute(connection, new ApiCallback<JsonNode>() {
+            @Override
+            public void onSuccess(JsonNode players) {
+                if (my != attempt) return;
+                JsonNode p = players.path(0);
+                if (!p.has("playerid") || "picture".equals(p.path("type").asText())) {
+                    playingSince = -1;
+                    again.run();
+                    return;
+                }
+                final boolean audio = "audio".equals(p.path("type").asText());
+                new GenericApiMethod("Player.GetProperties").param("playerid", p.path("playerid").asInt())
+                        .params("properties", "speed", "currentaudiostream", "time")
+                        .execute(connection, new ApiCallback<JsonNode>() {
+                            @Override
+                            public void onSuccess(JsonNode props) {
+                                if (my != attempt) return;
+                                JsonNode stream = props.path("currentaudiostream");
+                                boolean sound = audio || stream.path("index").isInt()
+                                                || !stream.path("codec").asText("").isEmpty();
+                                long kodiMs = millis(props.path("time"));
+                                boolean moving = lastKodiMs >= 0 && kodiMs != lastKodiMs;
+                                lastKodiMs = kodiMs;
+                                if (props.path("speed").asInt(0) == 0 || !sound || !moving) {
+                                    playingSince = -1;
+                                } else {
+                                    long now = android.os.SystemClock.elapsedRealtime();
+                                    if (playingSince < 0) playingSince = now;
+                                    SnapClient c = client;
+                                    long last = Math.max(playingSince, c == null ? 0 : c.lastChunkAt());
+                                    if (now - last >= NO_SOUND_MS) {
+                                        noSound(my, connection);
+                                        return;
+                                    }
+                                }
+                                again.run();
+                            }
+
+                            @Override
+                            public void onError(int errorCode, String description) {
+                                if (my == attempt) again.run();
+                            }
+                        }, handler);
+            }
+
+            @Override
+            public void onError(int errorCode, String description) {
+                if (my == attempt) again.run();
+            }
+        }, handler);
+    }
+
+    private static long millis(JsonNode t) {
+        return ((t.path("hours").asLong() * 60 + t.path("minutes").asLong()) * 60 + t.path("seconds").asLong()) * 1000
+               + t.path("milliseconds").asLong();
+    }
+
+    /** Says so, with LibreELEC's fix where its Snapserver add-on is there */
+    private void noSound(final int my, HostConnection connection) {
+        GenericApiMethod details = new GenericApiMethod("Addons.GetAddonDetails").param("addonid", ADDON);
+        details.execute(connection, new ApiCallback<JsonNode>() {
+            @Override
+            public void onSuccess(JsonNode result) {
+                if (my == attempt) finish(PhoneAudio.NO_SOUND_LE, null);
+            }
+
+            @Override
+            public void onError(int errorCode, String description) {
+                if (my == attempt) finish(PhoneAudio.NO_SOUND, null);
+            }
+        }, handler);
     }
 
     /**

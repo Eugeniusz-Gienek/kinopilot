@@ -28,4 +28,8 @@
           android:title="@string/download"
           android:orderInCategory="3"
           app:showAsAction="never"/>
+    <item android:id="@+id/action_play_on_phone"
+          android:title="@string/play_on_phone"
+          android:orderInCategory="2"
+          app:showAsAction="never" />
 </menu>

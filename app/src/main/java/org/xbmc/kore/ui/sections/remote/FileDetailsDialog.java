@@ -25,7 +25,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.appcompat.app.AlertDialog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -48,6 +47,19 @@ public final class FileDetailsDialog {
     private FileDetailsDialog() { }
 
     public static void show(final Context context, final String file, String media) {
+        ScrollView scroll = new ScrollView(context);
+        scroll.addView(view(context, file, media));
+        new MaterialAlertDialogBuilder(context)
+                .setView(scroll)
+                .setPositiveButton(R.string.close, null)
+                .show();
+    }
+
+    /**
+     * The same details as a view to put in a screen (the phone's player shows them below the picture): what's known
+     * right away (name, folder) at once, the rest when Kodi answers
+     */
+    public static View view(final Context context, final String file, String media) {
         final TechDetailsView detailsView = new TechDetailsView(context);
         final TextView hint = new TextView(context);
         int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
@@ -60,21 +72,12 @@ public final class FileDetailsDialog {
         content.setOrientation(LinearLayout.VERTICAL);
         content.addView(detailsView);
         content.addView(hint);
-        ScrollView scroll = new ScrollView(context);
-        scroll.addView(content);
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(scroll)
-                .setPositiveButton(R.string.close, null)
-                .show();
-
-        // Show what we know right away (name, folder), then fill in from Kodi
         detailsView.setSections(build(context, file, null));
         new Files.GetFileDetailsFull(file, media)
                 .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
             @Override
             public void onSuccess(JsonNode details) {
-                if (!dialog.isShowing()) return;
                 detailsView.setSections(build(context, file, details));
                 JsonNode streams = details == null ? null : details.get("streamdetails");
                 boolean hasStreams = streams != null &&
@@ -84,9 +87,10 @@ public final class FileDetailsDialog {
 
             @Override
             public void onError(int errorCode, String description) {
-                if (dialog.isShowing()) hint.setVisibility(View.VISIBLE);
+                hint.setVisibility(View.VISIBLE);
             }
         }, new Handler(Looper.getMainLooper()));
+        return content;
     }
 
     private static boolean hasItems(JsonNode node, String key) {

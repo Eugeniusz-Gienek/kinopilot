@@ -129,7 +129,14 @@ public class TVShowEpisodeInfoFragment extends AbstractInfoFragment
             }, callbackHandler);
         });
 
-        setOnStreamClickListener(v -> streamItemFromKodi(fileDownloadHelper.getMediaUrl(getHostInfo()), "video/*"));
+        setOnStreamClickListener(v -> {
+            if (fileDownloadHelper == null) return;
+            org.xbmc.kore.player.PhonePlayer.play(requireActivity(), new org.xbmc.kore.player.PlayItem(
+                    fileDownloadHelper.fileName, getDataHolder().getTitle(), true)
+                    .subtitle(fileDownloadHelper.tvshowTitle + " · " + getDataHolder().getUnderTitle())
+                    .art(getDataHolder().getFanArtUrl())
+                    .library(org.xbmc.kore.player.PlayItem.EPISODE, getDataHolder().getId()));
+        });
 
         return true;
     }

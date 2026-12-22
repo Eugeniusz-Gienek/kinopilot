@@ -168,6 +168,8 @@ public abstract class BaseMediaActivity
     @Override
     protected void onResume() {
         super.onResume();
+        // The Kodi / phone switch may have been changed on another screen
+        if (offersPlayTarget()) invalidateOptionsMenu();
         showNowPlayingPanel = hasNowPlayingPanel() &&
                               PreferenceManager.getDefaultSharedPreferences(this)
                                                .getBoolean(Settings.KEY_PREF_SHOW_NOW_PLAYING_PANEL,
@@ -236,12 +238,22 @@ public abstract class BaseMediaActivity
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.media_info, menu);
+        org.xbmc.kore.player.PlayTarget.show(this, menu.findItem(R.id.action_play_target), offersPlayTarget());
         return super.onCreateOptionsMenu(menu);
+    }
+
+    /** Screens with media to play offer the switch between playing on Kodi and on this phone */
+    protected boolean offersPlayTarget() {
+        return false;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
+        if (itemId == R.id.action_play_target) {
+            org.xbmc.kore.player.PlayTarget.toggle(this, item, findViewById(android.R.id.content));
+            return true;
+        }
         if (itemId == R.id.action_show_remote) {
             Intent launchIntent = new Intent(this, RemoteActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);

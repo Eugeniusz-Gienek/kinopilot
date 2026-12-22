@@ -98,6 +98,8 @@ public class ArtistInfoFragment extends AbstractInfoFragment
             MediaPlayerUtils.queue(ArtistInfoFragment.this, playListItem, PlaylistType.GetPlaylistsReturnType.AUDIO);
         });
         setOnDownloadClickListener(view -> LoaderManager.getInstance(this).initLoader(LOADER_SONGS, null, ArtistInfoFragment.this));
+        setOnStreamClickListener(v -> org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "artistid",
+                                                                              getDataHolder().getId(), false, -1));
 
         return true;
     }

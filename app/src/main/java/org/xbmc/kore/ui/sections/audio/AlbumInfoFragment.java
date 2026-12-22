@@ -85,6 +85,9 @@ public class AlbumInfoFragment extends AbstractInfoFragment
                                                                  getHostInfo(),
                                                                  callbackHandler));
 
+        setOnStreamClickListener(v -> org.xbmc.kore.player.PhonePlayer.playSongs(requireActivity(), "albumid",
+                                                                              getDataHolder().getId(), true, -1));
+
         setOnQueueClickListener(view -> {
             PlaylistType.Item item = new PlaylistType.Item();
             item.albumid = getDataHolder().getId();

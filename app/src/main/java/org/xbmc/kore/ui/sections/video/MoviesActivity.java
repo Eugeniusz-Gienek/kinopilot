@@ -111,4 +111,9 @@ public class MoviesActivity extends BaseMediaActivity
         showFragment(MovieInfoFragment.class, dataHolder.getBundle(), sharedImageView);
         updateActionBar(selectedMovieTitle, true);
     }
+
+    @Override
+    protected boolean offersPlayTarget() {
+        return true;
+    }
 }

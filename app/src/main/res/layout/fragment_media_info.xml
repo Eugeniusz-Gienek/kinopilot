@@ -212,8 +212,8 @@
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
-                            android:contentDescription="@string/stream_action"
-                            android:text="@string/stream_action"
+                            android:contentDescription="@string/play_on_phone"
+                            android:text="@string/play_on_phone_short"
                             android:visibility="gone"
                             android:checkable="false"
                             app:icon="@drawable/ic_round_cast_connected_24" />

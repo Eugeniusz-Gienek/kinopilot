@@ -180,4 +180,8 @@ public class TVShowsActivity extends BaseMediaActivity
         }
     }
 
+    @Override
+    protected boolean offersPlayTarget() {
+        return true;
+    }
 }
