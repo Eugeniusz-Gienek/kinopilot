@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+Kinopilot 1.3.1
+---------------
+About this Kodi: a page in the side menu with everything Kodi tells about itself and its machine, from its version and skin to temperatures, memory, storage, network, library and the connection. Like the other menu items, it can be hidden in the settings.
+
+Send text: Cancel and Back now also close Kodi's keyboard, on the remote screen and in Add-ons, so it's no longer left open on the TV. Sorting movies and TV shows by last played works. Also fixed: in the built-in player, closing a video could pause the next one.
+
 Kinopilot 1.3.0
 ---------------
 Kodi's sound on the phone: listen to what Kodi plays on the phone instead of the TV, from the headphones in the remote's toolbar or the now playing panel. Kinopilot picks the way that works by itself: through a Snapserver on Kodi's machine (LibreELEC's add-on, set up with one press on the TV), or the phone plays along while Kodi is muted. Lip sync is set by itself and can be fine-tuned. On LibreELEC two quirks can keep Snapserver's sound from the phone; Kinopilot explains them and gives one command to paste over SSH that fixes both for good.
