@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.ui.sections.addon;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -38,7 +39,7 @@ import org.xbmc.kore.ui.sections.remote.RemoteActivity;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
 
-import java.util.concurrent.TimeUnit;
+import java.lang.ref.WeakReference;
 
 /**
  * Controls the presentation of Addons information (list, details)
@@ -57,7 +58,46 @@ public class AddonsActivity extends BaseMediaActivity
     private String selectedAddonId;
     private String selectedAddonTitle;
 
-    private boolean dialogShown;
+    // Closes Kodi's keyboard if nothing was sent before the add-on's request times out. Kept outside the activity,
+    // so turning the phone doesn't lose it
+    private static final Handler inputTimeoutHandler = new Handler(Looper.getMainLooper());
+    private static Runnable inputTimeout;
+    private static WeakReference<AddonsActivity> current = new WeakReference<>(null);
+
+    private static void startInputTimeout(Context context) {
+        Context app = context.getApplicationContext();
+        stopInputTimeout();
+        inputTimeout = () -> {
+            inputTimeout = null;
+            sendDummy(app);
+            AddonsActivity activity = current.get();
+            if (activity != null && !activity.isFinishing()) {
+                SendTextDialogFragment.dismissIfShown(activity.getSupportFragmentManager());
+                UIUtils.showSnackbar(activity.findViewById(android.R.id.content), R.string.send_text_timeout);
+            }
+        };
+        inputTimeoutHandler.postDelayed(inputTimeout, HostConnection.TCP_READ_TIMEOUT - 2000);
+    }
+
+    /** @return Whether Kodi's keyboard was still waiting for us */
+    private static boolean stopInputTimeout() {
+        if (inputTimeout == null) return false;
+        inputTimeoutHandler.removeCallbacks(inputTimeout);
+        inputTimeout = null;
+        return true;
+    }
+
+    /** Closes Kodi's keyboard with a dummy text */
+    private static void sendDummy(Context context) {
+        HostManager hostManager = HostManager.getInstance(context);
+        if (hostManager.getHostInfo() == null) return;
+        // The add-on's request is still waiting for its answer over TCP. After the dummy that would be the results
+        // for the dummy text, so it's ignored
+        hostManager.getConnection().setIgnoreTcpResponse(true);
+        HostConnection httpHostConnection = new HostConnection(hostManager.getHostInfo());
+        httpHostConnection.setProtocol(HostConnection.PROTOCOL_HTTP);
+        new Input.SendText(DUMMY_INPUT, true).execute(httpHostConnection, null, null);
+    }
 
     @Override
     protected Fragment createFragment() {
@@ -77,6 +117,7 @@ public class AddonsActivity extends BaseMediaActivity
             selectedAddonTitle = savedInstanceState.getString(ADDONTITLE, null);
         }
         super.onCreate(savedInstanceState);
+        current = new WeakReference<>(this);
     }
 
     @Override
@@ -84,6 +125,14 @@ public class AddonsActivity extends BaseMediaActivity
         super.onSaveInstanceState(outState);
         outState.putString(ADDONID, selectedAddonId);
         outState.putString(ADDONTITLE, selectedAddonTitle);
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Left while Kodi's keyboard still waits for text: it's closed now, not left on the TV
+        if (isFinishing() && stopInputTimeout()) sendDummy(this);
+        if (current.get() == this) current = new WeakReference<>(null);
+        super.onDestroy();
     }
 
     @Override
@@ -148,29 +197,15 @@ public class AddonsActivity extends BaseMediaActivity
         final SendTextDialogFragment dialog =
                 SendTextDialogFragment.newInstance(title, type, value);
         if (!dialog.showReplacing(getSupportFragmentManager())) return;
-        dialogShown = true;
-        Thread t = new Thread(() -> {
-            try {
-                TimeUnit.MILLISECONDS.sleep(HostConnection.TCP_READ_TIMEOUT - 2000);
-                if (dialogShown && dialog.isAdded()) {
-                    dialogShown = false;
-                    dialog.dismissAllowingStateLoss();
-                    sendTextInput(DUMMY_INPUT, true, true);
-                    runOnUiThread(() -> UIUtils.showSnackbar(findViewById(android.R.id.content),
-                                                             R.string.send_text_timeout));
-                }
-            } catch (InterruptedException e) {
-                // ignore
-            }
-        });
-        t.start();
+        // A new request restarts the wait
+        startInputTimeout(this);
     }
 
     @Override
     public void onInputFinished() {
         // Kodi's keyboard closed (on the TV, or after our text), close ours if it's still open
+        stopInputTimeout();
         if (SendTextDialogFragment.dismissIfShown(getSupportFragmentManager())) {
-            dialogShown = false;
             UIUtils.showSnackbar(findViewById(android.R.id.content), R.string.send_text_kodi_closed);
         }
     }
@@ -180,31 +215,30 @@ public class AddonsActivity extends BaseMediaActivity
      */
     @Override
     public void onSendTextFinished(String text, boolean done) {
-        dialogShown = false;
+        stopInputTimeout();
         if (TextDirectionHeuristicsCompat.FIRSTSTRONG_LTR.isRtl(text, 0, text.length())) {
             text = new StringBuilder(text).reverse().toString();
         }
-        sendTextInput(text,done, false);
+        sendTextInput(text, done);
     }
 
     @Override
     public void onSendTextCancel() {
-        dialogShown = false;
-        sendTextInput(DUMMY_INPUT, true, true);
+        // Cancel or Back: Kodi's keyboard is closed right away
+        if (stopInputTimeout()) sendDummy(this);
     }
 
-    private void sendTextInput(String text, boolean done, boolean isDummy) {
+    private void sendTextInput(String text, boolean done) {
         HostManager hostManager = HostManager.getInstance(this);
-        hostManager.getConnection().setIgnoreTcpResponse(isDummy);
+        hostManager.getConnection().setIgnoreTcpResponse(false);
 
         HostConnection httpHostConnection = new HostConnection(hostManager.getHostInfo());
         httpHostConnection.setProtocol(HostConnection.PROTOCOL_HTTP);
 
         Input.SendText action = new Input.SendText(text, done);
-        // Show what Kodi answered (not for the dummy that just closes Kodi's keyboard)
+        // Show what Kodi answered
         action.execute(httpHostConnection,
-                       isDummy ? null : SendTextDialogFragment.reportResult(findViewById(android.R.id.content),
-                                                                            text.length()),
-                       isDummy ? null : new Handler(Looper.getMainLooper()));
+                       SendTextDialogFragment.reportResult(findViewById(android.R.id.content), text.length()),
+                       new Handler(Looper.getMainLooper()));
     }
 }

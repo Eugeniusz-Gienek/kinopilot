@@ -287,20 +287,37 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        // Closed: the video pauses right now. onStop can come as late as when the next video already plays,
+        // and would pause that one instead
+        if (isFinishing()) {
+            pauseVideo();
+            pausedOnClose = true;
+        }
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         // Stopped with the screen on: left without picture in picture, or its small window was closed, so the video
-        // pauses. The screen locked: as set (paused, or its sound goes on)
-        if (controller != null && !isChangingConfigurations()) {
-            PlayItem item = PlayItem.of(controller.getCurrentMediaItem());
-            if (item != null && item.video && (!screenLocked() || !soundWhenLocked(this))) controller.pause();
-        }
+        // pauses. The screen locked: as set (paused, or its sound goes on). Closed: already done in onPause
+        if (!pausedOnClose && !isChangingConfigurations() && (!screenLocked() || !soundWhenLocked(this))) pauseVideo();
         if (controller != null) controller.removeListener(listener);
         view.setPlayer(null);
         if (future != null) MediaController.releaseFuture(future);
         controller = null;
         future = null;
         main.removeCallbacksAndMessages(null);
+    }
+
+    // Paused in onPause because it was closing: onStop leaves the player alone
+    private boolean pausedOnClose;
+
+    private void pauseVideo() {
+        if (controller == null) return;
+        PlayItem item = PlayItem.of(controller.getCurrentMediaItem());
+        if (item != null && item.video) controller.pause();
     }
 
     @Override

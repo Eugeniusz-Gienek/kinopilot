@@ -19,6 +19,7 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -118,7 +119,8 @@ public class SendTextDialogFragment extends DialogFragment {
     public boolean showReplacing(FragmentManager fragmentManager) {
         if (fragmentManager.isStateSaved()) return false;
         dismissIfShown(fragmentManager);
-        show(fragmentManager, TAG);
+        // Right away, so a request to close it that's already waiting finds it
+        showNow(fragmentManager, TAG);
         return true;
     }
 
@@ -167,6 +169,13 @@ public class SendTextDialogFragment extends DialogFragment {
         } catch (ClassCastException e) {
             throw new ClassCastException(context + " must implement SendTextDialogListener");
         }
+    }
+
+    /** Back or a tap outside: the same as Cancel (closing it from code doesn't come here) */
+    @Override
+    public void onCancel(@NonNull DialogInterface dialog) {
+        super.onCancel(dialog);
+        if (mListener != null) mListener.onSendTextCancel();
     }
 
     /**

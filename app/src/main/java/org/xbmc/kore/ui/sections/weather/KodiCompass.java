@@ -92,7 +92,6 @@ final class KodiCompass {
         put("pt_br", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "VAR", "Calmo");
         put("pt_pt", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO", "VAR", "Calmo");
         put("ro_ro", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSV", "SV", "VSV", "V", "VNV", "NV", "NNV", "VAR", "calm");
-        put("ru_ru", "\u0421", "\u0421\u0421\u0412", "\u0421\u0412", "\u0412\u0421\u0412", "\u0412", "\u0412\u042e\u0412", "\u042e\u0412", "\u042e\u042e\u0412", "\u042e", "\u042e\u042e\u0417", "\u042e\u0417", "\u0417\u042e\u0417", "\u0417", "\u0417\u0421\u0417", "\u0421\u0417", "\u0421\u0421\u0417", "\u043f\u0435\u0440\u0435\u043c.", "\u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e");
         put("si_lk", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "VAR", "\u0dc1\u0dcf\u0db1\u0dca\u0dad");
         put("sk_sk", "S", "SSV", "SV", "VSV", "V", "VJV", "JV", "JJV", "J", "JJZ", "JZ", "ZJZ", "Z", "ZSZ", "SZ", "SSZ", "prem.", "bezvetrie");
         put("sl_si", "S", "SSV", "SV", "VSV", "V", "VJV", "JV", "JJV", "J", "JJZ", "JZ", "ZJZ", "Z", "ZSZ", "SZ", "SSZ", "VAR", "Mirno");

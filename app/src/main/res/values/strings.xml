@@ -882,7 +882,7 @@
     </plurals>
     <string name="send_text_error">Kodi didn\'t take the text: %1$s</string>
     <string name="send_text_kodi_closed">Kodi closed its keyboard, so this one closed too. Nothing was sent.</string>
-    <string name="send_text_timeout">The add-on couldn\'t wait any longer, so the keyboard on Kodi was closed</string>
+    <string name="send_text_timeout">The add-on couldn\'t wait any longer, closing the keyboard on Kodi</string>
 
     <!-- Weather provider and location -->
     <string name="weather_provider_menu">Weather provider…</string>

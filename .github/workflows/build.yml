@@ -29,20 +29,20 @@ jobs:
     name: Build, lint and tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/wrapper-validation@v5
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # Robolectric downloads an Android jar from Maven Central while the tests run, which sometimes fails:
       # keep it between runs
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('app/build.gradle') }}
@@ -61,7 +61,7 @@ jobs:
 
       - name: Upload lint report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: lint-report
           path: app/build/reports/lint-results-release.html
@@ -78,14 +78,14 @@ jobs:
       KINOPILOT_KEYSTORE_BASE64: ${{ secrets.KINOPILOT_KEYSTORE_BASE64 }}
       KINOPILOT_KEYSTORE_PASSWORD: ${{ secrets.KINOPILOT_KEYSTORE_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Read the version
         run: |
@@ -118,7 +118,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "out/kinopilot-${VERSION_NAME}${suffix}.apk"
           (cd out && sha256sum *.apk > SHA256SUMS)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kinopilot-${{ env.VERSION_NAME }}
           path: out/*

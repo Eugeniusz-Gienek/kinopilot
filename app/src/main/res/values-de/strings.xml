@@ -774,7 +774,7 @@
     </plurals>
     <string name="send_text_error">Kodi hat den Text nicht angenommen: %1$s</string>
     <string name="send_text_kodi_closed">Kodi hat seine Tastatur geschlossen, daher wurde diese auch geschlossen. Es wurde nichts gesendet.</string>
-    <string name="send_text_timeout">Das Add-on konnte nicht länger warten, daher wurde die Tastatur in Kodi geschlossen</string>
+    <string name="send_text_timeout">Das Add-on konnte nicht länger warten, die Tastatur in Kodi wird geschlossen</string>
     <!-- Weather provider and location -->
     <string name="weather_provider_menu">Wetteranbieter…</string>
     <string name="weather_location_menu">Wetterort…</string>

@@ -839,7 +839,7 @@
     </plurals>
     <string name="send_text_error">Kodi nie przyjął tekstu: %1$s</string>
     <string name="send_text_kodi_closed">Kodi zamknął swoją klawiaturę, więc ta też się zamknęła. Nic nie wysłano.</string>
-    <string name="send_text_timeout">Dodatek nie mógł dłużej czekać, więc klawiatura w Kodi została zamknięta</string>
+    <string name="send_text_timeout">Dodatek nie mógł dłużej czekać, zamykanie klawiatury w Kodi</string>
     <!-- Weather provider and location -->
     <string name="weather_provider_menu">Dostawca pogody…</string>
     <string name="weather_location_menu">Lokalizacja pogody…</string>

@@ -812,7 +812,7 @@
     </plurals>
     <string name="send_text_error">Kodi не прийняв текст: %1$s</string>
     <string name="send_text_kodi_closed">Kodi закрив свою клавіатуру, тому ця теж закрилася. Нічого не надіслано.</string>
-    <string name="send_text_timeout">Доповнення не могло чекати довше, тому клавіатуру в Kodi закрито</string>
+    <string name="send_text_timeout">Доповнення не могло чекати довше, клавіатуру в Kodi буде закрито</string>
     <!-- Weather provider and location -->
     <string name="weather_provider_menu">Постачальник погоди…</string>
     <string name="weather_location_menu">Місце для погоди…</string>

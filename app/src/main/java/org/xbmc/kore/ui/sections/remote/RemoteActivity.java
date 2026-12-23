@@ -56,6 +56,7 @@ import org.xbmc.kore.jsonrpc.method.GUI;
 import org.xbmc.kore.jsonrpc.method.Input;
 import org.xbmc.kore.jsonrpc.method.System;
 import org.xbmc.kore.jsonrpc.method.VideoLibrary;
+import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.jsonrpc.type.ListType;
 import org.xbmc.kore.jsonrpc.type.PlayerType;
 import org.xbmc.kore.service.MediaSessionService;
@@ -90,6 +91,9 @@ public class RemoteActivity
      */
     private HostManager hostManager = null;
 
+    // The open Send text dialog came from Kodi's keyboard asking for text (not from the Send text button)
+    private boolean kodiAsked;
+
     /**
      * To register for observing host events
      */
@@ -112,6 +116,7 @@ public class RemoteActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) kodiAsked = savedInstanceState.getBoolean(KODI_ASKED, false);
 
        // Set default values for the preferences
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
@@ -393,7 +398,7 @@ public class RemoteActivity
             SendTextDialogFragment dialog =
                     SendTextDialogFragment.newInstance(getString(R.string.send_text));
             // Tagged, so it closes when Kodi's keyboard closes
-            dialog.showReplacing(getSupportFragmentManager());
+            if (dialog.showReplacing(getSupportFragmentManager())) kodiAsked = false;
             return true;
         } else if (itemId == R.id.toggle_fullscreen) {
             GUI.SetFullscreen actionSetFullscreen = new GUI.SetFullscreen();
@@ -444,6 +449,7 @@ public class RemoteActivity
      * Callbacks from Send text dialog
      */
     public void onSendTextFinished(String text, boolean done) {
+        kodiAsked = false;
         Input.SendText action = new Input.SendText(text, done);
         // Show what Kodi answered
         action.execute(hostManager.getConnection(),
@@ -452,8 +458,33 @@ public class RemoteActivity
     }
 
     public void onSendTextCancel() {
-        // Nothing to do
+        // Kodi asked for the text and it was cancelled here: Kodi's keyboard is closed too, if it's still open
+        // (it may have been closed on the TV meanwhile, then Back would go back a screen in Kodi instead)
+        if (!kodiAsked) return;
+        kodiAsked = false;
+        new XBMC.GetInfoBooleans(KODI_KEYBOARD, KODI_NUMPAD).execute(
+                hostManager.getConnection(), new ApiCallback<java.util.Map<String, Boolean>>() {
+                    @Override
+                    public void onSuccess(java.util.Map<String, Boolean> open) {
+                        if (Boolean.TRUE.equals(open.get(KODI_KEYBOARD)) || Boolean.TRUE.equals(open.get(KODI_NUMPAD)))
+                            new Input.Back().execute(hostManager.getConnection(), null, null);
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) {}
+                }, new Handler(Looper.getMainLooper()));
     }
+
+    private static final String KODI_ASKED = "kodi_asked";
+
+    @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KODI_ASKED, kodiAsked);
+    }
+
+    private static final String KODI_KEYBOARD = "Window.IsActive(virtualkeyboard)";
+    private static final String KODI_NUMPAD = "Window.IsActive(numericinput)";
 
 
     private void setupActionBar() {
@@ -583,12 +614,13 @@ public class RemoteActivity
         // The dialog starts with Kodi's value and fits the kind of input
         SendTextDialogFragment dialog =
                 SendTextDialogFragment.newInstance(title, type, value);
-        dialog.showReplacing(getSupportFragmentManager());
+        kodiAsked = dialog.showReplacing(getSupportFragmentManager());
     }
 
     @Override
     public void onInputFinished() {
         // Kodi's keyboard closed (on the TV, or after our text), close ours if it's still open
+        kodiAsked = false;
         if (SendTextDialogFragment.dismissIfShown(getSupportFragmentManager())) {
             UIUtils.showSnackbar(findViewById(android.R.id.content), R.string.send_text_kodi_closed);
         }

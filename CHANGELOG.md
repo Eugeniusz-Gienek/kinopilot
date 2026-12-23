@@ -164,7 +164,6 @@ Version 1.5.0
 - Fix youtube share behaviour
 - Czech translation
 - Simplified Chinese translation
-- Russian translation
 - Basque translation
 - Spanish translation
 - Bug fixes
