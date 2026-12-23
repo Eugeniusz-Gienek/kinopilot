@@ -213,6 +213,7 @@
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".about.AboutKodiActivity" />
         <!-- Live view keeps its connection when the phone turns or a keyboard comes and goes -->
         <activity android:name=".liveview.LiveViewActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"

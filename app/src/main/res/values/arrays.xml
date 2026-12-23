@@ -129,6 +129,7 @@
         <item>@string/local_files</item>
         <item>@string/weather</item>
         <item>@string/addons</item>
+        <item>@string/about_kodi</item>
     </string-array>
 
     <!-- CAUTION: Keep this synced with the entries ids in NavigationDrawerFragment.java -->
@@ -145,6 +146,7 @@
         <item>10</item>
         <item>11</item>
         <item>7</item>
+        <item>15</item>
     </string-array>
 
     <!-- Where Kodi's files play on the phone -->

@@ -113,6 +113,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (sideMenuItems != null) sideMenuItems.setKey(Settings.getNavDrawerItemsPrefKey(hostId));
         // Live view came later than some Kodis' side menu: shown ticked there like the rest
         org.xbmc.kore.liveview.LiveView.offerInMenu(requireContext(), hostId);
+        org.xbmc.kore.about.AboutKodi.offerInMenu(requireContext(), hostId);
         if (remoteBarItems != null) remoteBarItems.setKey(Settings.getRemoteBarItemsPrefKey(hostId));
 
         // HACK: After changing the key dynamically like above, we need to force the preference

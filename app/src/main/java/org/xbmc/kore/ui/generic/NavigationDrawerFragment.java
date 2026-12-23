@@ -99,7 +99,8 @@ public class NavigationDrawerFragment extends Fragment {
             ACTIVITY_WEATHER = 11,
             ACTIVITY_MUSIC_VIDEOS = 12,
             ACTIVITY_PLAYLISTS = 13,
-            ACTIVITY_LIVE_VIEW = 14;
+            ACTIVITY_LIVE_VIEW = 14,
+            ACTIVITY_ABOUT_KODI = 15;
 
 
     // The current selected item id (based on the activity)
@@ -166,6 +167,8 @@ public class NavigationDrawerFragment extends Fragment {
         String hostName = (hostInfo != null) ? hostInfo.getName() : getString(R.string.xbmc_media_center);
         int hostId = (hostInfo != null) ? hostInfo.getId() : 0;
 
+        // About this Kodi came later than some Kodis' side menu: shown ticked there like the rest
+        org.xbmc.kore.about.AboutKodi.offerInMenu(requireContext(), hostId);
         Set<String> shownItems = PreferenceManager
                 .getDefaultSharedPreferences(requireContext())
                 .getStringSet(Settings.getNavDrawerItemsPrefKey(hostId),
@@ -213,6 +216,9 @@ public class NavigationDrawerFragment extends Fragment {
         if (shownItems.contains(String.valueOf(ACTIVITY_ADDONS)))
             items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_ADDONS,
                                      getString(R.string.addons), R.drawable.ic_round_extension_24));
+        if (shownItems.contains(String.valueOf(ACTIVITY_ABOUT_KODI)))
+            items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_ABOUT_KODI,
+                                     getString(R.string.about_kodi), R.drawable.ic_round_info_24));
         items.add(new DrawerItem()); // Divider
         items.add(new DrawerItem(DrawerItem.TYPE_NORMAL_ITEM, ACTIVITY_SETTINGS,
                                  getString(R.string.settings), R.drawable.ic_round_settings_24));
@@ -370,6 +376,8 @@ public class NavigationDrawerFragment extends Fragment {
             return ACTIVITY_PLAYLISTS;
         else if (activity instanceof LiveViewActivity)
             return ACTIVITY_LIVE_VIEW;
+        else if (activity instanceof org.xbmc.kore.about.AboutKodiActivity)
+            return ACTIVITY_ABOUT_KODI;
 
         return -1;
     }
@@ -395,6 +403,7 @@ public class NavigationDrawerFragment extends Fragment {
         activityItemIdMap.put(ACTIVITY_MUSIC_VIDEOS, MusicVideosActivity.class);
         activityItemIdMap.put(ACTIVITY_PLAYLISTS, PlaylistsActivity.class);
         activityItemIdMap.put(ACTIVITY_LIVE_VIEW, LiveViewActivity.class);
+        activityItemIdMap.put(ACTIVITY_ABOUT_KODI, org.xbmc.kore.about.AboutKodiActivity.class);
 
     }
     private void selectItem(DrawerItem item, int position) {

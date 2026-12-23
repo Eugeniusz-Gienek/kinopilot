@@ -97,6 +97,8 @@ public final class SettingsBackup {
             Pattern.compile("^(pref_phone_audio_(?:lip_trim|along_shift|ledger)_)(\\d+)()$"),
             // Live view added to a Kodi's side menu entries once
             Pattern.compile("^(pref_live_view_offered_)(\\d+)()$"),
+            // About this Kodi added to a Kodi's side menu entries once
+            Pattern.compile("^(pref_about_kodi_offered_)(\\d+)()$"),
             Pattern.compile("^()(\\d+)(\\|.*)$", Pattern.DOTALL),
     };
 

@@ -52,7 +52,7 @@ public final class TechDetails {
         public final String label;
         public final String value;
 
-        Row(String key, String label, String value) {
+        public Row(String key, String label, String value) {
             this.key = key;
             this.label = label;
             this.value = value;
@@ -63,7 +63,7 @@ public final class TechDetails {
         public final String title;
         public final List<Row> rows;
 
-        Section(String title, List<Row> rows) {
+        public Section(String title, List<Row> rows) {
             this.title = title;
             this.rows = rows;
         }

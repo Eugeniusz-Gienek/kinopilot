@@ -42,6 +42,14 @@ public class TechDetailsView extends LinearLayout {
 
     private final Map<String, TextView> valueViews = new HashMap<>();
     private List<String> currentKeys = new ArrayList<>();
+    @Nullable private CharSequence titleText;
+
+    /** The heading over the sections (by default "Technical details") */
+    public void setTitle(@Nullable CharSequence title) {
+        if (title == null ? titleText == null : title.toString().contentEquals(titleText == null ? "" : titleText)) return;
+        titleText = title;
+        currentKeys = new ArrayList<>();
+    }
 
     public TechDetailsView(Context context) {
         this(context, null);
@@ -82,7 +90,8 @@ public class TechDetailsView extends LinearLayout {
         TextView title = new TextView(getContext());
         applyTextAppearance(title, R.attr.textAppearanceTitleMedium);
         title.setTextColor(resolveColor(R.attr.colorOnSurface));
-        title.setText(R.string.tech_title);
+        if (titleText != null) title.setText(titleText);
+        else title.setText(R.string.tech_title);
         title.setPadding(padding, padding, padding, 0);
         addView(title);
 
