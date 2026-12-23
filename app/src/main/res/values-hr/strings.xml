@@ -387,7 +387,7 @@
     <string name="no_favourites_found_refresh">Omiljeni nisu pronađeni</string>
     <string name="no_songs_found_refresh">Pjesme nisu pronađene</string>
     <string name="error_starting_http_server">Nemoguće stvaranje ili pokretanje HTTP poslužitelja.</string>
-    <string name="error_reading_local_storage">Nemoguće čitanje lokalne pohrane. Jeste li dali Koreu dozvole za piristup pohrani datoteka\?</string>
+    <string name="error_reading_local_storage">Nemoguće čitanje lokalne pohrane. Jeste li dali Kinopilotu dozvolu za pristup pohrani datoteka\?</string>
     <string name="error_play_local_file">Nemoguća reprodukcija lokalne medijske datoteke.
 \nPoruka greške: %1$s</string>
     <string name="error_favourites">Nemoguće preuzimanje omiljenih

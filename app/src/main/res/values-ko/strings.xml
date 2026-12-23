@@ -387,7 +387,7 @@
     <string name="theme_color">색상</string>
     <string name="theme_variant_dark">Dark 모드</string>
     <string name="theme_variant_light">번개</string>
-    <string name="use_hardware_volume_keys_when_in_foreground">Kore가 전경에 있을 때</string>
+    <string name="use_hardware_volume_keys_when_in_foreground">Kinopilot이 전경에 있을 때</string>
     <string name="use_hardware_volume_keys_always">항상</string>
     <string name="theme_color_purple">보라색 비</string>
     <string name="theme_color_yellow">노란 잠수함</string>
