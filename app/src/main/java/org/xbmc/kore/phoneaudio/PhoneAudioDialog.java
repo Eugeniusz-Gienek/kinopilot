@@ -24,7 +24,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -46,6 +45,7 @@ import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
+import org.xbmc.kore.utils.UIUtils;
 
 /**
  * Kodi's sound on this phone, in one window that follows along: what it is and Start; each step while it starts;
@@ -430,7 +430,7 @@ public final class PhoneAudioDialog {
             ImageViewCompat.setImageTintList(k, ColorStateList.valueOf(
                     MaterialColors.getColor(root, com.google.android.material.R.attr.colorOnSurfaceVariant)));
             k.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                UIUtils.haptic(v);
                 new GenericApiMethod(method).execute(HostManager.getInstance(context).getConnection(), null, null);
             });
             return k;

@@ -66,6 +66,8 @@ public class MediaPlaybackBar extends LinearLayout {
         binding = MediaPlaybackBarBinding.inflate(inflater, this);
 
         connection = HostManager.getInstance(context).getConnection();
+        UIUtils.hapticOnPress(binding.play, binding.stop, binding.fastForward, binding.rewind, binding.previous,
+                              binding.next);
         binding.play.setOnClickListener(v -> {
             new Player.PlayPause(activePlayerId)
                     .execute(connection, null, null);

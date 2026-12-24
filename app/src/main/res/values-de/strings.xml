@@ -331,6 +331,7 @@
     <string name="pause_during_calls">Bei Telefonanruf Wiedergabe pausieren</string>
     <string name="use_hardware_volume_keys">Lautstärketasten verwenden</string>
     <string name="vibrate_on_remote">Bei Berührung vibrieren</string>
+    <string name="haptic_feedback_summary">Eine kurze Vibration beim Drücken einer Taste, damit du sie spürst, während du auf den Fernseher schaust. Wenn du nichts spürst, schalte auch die Vibration bei Berührung in den Android-Einstellungen ein.</string>
     <string name="nav_drawer_items">Verknüpfungen in Seitenmenü</string>
     <string name="about">Über</string>
     <!--&lt;!&ndash; String for coffee &ndash;&gt;-->

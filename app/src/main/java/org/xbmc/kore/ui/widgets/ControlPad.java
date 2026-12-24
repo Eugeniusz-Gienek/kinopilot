@@ -155,7 +155,7 @@ public class ControlPad extends SquareGridLayout
         OnTouchListener feedbackTouchListener = (v, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    UIUtils.handleVibration(context, v);
+                    UIUtils.haptic(v);
                     buttonInAnim.setFillAfter(true);
                     v.startAnimation(buttonInAnim);
                     break;

@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.utils;
 
+import android.annotation.SuppressLint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
@@ -29,7 +30,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
-import android.os.Vibrator;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
@@ -38,6 +38,7 @@ import android.text.style.TextAppearanceSpan;
 import android.util.DisplayMetrics;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
@@ -399,19 +400,31 @@ public class UIUtils {
         return (alpha << 24) | (color & 0x00ffffff);
     }
 
-    public static void handleVibration(Context context, View view) {
-        if(context == null) return;
+    /** The short vibration of a pressed button, if the setting is on */
+    public static void haptic(View view) {
+        haptic(view, HapticFeedbackConstants.VIRTUAL_KEY);
+    }
 
-        Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-        if (!vibrator.hasVibrator()) return;
+    /**
+     * A short vibration, if the setting is on. Android's own setting for touch vibration applies too
+     * @param feedback One of {@link HapticFeedbackConstants}
+     */
+    public static void haptic(View view, int feedback) {
+        boolean on = PreferenceManager
+                .getDefaultSharedPreferences(view.getContext())
+                .getBoolean(Settings.KEY_PREF_HAPTIC_FEEDBACK, Settings.DEFAULT_PREF_HAPTIC_FEEDBACK);
+        if (on) view.performHapticFeedback(feedback);
+    }
 
-        //Check if we should vibrate
-        boolean vibrateOnPress = PreferenceManager
-                .getDefaultSharedPreferences(context)
-                .getBoolean(Settings.KEY_PREF_VIBRATE_REMOTE_BUTTONS,
-                            Settings.DEFAULT_PREF_VIBRATE_REMOTE_BUTTONS);
-        if (vibrateOnPress) {
-            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+    /** Makes buttons vibrate the moment they're pressed. This takes their touch listener, the click one stays free */
+    @SuppressLint("ClickableViewAccessibility")
+    public static void hapticOnPress(View... buttons) {
+        View.OnTouchListener onPress = (v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) haptic(v);
+            return false;
+        };
+        for (View button : buttons) {
+            if (button != null) button.setOnTouchListener(onPress);
         }
     }
 

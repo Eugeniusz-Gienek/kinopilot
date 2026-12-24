@@ -158,9 +158,10 @@ public class Settings {
     // Volume keys control Kodi by default (system volume bar in the background, volume popup in the app)
     public static final String DEFAULT_PREF_USE_HW_VOL_KEYS = USE_HW_VOL_KEYS_ALWAYS;
 
-    // Vibrate on remote button press
-    public static final String KEY_PREF_VIBRATE_REMOTE_BUTTONS = "pref_vibrate_remote_buttons";
-    public static final boolean DEFAULT_PREF_VIBRATE_REMOTE_BUTTONS = false;
+    // Vibrate when a button is pressed. Kore's pref_vibrate_remote_buttons was off by default, and that "off" got
+    // saved on every phone, so being on by default needs a new key
+    public static final String KEY_PREF_HAPTIC_FEEDBACK = "pref_haptic_feedback";
+    public static final boolean DEFAULT_PREF_HAPTIC_FEEDBACK = true;
 
     // Current host id
     public static final String KEY_PREF_CURRENT_HOST_ID = "current_host_id";

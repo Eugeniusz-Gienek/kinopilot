@@ -33,6 +33,8 @@ import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 
+import org.xbmc.kore.utils.UIUtils;
+
 /**
  * Kodi's screen, used like a laptop's touchpad: a finger moves the pointer, a tap clicks, two fingers tapped
  * right-click, two fingers up or down scroll, a double tap held drags, pinching zooms (around the pointer, the
@@ -332,7 +334,7 @@ public final class ScreenView extends View {
                     twoDecided = true;
                     if (twoMode == UNDECIDED && t - twoDownTime < 2 * TAP_MS) {
                         click(RIGHT);
-                        performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+                        UIUtils.haptic(this, HapticFeedbackConstants.CONTEXT_CLICK);
                     }
                 }
                 return true;

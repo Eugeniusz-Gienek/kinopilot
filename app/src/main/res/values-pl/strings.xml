@@ -360,6 +360,7 @@
     <string name="pause_during_calls">Zatrzymaj odtwarzanie podczas rozmowy</string>
     <string name="use_hardware_volume_keys">Używaj klawiszy głośności do regulacji głośności</string>
     <string name="vibrate_on_remote">Wibruj po naciśnięciu klawiszy pilota</string>
+    <string name="haptic_feedback_summary">Krótka wibracja po naciśnięciu przycisku, żeby czuć go, patrząc na telewizor. Jeśli nic nie czujesz, włącz też wibracje przy dotyku w ustawieniach Androida.</string>
     <string name="remote_bar_items">Dolny pasek skrótów</string>
     <string name="nav_drawer_items">Boczne skróty</string>
     <string name="about">O aplikacji</string>

@@ -74,6 +74,7 @@ public class NowPlayingPanel extends LinearLayout {
         LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         binding = NowPlayingPanelBinding.inflate(inflater, this);
         final HostConnection connection = HostManager.getInstance(context).getConnection();
+        UIUtils.hapticOnPress(binding.play, binding.volumeMutedIndicator);
         binding.play.setOnClickListener(v -> new Player.PlayPause(activePlayerId)
                 .execute(connection, null, null));
         binding.volumeMutedIndicator.setOnClickListener(v -> new Application.SetMute()

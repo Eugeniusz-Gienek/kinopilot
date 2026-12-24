@@ -215,6 +215,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
                             .startActivities();
         }
 
+        // Just switched on: this is how it feels
+        if (key.equals(Settings.KEY_PREF_HAPTIC_FEEDBACK)) UIUtils.haptic(getListView());
+
         // If the pause during call is selected, make sure we have permission to read phone state
         if (key.equals(Settings.KEY_PREF_PAUSE_DURING_CALLS) &&
             (sharedPreferences.getBoolean(Settings.KEY_PREF_PAUSE_DURING_CALLS, Settings.DEFAULT_PREF_PAUSE_DURING_CALLS))) {

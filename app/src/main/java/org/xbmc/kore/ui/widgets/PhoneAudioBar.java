@@ -33,6 +33,7 @@ import com.google.android.material.color.MaterialColors;
 import org.xbmc.kore.R;
 import org.xbmc.kore.phoneaudio.PhoneAudio;
 import org.xbmc.kore.phoneaudio.PhoneAudioDialog;
+import org.xbmc.kore.utils.UIUtils;
 
 /**
  * Kodi's sound on the phone, in the now playing panel, wherever something was started from: a tap opens its
@@ -96,6 +97,7 @@ public class PhoneAudioBar extends LinearLayout {
     private MaterialButton button(Context context, int text, Runnable action) {
         MaterialButton b = new MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle);
         b.setText(text);
+        UIUtils.hapticOnPress(b);
         b.setOnClickListener(v -> {
             action.run();
             update();

@@ -28,6 +28,7 @@ import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 
 import org.xbmc.kore.R;
+import org.xbmc.kore.utils.UIUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,7 +141,7 @@ public class LetterIndexBar extends View {
                 index = Math.max(0, Math.min(letters.size() - 1, index));
                 if (index != activeIndex) {
                     activeIndex = index;
-                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    UIUtils.haptic(this, HapticFeedbackConstants.CLOCK_TICK);
                     invalidate();
                     if (listener != null) listener.onLetter(index, true);
                 }

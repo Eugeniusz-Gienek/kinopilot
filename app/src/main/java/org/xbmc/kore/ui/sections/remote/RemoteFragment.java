@@ -166,6 +166,7 @@ public class RemoteFragment extends Fragment
                 // Kodi's music videos, by category, like Kodi's home menu opens them
                 new GUI.ActivateWindow(GUI.ActivateWindow.VIDEOS, "videodb://musicvideos/")
         };
+        UIUtils.hapticOnPress(buttons);
         for (int i = 0; i < buttons.length; i++) {
             if (buttons[i] != null) {
                 buttons[i].setVisibility(shownItems.contains(String.valueOf(i)) ? View.VISIBLE : View.GONE);

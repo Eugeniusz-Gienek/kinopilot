@@ -343,6 +343,7 @@
     <string name="pause_during_calls">Призупиняти під час дзвінків</string>
     <string name="use_hardware_volume_keys">Використовувати кнопки гучності</string>
     <string name="vibrate_on_remote">Вібрувати при натисканні</string>
+    <string name="haptic_feedback_summary">Коротка вібрація під час натискання кнопки, щоб відчувати її, дивлячись на телевізор. Якщо нічого не відчуваєте, увімкніть також вібрацію при дотику в налаштуваннях Android.</string>
     <string name="remote_bar_items">Елементи нижньої панелі</string>
     <string name="nav_drawer_items">Елементи бокового меню</string>
     <string name="about">Про застосунок</string>

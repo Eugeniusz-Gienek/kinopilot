@@ -200,6 +200,9 @@ public class MediaActionsBar extends LinearLayout {
             }
         };
 
+        UIUtils.hapticOnPress(binding.volumeMute, binding.repeat, binding.shuffle, binding.audiostreams,
+                              binding.subtitles, binding.partyMode, binding.overflow);
+
         // Default actions: send to Kodi or show the popupmenu
         binding.volumeLevelIndicator.setOnVolumeChangeListener(volume -> {
             new Application.SetVolume(volume)

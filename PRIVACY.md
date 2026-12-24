@@ -21,7 +21,7 @@ Kinopilot is a remote for Kodi. It doesn't collect any data about you and nothin
 - Phone state: only for the optional "pause during phone calls" setting, and it's asked for only when you switch that on.
 - Storage, on Android 10 and older only: saving files you download from Kodi.
 - Foreground service and notifications: the now playing notification with media controls.
-- Vibrate: haptic feedback on the remote buttons, if you switch it on.
+- Vibrate: a short vibration when you press a button. It can be turned off in the settings.
 
 ## Changes
 

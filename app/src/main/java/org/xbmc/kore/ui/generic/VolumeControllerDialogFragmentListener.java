@@ -26,6 +26,7 @@ import org.xbmc.kore.jsonrpc.method.Application;
 import org.xbmc.kore.jsonrpc.type.GlobalType;
 import org.xbmc.kore.ui.widgets.VolumeLevelIndicator;
 import org.xbmc.kore.utils.LogUtils;
+import org.xbmc.kore.utils.UIUtils;
 
 public class VolumeControllerDialogFragmentListener extends AppCompatDialogFragment
         implements HostConnectionObserver.ApplicationEventsObserver,
@@ -147,6 +148,7 @@ public class VolumeControllerDialogFragmentListener extends AppCompatDialogFragm
     }
 
     private void setListeners() {
+        UIUtils.hapticOnPress(binding.vcdVolumeMute);
         binding.vcdVolumeMute.setOnClickListener(onMuteToggleOnClickListener);
 
         binding.vcdVolumeLevelIndicator.setOnVolumeChangeListener(

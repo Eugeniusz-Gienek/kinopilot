@@ -28,7 +28,6 @@ import android.os.Looper;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -67,6 +66,7 @@ import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.phoneaudio.AddonOnTv;
 import org.xbmc.kore.ui.BaseMediaActivity;
+import org.xbmc.kore.utils.UIUtils;
 
 /**
  * Kodi's screen on the phone, used as a touchpad. Finds it by itself (see {@link ScreenFinder}); when Kodi doesn't
@@ -455,7 +455,7 @@ public class LiveViewFragment extends Fragment {
         ImageViewCompat.setImageTintList(k, ColorStateList.valueOf(
                 MaterialColors.getColor(root, com.google.android.material.R.attr.colorOnSurfaceVariant)));
         k.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            UIUtils.haptic(v);
             new GenericApiMethod(method).execute(connection(), null, null);
         });
         return k;
@@ -740,7 +740,7 @@ public class LiveViewFragment extends Fragment {
             if (k[2] != null) b.setContentDescription(getString((Integer) k[2]));
             int sym = (Integer) k[1];
             b.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                UIUtils.haptic(v);
                 screen.typeKey(sym);
             });
             row.addView(b);
@@ -752,7 +752,7 @@ public class LiveViewFragment extends Fragment {
      * it), never on a left one, so this is the plain way out
      */
     private void kodiBack(View v) {
-        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        UIUtils.haptic(v);
         new GenericApiMethod("Input.Back").execute(connection(), null, null);
     }
 
