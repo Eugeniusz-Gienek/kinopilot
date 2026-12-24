@@ -20,6 +20,12 @@
         app:showAsAction="ifRoom" />
 
     <!-- Selection mode: tick files, then act on all of them (picture in lists) -->
+    <!-- Reads the folder again without leaving the place in the list (pull to refresh needs the top) -->
+    <item
+        android:id="@+id/action_refresh_folder"
+        android:orderInCategory="18"
+        android:title="@string/refresh"
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_select_files"
         android:orderInCategory="19"

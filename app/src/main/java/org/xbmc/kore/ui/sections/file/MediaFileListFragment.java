@@ -44,6 +44,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.xbmc.kore.R;
@@ -253,10 +254,67 @@ public class MediaFileListFragment extends AbstractListFragment {
         loadContents(false);
     }
 
-    /** Pull to refresh: Kore skips the folder cache here */
+    /** Pull to refresh: Kore skips the folder cache here, and the list stays where it was */
     @Override
     public void onRefresh() {
-        loadContents(true);
+        refreshKeepingPlace();
+    }
+
+    /** The list's first file on screen and how far it's scrolled, kept over a refresh of the folder */
+    @Nullable
+    private String keepFile;
+    private int keepOffset;
+
+    /**
+     * Reads the shown folder from Kodi again (not from the cache), keeping the filter and the place in the list:
+     * the file at the top of the screen stays there, also when files came in above it. Nothing is redrawn when
+     * nothing changed.
+     */
+    private void refreshKeepingPlace() {
+        if (currentLocation == null || binding == null) {
+            loadContents(true);
+            return;
+        }
+        keepFile = null;
+        RecyclerView.LayoutManager lm = binding.list.getLayoutManager();
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        if (lm instanceof LinearLayoutManager && adapter != null) {
+            int first = ((LinearLayoutManager) lm).findFirstVisibleItemPosition();
+            FileLocation top = first >= 0 ? adapter.getItem(first) : null;
+            View view = first >= 0 ? lm.findViewByPosition(first) : null;
+            if (top != null && view != null) {
+                keepFile = top.file;
+                keepOffset = view.getTop() - binding.list.getPaddingTop();
+            }
+        }
+        List<FileLocation> shown = new ArrayList<>();
+        if (adapter != null && adapter.allItems != null) {
+            for (FileLocation f : adapter.allItems) if (!"..".equals(f.title)) shown.add(f);
+        }
+        requestedLocation = currentLocation;
+        showRefreshAnimation();
+        final String previews = Settings.getFilePreviews(requireContext());
+        final String cacheMode = Settings.getFolderCache(requireContext());
+        int hostId = hostManager.getHostInfo() != null ? hostManager.getHostInfo().getId() : -1;
+        fetchDirectory(currentLocation, FolderCache.key(hostId, mediaType, currentLocation.file, previews), previews,
+                       cacheMode, shown.isEmpty() ? null : shown);
+    }
+
+    /** Back to the file that was at the top of the screen before the refresh */
+    private void restorePlace() {
+        String file = keepFile;
+        keepFile = null;
+        if (file == null || binding == null) return;
+        RecyclerView.LayoutManager lm = binding.list.getLayoutManager();
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        if (!(lm instanceof LinearLayoutManager) || adapter == null) return;
+        List<FileLocation> items = adapter.getFileItemList();
+        for (int i = 0; i < items.size(); i++) {
+            if (file.equals(items.get(i).file)) {
+                ((LinearLayoutManager) lm).scrollToPositionWithOffset(i, keepOffset);
+                return;
+            }
+        }
     }
 
     private void loadContents(boolean forceRefresh) {
@@ -693,7 +751,10 @@ public class MediaFileListFragment extends AbstractListFragment {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.action_refresh_pictures) {
+        if (id == R.id.action_refresh_folder) {
+            refreshKeepingPlace();
+            return true;
+        } else if (id == R.id.action_refresh_pictures) {
             // Kodi's library views mix folders, so for those only the phone's copies are dropped
             String folder = currentLocation != null && !isVirtualFolder(currentLocation.file) ? currentLocation.file : null;
             showRefreshAnimation();
@@ -1091,6 +1152,7 @@ public class MediaFileListFragment extends AbstractListFragment {
     private void browseDirectory(final FileLocation dir, boolean forceRefresh) {
         // Another folder: the ticks were for this one
         if (currentLocation == null || dir.file == null || !dir.file.equals(currentLocation.file)) endSelection();
+        keepFile = null;  // a place kept for a refresh isn't wanted when browsing
         requestedLocation = dir;
         final String previews = Settings.getFilePreviews(requireContext());
         final String cacheMode = Settings.getFolderCache(requireContext());
@@ -1152,8 +1214,12 @@ public class MediaFileListFragment extends AbstractListFragment {
             FolderCache.put(requireContext(), cacheKey, items);
         }
         // Nothing changed since the cached listing: leave the list (and scroll position) alone
-        if (shownFromCache != null && FolderCache.sameContent(shownFromCache, items)) return;
+        if (shownFromCache != null && FolderCache.sameContent(shownFromCache, items)) {
+            keepFile = null;
+            return;
+        }
         showDirectory(dir, items, shownFromCache == null);
+        restorePlace();
     }
 
     /**
