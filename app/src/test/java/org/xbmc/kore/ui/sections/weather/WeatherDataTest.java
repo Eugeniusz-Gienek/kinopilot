@@ -127,7 +127,20 @@ public class WeatherDataTest {
             assertFalse(w.hasData());
             assertFalse(w.upToDate);
             assertNull(w.location);
+            assertTrue(WeatherData.kodiLabelsBusy(v));
         }
+    }
+
+    @Test
+    public void busyOnlyWhileFetching() {
+        Map<String, String> v = empty();
+        v.put("Weather.Temperature", "°C");
+        assertFalse(WeatherData.kodiLabelsBusy(v));
+        // An add-on without a temperature
+        v.put("Weather.Conditions", "Cloudy");
+        assertFalse(WeatherData.kodiLabelsBusy(v));
+        v.put("Weather.Temperature", "5°C");
+        assertFalse(WeatherData.kodiLabelsBusy(v));
     }
 
     @Test

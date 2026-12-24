@@ -184,6 +184,12 @@ public final class WeatherData {
         return t != null && DIGIT.matcher(t).find();
     }
 
+    /** Whether Kodi is fetching right now, see above */
+    static boolean kodiLabelsBusy(Map<String, String> v) {
+        String t = get(v, KODI_TEMPERATURE), c = get(v, KODI_CONDITIONS);
+        return t != null && c != null && !kodiLabelsReady(v) && t.startsWith(c);
+    }
+
     /** A bare number gets the given unit, anything else (e.g. "5 °C") is shown as Kodi has it */
     static String temperature(String value, String unit) {
         if (value == null) return null;

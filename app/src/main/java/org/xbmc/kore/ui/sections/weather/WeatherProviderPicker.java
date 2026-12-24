@@ -45,6 +45,7 @@ import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.utils.ArtLoader;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -93,6 +94,9 @@ public final class WeatherProviderPicker {
      * switch the rest of a change (like switching the add-on back on) would reach the other Kodi
      */
     @Nullable private final HostConnection connection;
+    private final int hostId;
+    /** Counts the changes per host: if there's a newer one, one that still waits for Kodi is dropped */
+    private static final Map<Integer, Integer> changes = new HashMap<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** A weather add-on installed on Kodi */
@@ -113,6 +117,7 @@ public final class WeatherProviderPicker {
         this.appContext = fragment.requireContext().getApplicationContext();
         this.onChanged = onChanged;
         HostInfo hostInfo = HostManager.getInstance(appContext).getHostInfo();
+        this.hostId = hostInfo == null ? -1 : hostInfo.getId();
         this.connection = hostInfo == null ? null : new HostConnection(hostInfo);
         // HTTP keeps no socket open, so there's nothing to close afterwards
         if (connection != null) connection.setProtocol(HostConnection.PROTOCOL_HTTP);
@@ -227,6 +232,7 @@ public final class WeatherProviderPicker {
     }
 
     private void choose(final Provider p, @Nullable String currentId) {
+        if (!alive()) return;
         if (p.id.equals(currentId) && p.enabled) {
             say(appContext.getString(R.string.weather_provider_same, p.name));
             return;
@@ -250,7 +256,7 @@ public final class WeatherProviderPicker {
         final Value notSwitched =
                 description -> say(appContext.getString(R.string.weather_provider_error, p.name, description));
         // What Kodi shows now, to tell the new add-on's answer from the old weather
-        snapshot(before -> rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON)
+        snapshotWhenIdle(before -> rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON)
                                                                    .param("value", p.id), new Answer() {
             @Override
             public void ok(JsonNode result) {
@@ -277,6 +283,7 @@ public final class WeatherProviderPicker {
     // Location
 
     private void loadLocations() {
+        if (!alive()) return;
         new XBMC.GetInfoLabels(PROP_LOCATIONS, "Weather.plugin").execute(
                 connection, new ApiCallback<Map<String, String>>() {
                     @Override
@@ -360,9 +367,10 @@ public final class WeatherProviderPicker {
     }
 
     private void setLocation(final int number, final String name) {
+        if (!alive()) return;
         final Value notSaved = description -> say(appContext.getString(R.string.weather_location_error, description));
-        snapshot(before -> rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_LOCATION)
-                                                                   .param("value", number), new Answer() {
+        snapshotWhenIdle(before -> rpc(new GenericApiMethod("Settings.SetSettingValue")
+                                               .param("setting", SETTING_LOCATION).param("value", number), new Answer() {
             @Override
             public void ok(JsonNode result) {
                 if (!result.asBoolean(false)) {
@@ -450,8 +458,10 @@ public final class WeatherProviderPicker {
     /** What Kodi shows for the weather at one moment, nothing while it's fetching */
     static final class Snapshot {
         final String location, temperature, conditions, updated;
+        final boolean busy;
 
         Snapshot(Map<String, String> v) {
+            busy = WeatherData.kodiLabelsBusy(v);
             boolean ready = WeatherData.kodiLabelsReady(v);
             location = ready ? WeatherData.get(v, WeatherData.KODI_LOCATION) : null;
             // Kodi turns a missing temperature into 0
@@ -494,6 +504,26 @@ public final class WeatherProviderPicker {
     }
 
     /**
+     * Takes the snapshot before a change, once Kodi isn't fetching any more. A fetch that's still running would end
+     * after the change, with the old add-on's or location's weather, and Kodi asks again only half an hour later
+     */
+    private void snapshotWhenIdle(final SnapshotTaken taken, final Value failed) {
+        final int change = changes.merge(hostId, 1, Integer::sum);
+        final int[] left = {WATCH_TRIES};
+        final Runnable[] look = new Runnable[1];
+        look[0] = () -> snapshot(now -> {
+            if (change != changes.get(hostId)) return;
+            if (!now.busy || left[0] <= 0) {
+                taken.taken(now);
+                return;
+            }
+            if (left[0]-- == WATCH_TRIES) say(appContext.getString(R.string.weather_fetching));
+            handler.postDelayed(look[0], WATCH_DELAY_MS);
+        }, failed);
+        look[0].run();
+    }
+
+    /**
      * Looks at Kodi's weather every couple of seconds until it differs from before (or was cleared and came back),
      * or until giving up
      */
@@ -521,6 +551,7 @@ public final class WeatherProviderPicker {
 
     /** Opens a Kodi window on the TV, then says which window and folder Kodi shows */
     private void activateWindow(String window, @Nullable String path) {
+        if (!alive()) return;
         GenericApiMethod rpc = new GenericApiMethod("GUI.ActivateWindow").param("window", window);
         if (path != null) rpc.params("parameters", path);
         rpc(rpc, new Answer() {
@@ -608,8 +639,11 @@ public final class WeatherProviderPicker {
         });
     }
 
+    /** Whether the screen is still there, and still for the Kodi this was opened for */
     private boolean alive() {
-        return fragment.isAdded() && fragment.getView() != null;
+        if (!fragment.isAdded() || fragment.getView() == null) return false;
+        HostInfo current = HostManager.getInstance(appContext).getHostInfo();
+        return current != null && current.getId() == hostId;
     }
 
     private void say(String message) {
