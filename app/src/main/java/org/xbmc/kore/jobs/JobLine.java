@@ -79,9 +79,10 @@ public final class JobLine implements KodiJobs.Listener {
     static CircularProgressIndicatorSpec spec(Context context, int sizeDp) {
         CircularProgressIndicatorSpec spec = new CircularProgressIndicatorSpec(
                 context, null, 0, com.google.android.material.R.style.Widget_Material3_CircularProgressIndicator_ExtraSmall);
-        spec.indicatorSize = dp(context, sizeDp);
-        spec.trackThickness = dp(context, 2);
+        // sizeDp in all, like an icon of that size: the circle and the room around it
         spec.indicatorInset = dp(context, 3);
+        spec.indicatorSize = dp(context, sizeDp - 6);
+        spec.trackThickness = dp(context, 2);
         return spec;
     }
 

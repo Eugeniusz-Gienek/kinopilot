@@ -24,7 +24,7 @@ import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jobs.CastSaving;
 import org.xbmc.kore.jobs.JobLine;
-import org.xbmc.kore.jobs.KodiJobs;
+import org.xbmc.kore.jobs.SaveQueueDialog;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.method.Addons;
 import org.xbmc.kore.jsonrpc.method.Application;
@@ -135,37 +135,42 @@ public class MediaActionsBar extends LinearLayout {
         else CastSaving.removeListener(castListener);
     }
 
-    /** Save to the library shows while a YouTube cast plays (YouTube Cast Receiver), as a progress circle while
-     * the save goes on */
-    private void onCastChanged(@Nullable CastSaving.Cast cast, @Nullable CastSaving.Save save) {
+    /**
+     * Save to the library shows while a YouTube cast plays (YouTube Cast Receiver): a progress circle while this
+     * video is being saved, highlighted while it waits in the queue, a tick when it was saved before
+     */
+    private void onCastChanged(@Nullable CastSaving.Cast cast, @Nullable CastSaving.Queue queue) {
         if (binding == null) return;
         boolean video = PlayerType.GetActivePlayersReturnType.VIDEO.equals(activePlayerType);
         binding.saveCast.setVisibility(video && cast != null ? View.VISIBLE : View.GONE);
-        boolean saving = CastSaving.awaited() || (save != null && save.running());
-        if (saving) {
-            int percent = save != null && save.running() && !"mvget".equals(save.where) ? save.percent : -1;
-            binding.saveCast.setImageDrawable(JobLine.progress(getContext(), percent, 24, saveCircles));
+        if (cast == null) return;
+        CastSaving.Item item = queue == null ? null : queue.find(cast.videoId);
+        if (item != null && item.saving()) {
+            binding.saveCast.setImageDrawable(JobLine.progress(getContext(), item.shownPercent(), 24, saveCircles));
+        } else if (item == null && !TextUtils.isEmpty(cast.savedAs)) {
+            binding.saveCast.setImageResource(R.drawable.ic_round_check_24);
         } else {
             binding.saveCast.setImageResource(R.drawable.ic_round_download_24);
         }
-        binding.saveCast.setHighlight(saving);
+        binding.saveCast.setHighlight(item != null);
     }
 
     private void onSaveCastClicked(Context context) {
         CastSaving.Cast cast = CastSaving.cast();
-        CastSaving.Save save = CastSaving.save();
-        if (CastSaving.awaited() || (save != null && save.running())) {
-            // Already on its way: say how far it is
-            KodiJobs.Job job = KodiJobs.get(KodiJobs.SAVE);
-            if (job != null) Toast.makeText(context, job.text, Toast.LENGTH_LONG).show();
+        if (cast == null) return;
+        CastSaving.Queue queue = CastSaving.queue();
+        if (queue != null && queue.find(cast.videoId) != null) {
+            // Already being saved, or waiting for its turn: the queue says how far it is
+            SaveQueueDialog.show(context);
             return;
         }
-        if (cast == null) return;
+        boolean before = !TextUtils.isEmpty(cast.savedAs);
         new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.cast_save_question)
-                .setMessage(cast.title)
+                .setTitle(before ? R.string.cast_save_again_question : R.string.cast_save_question)
+                .setMessage(before ? cast.savedAs : cast.title)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.cast_save_action, (d, w) -> CastSaving.ask(context, cast))
+                .setPositiveButton(before ? R.string.cast_save_again : R.string.cast_save_action,
+                                   (d, w) -> CastSaving.ask(context, cast, before))
                 .show();
     }
 

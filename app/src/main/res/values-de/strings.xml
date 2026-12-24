@@ -1267,4 +1267,26 @@
         <item quantity="one">%d neuer Titel</item>
         <item quantity="other">%d neue Titel</item>
     </plurals>
+    <string name="cast_queue_title">Speichern in die Bibliothek</string>
+    <string name="cast_queue_now">Wird gerade gespeichert</string>
+    <string name="cast_queue_waiting">Wartend</string>
+    <string name="cast_queue_done">Fertig</string>
+    <string name="cast_queue_empty">Gerade wird nichts gespeichert</string>
+    <string name="cast_queue_stop">Abbrechen</string>
+    <string name="cast_queue_stop_question">Speichern von %1$s abbrechen?</string>
+    <string name="cast_queue_up">Früher</string>
+    <string name="cast_queue_down">Später</string>
+    <string name="cast_queue_remove">Aus der Warteschlange nehmen</string>
+    <string name="cast_queue_duplicate">Schon in der Speicher-Warteschlange</string>
+    <string name="cast_save_again_question">Schon gespeichert. Noch einmal speichern?</string>
+    <string name="cast_save_again">Noch einmal speichern</string>
+    <string name="cast_save_engine">zum Speichern wird das Add-on yt-dlp für YouTube Cast Receiver gebraucht, Kodi bietet an, es zu installieren</string>
+    <plurals name="cast_queue_added">
+        <item quantity="one">In die Warteschlange aufgenommen, %d Video davor</item>
+        <item quantity="other">In die Warteschlange aufgenommen, %d Videos davor</item>
+    </plurals>
+    <plurals name="cast_queue_waiting_count">
+        <item quantity="one">%d wartend</item>
+        <item quantity="other">%d wartend</item>
+    </plurals>
 </resources>

@@ -1273,4 +1273,30 @@
         <item quantity="many">%d нових пісень</item>
         <item quantity="other">%d нової пісні</item>
     </plurals>
+    <string name="cast_queue_title">Збереження в бібліотеку</string>
+    <string name="cast_queue_now">Зараз зберігається</string>
+    <string name="cast_queue_waiting">У черзі</string>
+    <string name="cast_queue_done">Завершені</string>
+    <string name="cast_queue_empty">Зараз нічого не зберігається</string>
+    <string name="cast_queue_stop">Зупинити</string>
+    <string name="cast_queue_stop_question">Зупинити збереження %1$s?</string>
+    <string name="cast_queue_up">Раніше</string>
+    <string name="cast_queue_down">Пізніше</string>
+    <string name="cast_queue_remove">Прибрати з черги</string>
+    <string name="cast_queue_duplicate">Уже в черзі збереження</string>
+    <string name="cast_save_again_question">Уже збережено. Зберегти ще раз?</string>
+    <string name="cast_save_again">Зберегти ще раз</string>
+    <string name="cast_save_engine">для збереження потрібен додаток yt-dlp для YouTube Cast Receiver, Kodi пропонує його встановити</string>
+    <plurals name="cast_queue_added">
+        <item quantity="one">Додано до черги збереження (перед ним: %d)</item>
+        <item quantity="few">Додано до черги збереження (перед ним: %d)</item>
+        <item quantity="many">Додано до черги збереження (перед ним: %d)</item>
+        <item quantity="other">Додано до черги збереження (перед ним: %d)</item>
+    </plurals>
+    <plurals name="cast_queue_waiting_count">
+        <item quantity="one">у черзі: %d</item>
+        <item quantity="few">у черзі: %d</item>
+        <item quantity="many">у черзі: %d</item>
+        <item quantity="other">у черзі: %d</item>
+    </plurals>
 </resources>

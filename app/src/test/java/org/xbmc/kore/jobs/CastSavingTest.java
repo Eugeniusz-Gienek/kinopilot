@@ -29,57 +29,61 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
-import java.util.HashMap;
-import java.util.Map;
-
-/** How a save reported by YouTube Cast Receiver (Window(Home).Property(ytcast.save.*)) reads in the toolbar */
+/** YouTube Cast Receiver's saving queue (Window(Home).Property(ytcast.save.queue)) and how it reads here */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 28)
 public class CastSavingTest {
     private final Context context = ApplicationProvider.getApplicationContext();
 
-    private static CastSaving.Save save(String... pairs) {
-        Map<String, String> values = new HashMap<>();
-        for (String name : CastSaving.SAVE_NAMES) values.put(name, "");
-        for (int i = 0; i < pairs.length; i += 2) values.put(pairs[i], pairs[i + 1]);
-        return new CastSaving.Save(values);
+    private static final String QUEUE = "{\"jobs\":["
+            + "{\"id\":3,\"video_id\":\"H46CY5RgVCU\",\"title\":\"TARJA - Last Christmas\",\"state\":\"saving\","
+            + "\"where\":\"box\",\"step\":\"video\",\"percent\":45},"
+            + "{\"id\":4,\"video_id\":\"aaaaaaaaaaa\",\"title\":\"Nemo\",\"state\":\"waiting\",\"where\":\"box\"},"
+            + "{\"id\":5,\"video_id\":\"bbbbbbbbbbb\",\"title\":\"Élan\",\"state\":\"waiting\",\"where\":\"box\"}],"
+            + "\"done\":["
+            + "{\"id\":2,\"video_id\":\"dlrQFzLneY4\",\"title\":\"TARJA - Dark Christmas\",\"state\":\"done\","
+            + "\"where\":\"box\",\"file\":\"TARJA - Dark Christmas\",\"sure\":true,\"in_library\":true,\"at\":1766600000},"
+            + "{\"id\":1,\"video_id\":\"ccccccccccc\",\"title\":\"X\",\"state\":\"failed\",\"where\":\"box\","
+            + "\"kind\":\"space\",\"message\":\"Not enough free space\",\"at\":1766500000}]}";
+
+    @Test
+    public void queue() {
+        CastSaving.Queue queue = CastSaving.Queue.parse(QUEUE);
+        assertEquals(3, queue.jobs.size());
+        CastSaving.Item running = queue.running();
+        assertEquals(3, running.id);
+        assertTrue(running.saving());
+        assertEquals(45, running.shownPercent());
+        assertEquals(2, queue.waitingCount());
+        assertEquals(2, queue.ahead(queue.find("bbbbbbbbbbb")));
+        assertNull(queue.find("dlrQFzLneY4"));  // finished: not in the queue any more
+        assertTrue(queue.worthShowing(System.currentTimeMillis()));
+        CastSaving.Queue idle = CastSaving.Queue.parse(QUEUE.replaceAll("\\{\"jobs\":\\[.*\\],\"done\"", "{\"jobs\":[],\"done\""));
+        assertTrue(idle.jobs.isEmpty());
+        assertTrue(idle.worthShowing(1766600000L * 1000 + 60000));  // a minute after the last one finished
+        assertFalse(idle.worthShowing(1766600000L * 1000 + CastSaving.RECENT_MS + 1000));
+        assertNull(CastSaving.Queue.parse("not json"));
     }
 
     @Test
-    public void steps() {
-        CastSaving.Save video = save("serial", "3", "state", "progress", "step", "video", "where", "box",
-                                     "percent", "45", "title", "TARJA - Last Christmas");
-        assertTrue(video.running());
-        assertEquals(3, video.serial);
-        assertEquals("Saving “TARJA - Last Christmas”: downloading the video 45%",
-                     CastSaving.runningText(context, video));
-        CastSaving.Save library = save("state", "progress", "step", "library", "where", "box",
-                                       "title", "TARJA - Last Christmas");
-        assertEquals(-1, library.percent);
-        assertEquals("Saving “TARJA - Last Christmas”: adding it to Kodi's library",
-                     CastSaving.runningText(context, library));
-        CastSaving.Save mvget = save("state", "progress", "step", "converting 40%", "where", "mvget",
-                                     "percent", "", "title", "X");
-        assertEquals("Saving “X”: mvget: converting 40%", CastSaving.runningText(context, mvget));
-    }
-
-    @Test
-    public void results() {
-        assertEquals("Saved to the library: TARJA - Last Christmas", CastSaving.resultText(context,
-                save("state", "done", "result", "TARJA - Last Christmas", "sure", "true", "in_library", "true")));
-        assertEquals("Saved, have a look at its details: TARJA - Last Christmas", CastSaving.resultText(context,
-                save("state", "done", "result", "TARJA - Last Christmas", "sure", "false", "in_library", "true")));
-        CastSaving.Save outside = save("state", "done", "result", "TARJA - Last Christmas", "sure", "true",
-                                       "in_library", "false");
+    public void texts() {
+        CastSaving.Queue queue = CastSaving.Queue.parse(QUEUE);
+        assertEquals("Saving “TARJA - Last Christmas”: downloading the video 45% · 2 waiting",
+                     CastSaving.runningText(context, queue.running(), queue.waitingCount()));
+        CastSaving.Item done = queue.done.get(0);
+        assertFalse(done.problem());
+        assertEquals("Saved to the library: TARJA - Dark Christmas", CastSaving.resultText(context, done));
+        CastSaving.Item failed = queue.done.get(1);
+        assertTrue(failed.problem());
+        assertEquals("Couldn't save the video: Not enough free space", CastSaving.resultText(context, failed));
+        CastSaving.Item mvget = CastSaving.Queue.parse("{\"jobs\":[{\"id\":9,\"title\":\"X\",\"state\":\"saving\","
+                + "\"where\":\"mvget\",\"step\":\"converting\",\"percent\":40}],\"done\":[]}").running();
+        assertEquals(-1, mvget.shownPercent());
+        assertEquals("Saving “X”: mvget: converting", CastSaving.runningText(context, mvget, 0));
+        CastSaving.Item outside = CastSaving.Queue.parse("{\"jobs\":[],\"done\":[{\"id\":7,\"title\":\"X\","
+                + "\"state\":\"done\",\"file\":\"TARJA - Last Christmas\",\"sure\":true,\"in_library\":false}]}").done.get(0);
         assertEquals(Boolean.FALSE, outside.inLibrary);
+        assertTrue(outside.problem());
         assertTrue(CastSaving.resultText(context, outside).startsWith("Saved as TARJA - Last Christmas, but Kodi"));
-        assertNull(save("state", "done").inLibrary);
-        assertEquals("Have a look at the TV: needs the add-on", CastSaving.resultText(context,
-                save("state", "failed", "kind", "engine", "message", "needs the add-on")));
-        assertEquals("Couldn't save the video: Not enough free space", CastSaving.resultText(context,
-                save("state", "failed", "kind", "space", "message", "Not enough free space")));
-        assertEquals("Nothing cast is playing on Kodi right now", CastSaving.resultText(context,
-                save("state", "failed", "kind", "nothing")));
-        assertFalse(save("state", "cancelled").running());
     }
 }

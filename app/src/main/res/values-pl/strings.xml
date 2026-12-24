@@ -1300,4 +1300,30 @@
         <item quantity="many">%d nowych utworów</item>
         <item quantity="other">%d nowego utworu</item>
     </plurals>
+    <string name="cast_queue_title">Zapisywanie w bibliotece</string>
+    <string name="cast_queue_now">Teraz zapisywany</string>
+    <string name="cast_queue_waiting">W kolejce</string>
+    <string name="cast_queue_done">Zakończone</string>
+    <string name="cast_queue_empty">Teraz nic nie jest zapisywane</string>
+    <string name="cast_queue_stop">Przerwij</string>
+    <string name="cast_queue_stop_question">Przerwać zapisywanie %1$s?</string>
+    <string name="cast_queue_up">Wcześniej</string>
+    <string name="cast_queue_down">Później</string>
+    <string name="cast_queue_remove">Usuń z kolejki</string>
+    <string name="cast_queue_duplicate">Już jest w kolejce zapisywania</string>
+    <string name="cast_save_again_question">Już zapisany. Zapisać jeszcze raz?</string>
+    <string name="cast_save_again">Zapisz jeszcze raz</string>
+    <string name="cast_save_engine">do zapisywania potrzebny jest dodatek yt-dlp dla YouTube Cast Receiver, Kodi proponuje jego instalację</string>
+    <plurals name="cast_queue_added">
+        <item quantity="one">Dodano do kolejki zapisywania (przed nim: %d)</item>
+        <item quantity="few">Dodano do kolejki zapisywania (przed nim: %d)</item>
+        <item quantity="many">Dodano do kolejki zapisywania (przed nim: %d)</item>
+        <item quantity="other">Dodano do kolejki zapisywania (przed nim: %d)</item>
+    </plurals>
+    <plurals name="cast_queue_waiting_count">
+        <item quantity="one">w kolejce: %d</item>
+        <item quantity="few">w kolejce: %d</item>
+        <item quantity="many">w kolejce: %d</item>
+        <item quantity="other">w kolejce: %d</item>
+    </plurals>
 </resources>

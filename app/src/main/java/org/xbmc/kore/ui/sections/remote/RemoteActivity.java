@@ -229,6 +229,7 @@ public class RemoteActivity
         // Kodi's sound on the phone: the menu follows it; and if it ended with the app gone, the TV gets it back
         org.xbmc.kore.phoneaudio.PhoneAudio.addListener(phoneAudioListener);
         org.xbmc.kore.phoneaudio.PhoneAudio.restoreIfLeftOver(this);
+        org.xbmc.kore.jobs.CastSaving.addListener(this, saveQueueListener);
 
         // Check whether we should keep the remote activity above the lockscreen
         boolean keepAboveLockscreen = PreferenceManager
@@ -331,8 +332,36 @@ public class RemoteActivity
     public void onPause() {
         super.onPause();
         org.xbmc.kore.phoneaudio.PhoneAudio.removeListener(phoneAudioListener);
+        org.xbmc.kore.jobs.CastSaving.removeListener(saveQueueListener);
         if (hostConnectionObserver != null) hostConnectionObserver.unregisterPlayerObserver(this);
         hostConnectionObserver = null;
+    }
+
+    // YouTube Cast Receiver's saving queue, by the headphones: while saves run or wait, and for a while after
+    private MenuItem saveQueueItem;
+    private boolean saveQueueShown;
+    private final android.graphics.drawable.Drawable[] saveQueueCircles = new android.graphics.drawable.Drawable[2];
+    private final org.xbmc.kore.jobs.CastSaving.Listener saveQueueListener = (cast, queue) -> {
+        boolean show = queue != null && queue.worthShowing(java.lang.System.currentTimeMillis());
+        if (show != saveQueueShown) {
+            saveQueueShown = show;
+            invalidateOptionsMenu();
+        } else {
+            showSaveQueue();
+        }
+    };
+
+    private void showSaveQueue() {
+        if (saveQueueItem == null) return;
+        saveQueueItem.setVisible(saveQueueShown);
+        org.xbmc.kore.jobs.CastSaving.Queue queue = org.xbmc.kore.jobs.CastSaving.queue();
+        org.xbmc.kore.jobs.CastSaving.Item running = queue == null ? null : queue.running();
+        if (running != null) {
+            saveQueueItem.setIcon(org.xbmc.kore.jobs.JobLine.progress(this, running.shownPercent(), 24,
+                                                                       saveQueueCircles));
+        } else {
+            saveQueueItem.setIcon(R.drawable.ic_round_queue_24);
+        }
     }
 
     private final org.xbmc.kore.phoneaudio.PhoneAudio.Listener phoneAudioListener = state -> {
@@ -348,6 +377,8 @@ public class RemoteActivity
             // Otherwise, let the drawer decide what to show in the action bar.
             getMenuInflater().inflate(R.menu.remote, menu);
             setUpPendingShareButton(menu);
+            saveQueueItem = menu.findItem(R.id.action_save_queue);
+            showSaveQueue();
             // Kodi's sound on the phone: the headphones in the toolbar, dimmed while it's off
             MenuItem panel = menu.findItem(R.id.action_phone_audio_panel);
             if (panel != null && panel.getIcon() != null) {
@@ -363,6 +394,9 @@ public class RemoteActivity
         int itemId = item.getItemId();
         if (itemId == R.id.action_phone_audio_panel) {
             org.xbmc.kore.phoneaudio.PhoneAudioDialog.show(this);
+            return true;
+        } else if (itemId == R.id.action_save_queue) {
+            org.xbmc.kore.jobs.SaveQueueDialog.show(this);
             return true;
         } else if (itemId == R.id.action_continue_on_phone) {
             org.xbmc.kore.player.Handoff.toPhone(this);

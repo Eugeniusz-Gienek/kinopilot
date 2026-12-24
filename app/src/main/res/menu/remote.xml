@@ -73,6 +73,15 @@
                 app:showAsAction="never"/>
         </menu>
     </item>
+    <!-- YouTube Cast Receiver's saving queue: shown from code while it has something to show -->
+    <item
+        android:id="@+id/action_save_queue"
+        android:icon="@drawable/ic_round_queue_24"
+        android:title="@string/cast_queue_title"
+        android:orderInCategory="1"
+        android:visible="false"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always"/>
     <!-- Kodi's sound on this phone: its window (start, setup, controls) -->
     <item
         android:id="@+id/action_phone_audio_panel"

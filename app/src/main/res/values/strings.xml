@@ -1331,4 +1331,26 @@
         <item quantity="one">%d new song</item>
         <item quantity="other">%d new songs</item>
     </plurals>
+    <string name="cast_queue_title">Saving to the library</string>
+    <string name="cast_queue_now">Saving now</string>
+    <string name="cast_queue_waiting">Waiting</string>
+    <string name="cast_queue_done">Finished</string>
+    <string name="cast_queue_empty">Nothing is being saved right now</string>
+    <string name="cast_queue_stop">Stop</string>
+    <string name="cast_queue_stop_question">Stop saving %1$s?</string>
+    <string name="cast_queue_up">Earlier</string>
+    <string name="cast_queue_down">Later</string>
+    <string name="cast_queue_remove">Take off the queue</string>
+    <string name="cast_queue_duplicate">Already in the saving queue</string>
+    <string name="cast_save_again_question">Already saved. Save it again?</string>
+    <string name="cast_save_again">Save again</string>
+    <string name="cast_save_engine">saving needs the yt-dlp add-on for YouTube Cast Receiver, which Kodi offers to install</string>
+    <plurals name="cast_queue_added">
+        <item quantity="one">Added to the saving queue, %d save before it</item>
+        <item quantity="other">Added to the saving queue, %d saves before it</item>
+    </plurals>
+    <plurals name="cast_queue_waiting_count">
+        <item quantity="one">%d waiting</item>
+        <item quantity="other">%d waiting</item>
+    </plurals>
 </resources>
