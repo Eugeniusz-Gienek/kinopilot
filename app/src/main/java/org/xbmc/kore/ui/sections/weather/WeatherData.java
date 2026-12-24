@@ -36,6 +36,7 @@ public final class WeatherData {
     static final String KODI_CONDITIONS = "Weather.Conditions";
 
     private static final Pattern NUMBER = Pattern.compile("-?\\d+([.,]\\d+)?");
+    private static final Pattern DIGIT = Pattern.compile("\\d");
 
     public static final class Hour {
         public String time, date, temperature, outlook, icon, precipitation, wind, humidity, feelsLike;
@@ -56,6 +57,8 @@ public final class WeatherData {
     public Double windDegrees;
     public final List<Hour> hours = new ArrayList<>();
     public final List<Day> days = new ArrayList<>();
+    /** False while Kodi is still fetching, what's here is the previous forecast then */
+    public boolean upToDate;
 
     static String prop(String name) {
         return "Window(Weather).Property(" + name + ")";
@@ -64,7 +67,7 @@ public final class WeatherData {
     private static final String[] CURRENT = {"Condition", "Temperature", "FeelsLike", "Humidity", "Wind",
             "WindDirection", "WindDegree", "UVIndex", "Precipitation", "Pressure", "DewPoint", "Cloudiness",
             "OutlookIcon", "FanartCode", "Location"};
-    private static final String[] GENERAL = {"Location", "Location1", "Updated", "Forecast.Updated",
+    private static final String[] GENERAL = {"Location", "Locations", "Location1", "Updated", "Forecast.Updated",
             "WeatherProvider", "Today.Sunrise", "Today.Sunset", "Forecast.City"};
     private static final String[] HOURLY = {"Time", "ShortDate", "Temperature", "Outlook", "OutlookIcon",
             "FanartCode", "Precipitation", "WindSpeed", "Humidity", "FeelsLike"};
@@ -88,11 +91,16 @@ public final class WeatherData {
 
     public static WeatherData from(Map<String, String> v) {
         WeatherData w = new WeatherData();
-        w.location = first(get(v, prop("Current.Location")), get(v, prop("Location1")), get(v, prop("Location")),
-                           get(v, prop("Forecast.City")), get(v, KODI_LOCATION));
-        w.condition = first(get(v, prop("Current.Condition")), get(v, KODI_CONDITIONS));
-        // Kodi's label is converted to Kodi's units; the property is °C by convention (or already has a unit)
-        w.temperature = first(get(v, KODI_TEMPERATURE), temperature(get(v, prop("Current.Temperature")), "°C"));
+        w.upToDate = kodiLabelsReady(v);
+        // Location1 is just the first of the add-on's places, not the one shown, unless there's only one
+        String locations = get(v, prop("Locations"));
+        w.location = first(get(v, prop("Current.Location")), get(v, prop("Location")), get(v, prop("Forecast.City")),
+                           locations == null || locations.equals("1") ? get(v, prop("Location1")) : null);
+        w.condition = get(v, prop("Current.Condition"));
+        // Kodi's label is this property converted to Kodi's units (a missing one becomes 0). The property itself is
+        // °C by convention (or already has a unit)
+        w.temperature = temperature(get(v, prop("Current.Temperature")), "°C");
+        if (w.temperature != null && w.upToDate) w.temperature = get(v, KODI_TEMPERATURE);
         w.feelsLike = temperature(get(v, prop("Current.FeelsLike")), "°C");
         w.humidity = percent(get(v, prop("Current.Humidity")));
         w.wind = get(v, prop("Current.Wind"));
@@ -165,6 +173,15 @@ public final class WeatherData {
     /** Whether Kodi has any weather to show (a weather add-on is set up and has fetched something) */
     public boolean hasData() {
         return condition != null || temperature != null || !hours.isEmpty() || !days.isEmpty();
+    }
+
+    /**
+     * Whether Kodi's own labels hold weather. While fetching, Kodi answers all of them with a translated "Busy", and
+     * always adds the unit to the temperature: "Busy°C", or just "°C" without any weather
+     */
+    static boolean kodiLabelsReady(Map<String, String> v) {
+        String t = get(v, KODI_TEMPERATURE);
+        return t != null && DIGIT.matcher(t).find();
     }
 
     /** A bare number gets the given unit, anything else (e.g. "5 °C") is shown as Kodi has it */

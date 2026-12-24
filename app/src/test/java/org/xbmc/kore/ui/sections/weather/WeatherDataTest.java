@@ -116,6 +116,73 @@ public class WeatherDataTest {
     }
 
     @Test
+    public void busyKodiIsNotWeather() {
+        // What Kodi answers while fetching the first forecast, in English and in Polish
+        for (String busy : new String[]{"Busy", "Zajęty"}) {
+            Map<String, String> v = empty();
+            v.put("Weather.Location", busy);
+            v.put("Weather.Conditions", busy);
+            v.put("Weather.Temperature", busy + "°C");
+            WeatherData w = WeatherData.from(v);
+            assertFalse(w.hasData());
+            assertFalse(w.upToDate);
+            assertNull(w.location);
+        }
+    }
+
+    @Test
+    public void unitOnlyIsNotWeather() {
+        // Without a weather add-on Kodi still adds the unit
+        Map<String, String> v = empty();
+        v.put("Weather.Temperature", "°C");
+        assertFalse(WeatherData.from(v).hasData());
+        // An add-on that delivered nothing: Kodi makes 0 of the missing temperature
+        v.put("Weather.Temperature", "0°C");
+        assertFalse(WeatherData.from(v).hasData());
+    }
+
+    @Test
+    public void keepsPreviousForecastWhileKodiFetches() {
+        Map<String, String> v = empty();
+        v.put("Weather.Conditions", "Busy");
+        v.put("Weather.Temperature", "Busy°F");
+        v.put(WeatherData.prop("Current.Condition"), "Cloudy");
+        v.put(WeatherData.prop("Current.Temperature"), "5");
+        WeatherData w = WeatherData.from(v);
+        assertTrue(w.hasData());
+        assertFalse(w.upToDate);
+        assertEquals("Cloudy", w.condition);
+        assertEquals("5°C", w.temperature);
+        // Done: the temperature in Kodi's units
+        v.put("Weather.Temperature", "41°F");
+        w = WeatherData.from(v);
+        assertTrue(w.upToDate);
+        assertEquals("41°F", w.temperature);
+    }
+
+    @Test
+    public void locationIsTheOneShown() {
+        Map<String, String> v = empty();
+        v.put(WeatherData.prop("Locations"), "2");
+        v.put(WeatherData.prop("Location1"), "City A");
+        v.put(WeatherData.prop("Location2"), "City B");
+        // The add-on doesn't say which one it is
+        assertNull(WeatherData.from(v).location);
+        v.put(WeatherData.prop("Forecast.City"), "City B");
+        assertEquals("City B", WeatherData.from(v).location);
+        v.put(WeatherData.prop("Current.Location"), "City B centre");
+        assertEquals("City B centre", WeatherData.from(v).location);
+    }
+
+    @Test
+    public void onlyLocationNeedsNoCurrentLocation() {
+        Map<String, String> v = empty();
+        v.put(WeatherData.prop("Locations"), "1");
+        v.put(WeatherData.prop("Location1"), "City A");
+        assertEquals("City A", WeatherData.from(v).location);
+    }
+
+    @Test
     public void iconCodes() {
         assertEquals("☀️", WeatherIcons.emoji("32.png"));
         assertEquals("⛅", WeatherIcons.emoji("resource://resource.images.weathericons.default/30.png"));

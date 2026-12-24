@@ -37,6 +37,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostConnection;
+import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
@@ -44,7 +45,6 @@ import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.utils.ArtLoader;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,17 +74,25 @@ public final class WeatherProviderPicker {
 
     static final String PROP_LOCATIONS = "Window(Weather).Property(Locations)";
     static final String PROP_UPDATED = "Window(Weather).Property(Updated)";
+    private static final String PROP_TEMPERATURE = "Window(Weather).Property(Current.Temperature)";
 
     /** How long to watch for the add-on's answer after a change */
     private static final int WATCH_TRIES = 15;
     private static final long WATCH_DELAY_MS = 2000;
     /** Gap between switching the add-on setting off and on again, so Kodi's first refresh is over */
     private static final long REAPPLY_GAP_MS = 2000;
+    /** Without switching it back on, Kodi would be left without a weather add-on */
+    private static final int SWITCH_BACK_TRIES = 5;
     private static final long WINDOW_CHECK_DELAY_MS = 1500;
 
     private final Fragment fragment;
     private final Context appContext;
     @Nullable private final Runnable onChanged;
+    /**
+     * Its own connection to the Kodi it was opened for. The shared one follows the host chosen in the app, so after a
+     * switch the rest of a change (like switching the add-on back on) would reach the other Kodi
+     */
+    @Nullable private final HostConnection connection;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** A weather add-on installed on Kodi */
@@ -104,6 +112,10 @@ public final class WeatherProviderPicker {
         this.fragment = fragment;
         this.appContext = fragment.requireContext().getApplicationContext();
         this.onChanged = onChanged;
+        HostInfo hostInfo = HostManager.getInstance(appContext).getHostInfo();
+        this.connection = hostInfo == null ? null : new HostConnection(hostInfo);
+        // HTTP keeps no socket open, so there's nothing to close afterwards
+        if (connection != null) connection.setProtocol(HostConnection.PROTOCOL_HTTP);
     }
 
     /**
@@ -235,6 +247,8 @@ public final class WeatherProviderPicker {
     }
 
     private void setProvider(final Provider p) {
+        final Value notSwitched =
+                description -> say(appContext.getString(R.string.weather_provider_error, p.name, description));
         // What Kodi shows now, to tell the new add-on's answer from the old weather
         snapshot(before -> rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON)
                                                                    .param("value", p.id), new Answer() {
@@ -255,10 +269,8 @@ public final class WeatherProviderPicker {
             }
 
             @Override
-            public void failed(String description) {
-                say(appContext.getString(R.string.weather_provider_error, p.name, description));
-            }
-        }));
+            public void failed(String description) { notSwitched.value(description); }
+        }), notSwitched);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -266,7 +278,7 @@ public final class WeatherProviderPicker {
 
     private void loadLocations() {
         new XBMC.GetInfoLabels(PROP_LOCATIONS, "Weather.plugin").execute(
-                connection(), new ApiCallback<Map<String, String>>() {
+                connection, new ApiCallback<Map<String, String>>() {
                     @Override
                     public void onSuccess(Map<String, String> result) {
                         if (!alive()) return;
@@ -298,7 +310,7 @@ public final class WeatherProviderPicker {
     private void loadLocationNames(final int count) {
         String[] labels = new String[count];
         for (int i = 0; i < count; i++) labels[i] = locationLabel(i + 1);
-        new XBMC.GetInfoLabels(labels).execute(connection(), new ApiCallback<Map<String, String>>() {
+        new XBMC.GetInfoLabels(labels).execute(connection, new ApiCallback<Map<String, String>>() {
             @Override
             public void onSuccess(final Map<String, String> result) {
                 if (!alive()) return;
@@ -348,6 +360,7 @@ public final class WeatherProviderPicker {
     }
 
     private void setLocation(final int number, final String name) {
+        final Value notSaved = description -> say(appContext.getString(R.string.weather_location_error, description));
         snapshot(before -> rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_LOCATION)
                                                                    .param("value", number), new Answer() {
             @Override
@@ -363,10 +376,8 @@ public final class WeatherProviderPicker {
             }
 
             @Override
-            public void failed(String description) {
-                say(appContext.getString(R.string.weather_location_error, description));
-            }
-        }));
+            public void failed(String description) { notSaved.value(description); }
+        }), notSaved);
     }
 
     /**
@@ -379,35 +390,53 @@ public final class WeatherProviderPicker {
                 then.run();
                 return;
             }
+            // Also after an error: Kodi may have switched it off and only the answer got lost
+            final Runnable switchBack = () -> handler.postDelayed(() -> switchBackTo(id, SWITCH_BACK_TRIES, then),
+                                                                  REAPPLY_GAP_MS);
             rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON).param("value", ""),
                 new Answer() {
                     @Override
-                    public void ok(JsonNode result) {
-                        handler.postDelayed(() -> switchBackTo(id, true, then), REAPPLY_GAP_MS);
-                    }
+                    public void ok(JsonNode result) { switchBack.run(); }
 
                     @Override
-                    public void failed(String description) {
-                        // Still the same add-on, the location is saved for its next update
-                        then.run();
-                    }
+                    public void failed(String description) { switchBack.run(); }
                 });
         });
     }
 
-    private void switchBackTo(final String id, final boolean retry, final Runnable then) {
-        rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON).param("value", id), new Answer() {
+    private void switchBackTo(final String id, final int triesLeft, final Runnable then) {
+        final Value retryOrSay = description -> {
+            if (triesLeft > 1) {
+                handler.postDelayed(() -> switchBackTo(id, triesLeft - 1, then), REAPPLY_GAP_MS);
+            } else {
+                say(appContext.getString(R.string.weather_reapply_error, id, description));
+            }
+        };
+        rpc(new GenericApiMethod("Settings.GetSettingValue").param("setting", SETTING_ADDON), new Answer() {
             @Override
-            public void ok(JsonNode result) { then.run(); }
+            public void ok(JsonNode current) {
+                if (!current.path("value").asText("").isEmpty()) {
+                    // Never switched off, or chosen meanwhile (here, on the TV or on another phone): that one stays.
+                    // Only a choice in the instant between this answer and the change below is missed, Kodi has no
+                    // way to do both at once
+                    then.run();
+                    return;
+                }
+                rpc(new GenericApiMethod("Settings.SetSettingValue").param("setting", SETTING_ADDON)
+                                                                    .param("value", id), new Answer() {
+                    @Override
+                    public void ok(JsonNode result) {
+                        if (result.asBoolean(false)) then.run();
+                        else retryOrSay.value(result.toString());
+                    }
+
+                    @Override
+                    public void failed(String description) { retryOrSay.value(description); }
+                });
+            }
 
             @Override
-            public void failed(String description) {
-                if (retry) {
-                    handler.postDelayed(() -> switchBackTo(id, false, then), REAPPLY_GAP_MS);
-                } else {
-                    say(appContext.getString(R.string.weather_reapply_error, id, description));
-                }
-            }
+            public void failed(String description) { retryOrSay.value(description); }
         });
     }
 
@@ -418,14 +447,17 @@ public final class WeatherProviderPicker {
     // ---------------------------------------------------------------------------------------------------------------
     // Watching for the add-on's answer
 
-    /** What Kodi shows for the weather at one moment */
+    /** What Kodi shows for the weather at one moment, nothing while it's fetching */
     static final class Snapshot {
         final String location, temperature, conditions, updated;
 
         Snapshot(Map<String, String> v) {
-            location = v.get(WeatherData.KODI_LOCATION);
-            temperature = v.get(WeatherData.KODI_TEMPERATURE);
-            conditions = v.get(WeatherData.KODI_CONDITIONS);
+            boolean ready = WeatherData.kodiLabelsReady(v);
+            location = ready ? WeatherData.get(v, WeatherData.KODI_LOCATION) : null;
+            // Kodi turns a missing temperature into 0
+            temperature = ready && WeatherData.get(v, PROP_TEMPERATURE) != null
+                          ? WeatherData.get(v, WeatherData.KODI_TEMPERATURE) : null;
+            conditions = ready ? WeatherData.get(v, WeatherData.KODI_CONDITIONS) : null;
             updated = v.get(PROP_UPDATED);
         }
 
@@ -444,20 +476,20 @@ public final class WeatherProviderPicker {
     }
 
     private interface SnapshotTaken { void taken(Snapshot snapshot); }
-    private interface Watched { void done(Snapshot now, boolean fresh); }
+    /** There's always a snapshot if it's fresh */
+    private interface Watched { void done(@Nullable Snapshot now, boolean fresh); }
 
-    private void snapshot(final SnapshotTaken taken) {
+    /** @param failed Called instead if Kodi didn't answer, which says nothing about its weather */
+    private void snapshot(final SnapshotTaken taken, final Value failed) {
         // Asking for Weather.* labels also makes Kodi start a pending fetch
         new XBMC.GetInfoLabels(WeatherData.KODI_LOCATION, WeatherData.KODI_TEMPERATURE,
-                                          WeatherData.KODI_CONDITIONS, PROP_UPDATED)
-                .execute(connection(), new ApiCallback<Map<String, String>>() {
+                                          WeatherData.KODI_CONDITIONS, PROP_TEMPERATURE, PROP_UPDATED)
+                .execute(connection, new ApiCallback<Map<String, String>>() {
                     @Override
                     public void onSuccess(Map<String, String> result) { taken.taken(new Snapshot(result)); }
 
                     @Override
-                    public void onError(int errorCode, String description) {
-                        taken.taken(new Snapshot(new HashMap<>()));
-                    }
+                    public void onError(int errorCode, String description) { failed.value(description); }
                 }, handler);
     }
 
@@ -469,16 +501,18 @@ public final class WeatherProviderPicker {
         final int[] left = {WATCH_TRIES};
         final boolean[] sawEmpty = {false};
         final Runnable[] look = new Runnable[1];
-        look[0] = () -> snapshot(now -> {
-            if (!now.hasWeather()) sawEmpty[0] = true;
-            boolean fresh = now.hasWeather() && (sawEmpty[0] || !now.sameAs(before));
+        final Watched doneOrAgain = (now, fresh) -> {
             if (fresh || --left[0] <= 0) {
                 watched.done(now, fresh);
                 if (onChanged != null && alive()) onChanged.run();
             } else {
                 handler.postDelayed(look[0], WATCH_DELAY_MS);
             }
-        });
+        };
+        look[0] = () -> snapshot(now -> {
+            if (!now.hasWeather()) sawEmpty[0] = true;
+            doneOrAgain.done(now, now.hasWeather() && (sawEmpty[0] || !now.sameAs(before)));
+        }, description -> doneOrAgain.done(null, false));
         handler.postDelayed(look[0], WATCH_DELAY_MS);
     }
 
@@ -504,7 +538,7 @@ public final class WeatherProviderPicker {
 
     private void sayCurrentWindow() {
         new XBMC.GetInfoLabels("System.CurrentWindow", "Container.FolderPath").execute(
-                connection(), new ApiCallback<Map<String, String>>() {
+                connection, new ApiCallback<Map<String, String>>() {
                     @Override
                     public void onSuccess(Map<String, String> result) {
                         List<String> parts = new ArrayList<>();
@@ -534,7 +568,7 @@ public final class WeatherProviderPicker {
     private interface Version { void version(int major); }
 
     private void rpc(GenericApiMethod rpc, final Answer answer) {
-        rpc.execute(connection(), new ApiCallback<JsonNode>() {
+        rpc.execute(connection, new ApiCallback<JsonNode>() {
             @Override
             public void onSuccess(JsonNode result) { answer.ok(result); }
 
@@ -557,19 +591,21 @@ public final class WeatherProviderPicker {
         });
     }
 
-    /** Kodi's major version, 0 if unknown */
+    /** Kodi's major version. How to change the location depends on it, so if Kodi doesn't tell, only that is said */
     private void kodiMajorVersion(final Version version) {
         rpc(new GenericApiMethod("Application.GetProperties").params("properties", "version"), new Answer() {
             @Override
-            public void ok(JsonNode result) { version.version(result.path("version").path("major").asInt(0)); }
+            public void ok(JsonNode result) {
+                int major = result.path("version").path("major").asInt(0);
+                if (major > 0) version.version(major);
+                else failed(result.toString());
+            }
 
             @Override
-            public void failed(String description) { version.version(0); }
+            public void failed(String description) {
+                say(appContext.getString(R.string.weather_locations_error, description));
+            }
         });
-    }
-
-    private HostConnection connection() {
-        return HostManager.getInstance(appContext).getConnection();
     }
 
     private boolean alive() {
@@ -599,7 +635,7 @@ public final class WeatherProviderPicker {
             return;
         }
         new XBMC.GetInfoLabels(PROP_LOCATIONS).execute(
-                connection(), new ApiCallback<Map<String, String>>() {
+                connection, new ApiCallback<Map<String, String>>() {
                     @Override
                     public void onSuccess(Map<String, String> result) {
                         if (parseInt(result.get(PROP_LOCATIONS)) > 1 && alive()) {

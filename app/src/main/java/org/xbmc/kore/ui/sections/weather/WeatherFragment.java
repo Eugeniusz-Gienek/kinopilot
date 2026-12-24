@@ -74,10 +74,14 @@ public class WeatherFragment extends Fragment {
     private LinearLayout details, hourly, daily;
     private int retriesLeft;
     private boolean everShown;
+    /** The host the weather shown is from */
+    private int shownHostId = -1;
 
     /** Kodi 22+; older Kodi only has the add-on's Updated property */
     private static final String KODI_LAST_UPDATED = "Weather.LastUpdated";
     private static final String KODI_IS_FETCHED = "Weather.IsFetched";
+    /** The id of the weather add-on Kodi uses, empty if none */
+    private static final String KODI_PLUGIN = "Weather.plugin";
 
     private enum Status { OK, NO_PROVIDER, NOT_FETCHED }
 
@@ -85,8 +89,8 @@ public class WeatherFragment extends Fragment {
     private ImageView statusThumbnail;
     private TextView statusProvider, statusState, statusUpdated;
     private MaterialButton statusAction;
-    /** Only the latest status lookup gets shown */
-    private int statusLookup;
+    /** Only the latest load and status lookup get shown, and none after onPause */
+    private int currentLoad, statusLookup;
     /** Kodi's language (e.g. "pl_pl"), null until known: Kodi's words are shown as they are until then */
     @Nullable private String kodiLanguage;
     private boolean kodiLanguageAsked;
@@ -115,10 +119,10 @@ public class WeatherFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == MENU_PROVIDER) {
-            WeatherProviderPicker.show(this, () -> load(true));
+            WeatherProviderPicker.show(this, this::reload);
             return true;
         } else if (item.getItemId() == MENU_LOCATION) {
-            WeatherProviderPicker.showLocations(this, () -> load(true));
+            WeatherProviderPicker.showLocations(this, this::reload);
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -150,7 +154,7 @@ public class WeatherFragment extends Fragment {
         statusState = root.findViewById(R.id.weather_status_state);
         statusUpdated = root.findViewById(R.id.weather_status_updated);
         statusAction = root.findViewById(R.id.weather_status_action);
-        statusAction.setOnClickListener(v -> WeatherProviderPicker.show(this, () -> load(true)));
+        statusAction.setOnClickListener(v -> WeatherProviderPicker.show(this, this::reload));
         refresh.setOnRefreshListener(() -> load(true));
         return root;
     }
@@ -165,34 +169,56 @@ public class WeatherFragment extends Fragment {
     public void onPause() {
         super.onPause();
         handler.removeCallbacksAndMessages(null);
+        // Answers still on their way would start it all again
+        currentLoad++;
+        statusLookup++;
+        if (kodiLanguage == null) kodiLanguageAsked = false;
+    }
+
+    /** After a change in the picker, which may finish when this isn't shown any more (onResume loads anyway) */
+    private void reload() {
+        if (isResumed()) load(true);
     }
 
     private void load(boolean userAsked) {
+        final int thisLoad = ++currentLoad;
         if (userAsked) retriesLeft = RETRIES;
         handler.removeCallbacks(periodicRefresh);
         HostManager hostManager = HostManager.getInstance(requireContext());
         if (hostManager.getHostInfo() == null) return;
+        int hostId = hostManager.getHostInfo().getId();
+        if (hostId != shownHostId) {
+            // Coming back after switching hosts: this isn't the other Kodi's weather
+            if (everShown) showMessage(getString(R.string.weather_fetching));
+            everShown = false;
+            shownHostId = hostId;
+            // It may speak another language too
+            kodiLanguage = null;
+            kodiLanguageAsked = false;
+        }
         askKodiLanguage(hostManager);
         if (!everShown) refresh.setRefreshing(true);
         List<String> labels = new ArrayList<>(Arrays.asList(WeatherData.labels()));
         labels.add(KODI_LAST_UPDATED);
+        labels.add(KODI_PLUGIN);
         new XBMC.GetInfoLabels(labels.toArray(new String[0]))
                 .execute(hostManager.getConnection(), new ApiCallback<Map<String, String>>() {
                     @Override
                     public void onSuccess(Map<String, String> result) {
-                        if (!isAdded() || getView() == null) return;
+                        if (thisLoad != currentLoad || !isAdded() || getView() == null) return;
                         WeatherData data = WeatherData.from(result);
+                        boolean complete = data.hasData() && data.upToDate;
+                        if (complete) retriesLeft = RETRIES;
+                        // Kodi may be fetching it right now (asking for Weather.* labels starts that)
+                        boolean retry = !complete && !TextUtils.isEmpty(result.get(KODI_PLUGIN)) && retriesLeft-- > 0;
                         String lastUpdated = result.get(KODI_LAST_UPDATED);
                         String updated = !TextUtils.isEmpty(lastUpdated) ? lastUpdated : data.updated;
                         if (data.hasData()) {
                             refresh.setRefreshing(false);
                             show(data);
                             loadStatus(data, updated);
-                            handler.postDelayed(periodicRefresh, REFRESH_MS);
-                        } else if (retriesLeft-- > 0) {
-                            // Kodi may be fetching it right now (asking for Weather.* labels starts that)
+                        } else if (retry) {
                             if (!everShown) showMessage(getString(R.string.weather_fetching));
-                            handler.postDelayed(() -> load(false), RETRY_DELAY_MS);
                         } else {
                             // Kodi has nothing (any more): the status card says why and offers a fix
                             refresh.setRefreshing(false);
@@ -200,13 +226,15 @@ public class WeatherFragment extends Fragment {
                             showMessage(null);
                             loadStatus(null, null);
                         }
+                        handler.postDelayed(periodicRefresh, retry ? RETRY_DELAY_MS : REFRESH_MS);
                     }
 
                     @Override
                     public void onError(int errorCode, String description) {
-                        if (!isAdded() || getView() == null) return;
+                        if (thisLoad != currentLoad || !isAdded() || getView() == null) return;
                         refresh.setRefreshing(false);
                         if (!everShown) showMessage(getString(R.string.weather_error, description));
+                        handler.postDelayed(periodicRefresh, REFRESH_MS);
                     }
                 }, handler);
     }
@@ -215,18 +243,20 @@ public class WeatherFragment extends Fragment {
     private void askKodiLanguage(HostManager hostManager) {
         if (kodiLanguageAsked) return;
         kodiLanguageAsked = true;
+        final int hostId = shownHostId;
         new GenericApiMethod("Settings.GetSettingValue").param("setting", "locale.language")
                 .execute(hostManager.getConnection(), new ApiCallback<JsonNode>() {
                     @Override
                     public void onSuccess(JsonNode result) {
+                        if (hostId != shownHostId) return;
                         kodiLanguage = WeatherText.kodiLanguage(result.path("value").asText(null));
-                        if (shown != null && kodiLanguage != null && isAdded() && getView() != null) show(shown);
+                        if (everShown && kodiLanguage != null && isAdded() && getView() != null) show(shown);
                     }
 
                     @Override
                     public void onError(int errorCode, String description) {
                         // Asked again with the next refresh
-                        kodiLanguageAsked = false;
+                        if (hostId == shownHostId) kodiLanguageAsked = false;
                     }
                 }, handler);
     }
@@ -291,7 +321,6 @@ public class WeatherFragment extends Fragment {
         empty.setVisibility(View.GONE);
 
         // Current
-        currentCard.setVisibility(View.VISIBLE);
         setOrHide(location, w.location);
         icon.setText(WeatherIcons.emoji(w.icon));
         icon.setVisibility(TextUtils.isEmpty(icon.getText()) ? View.GONE : View.VISIBLE);
@@ -310,6 +339,12 @@ public class WeatherFragment extends Fragment {
         addDetail(R.string.weather_sunrise, WeatherText.withoutSeconds(w.sunrise));
         addDetail(R.string.weather_sunset, WeatherText.withoutSeconds(w.sunset));
         details.setVisibility(details.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        // Some add-ons may only have a forecast
+        boolean hasCurrent = false;
+        for (View v : new View[]{location, icon, temperature, condition, feelsLike, details}) {
+            hasCurrent |= v.getVisibility() == View.VISIBLE;
+        }
+        currentCard.setVisibility(hasCurrent ? View.VISIBLE : View.GONE);
 
         // Hourly
         hourly.removeAllViews();
@@ -382,7 +417,8 @@ public class WeatherFragment extends Fragment {
                             return;
                         }
                         final String[] name = {id}, thumbnail = {null};
-                        final boolean[] fetched = {false};
+                        // If Kodi doesn't answer this one, having data says it too
+                        final boolean[] fetched = {data != null};
                         final int[] left = {2};
                         final Runnable both = () -> {
                             if (--left[0] > 0 || lookup != statusLookup || !isAdded() || getView() == null) return;
