@@ -1,6 +1,7 @@
 package org.xbmc.kore.ui.widgets;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
@@ -10,7 +11,10 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.databinding.MediaActionsBarBinding;
@@ -18,6 +22,9 @@ import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostConnectionObserver;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.jobs.CastSaving;
+import org.xbmc.kore.jobs.JobLine;
+import org.xbmc.kore.jobs.KodiJobs;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.method.Addons;
 import org.xbmc.kore.jsonrpc.method.Application;
@@ -54,6 +61,11 @@ public class MediaActionsBar extends LinearLayout {
     private List<PlayerType.Subtitle> availableSubtitles;
     private List<PlayerType.AudioStream> availableAudioStreams;
 
+    // Save to the library, while a YouTube cast plays through YouTube Cast Receiver (see CastSaving)
+    private final CastSaving.Listener castListener = this::onCastChanged;
+    private final Drawable[] saveCircles = new Drawable[2];
+    private boolean watchingCasts;
+
     public MediaActionsBar(Context context) {
         super(context);
         initializeView(context);
@@ -82,8 +94,10 @@ public class MediaActionsBar extends LinearLayout {
             binding.partyMode.setVisibility(View.GONE);
             binding.audiostreams.setVisibility(View.VISIBLE);
             binding.subtitles.setVisibility(View.VISIBLE);
+            binding.saveCast.setVisibility(CastSaving.cast() != null ? View.VISIBLE : View.GONE);
             binding.overflow.setVisibility(View.VISIBLE);
         } else {
+            binding.saveCast.setVisibility(View.GONE);
             binding.repeat.setVisibility(View.VISIBLE);
             binding.shuffle.setVisibility(View.VISIBLE);
             binding.partyMode.setVisibility(View.VISIBLE);
@@ -95,9 +109,64 @@ public class MediaActionsBar extends LinearLayout {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        watchCasts(getWindowVisibility() == View.VISIBLE);
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        // Kodi is asked about casts only while this bar's screen is in front
+        watchCasts(visibility == View.VISIBLE && isAttachedToWindow());
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        watchCasts(false);
         super.onDetachedFromWindow();
         binding = null;
+    }
+
+    private void watchCasts(boolean watch) {
+        if (watch == watchingCasts) return;
+        watchingCasts = watch;
+        if (watch) CastSaving.addListener(getContext(), castListener);
+        else CastSaving.removeListener(castListener);
+    }
+
+    /** Save to the library shows while a YouTube cast plays (YouTube Cast Receiver), as a progress circle while
+     * the save goes on */
+    private void onCastChanged(@Nullable CastSaving.Cast cast, @Nullable CastSaving.Save save) {
+        if (binding == null) return;
+        boolean video = PlayerType.GetActivePlayersReturnType.VIDEO.equals(activePlayerType);
+        binding.saveCast.setVisibility(video && cast != null ? View.VISIBLE : View.GONE);
+        boolean saving = CastSaving.awaited() || (save != null && save.running());
+        if (saving) {
+            int percent = save != null && save.running() && !"mvget".equals(save.where) ? save.percent : -1;
+            binding.saveCast.setImageDrawable(JobLine.progress(getContext(), percent, 24, saveCircles));
+        } else {
+            binding.saveCast.setImageResource(R.drawable.ic_round_download_24);
+        }
+        binding.saveCast.setHighlight(saving);
+    }
+
+    private void onSaveCastClicked(Context context) {
+        CastSaving.Cast cast = CastSaving.cast();
+        CastSaving.Save save = CastSaving.save();
+        if (CastSaving.awaited() || (save != null && save.running())) {
+            // Already on its way: say how far it is
+            KodiJobs.Job job = KodiJobs.get(KodiJobs.SAVE);
+            if (job != null) Toast.makeText(context, job.text, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (cast == null) return;
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.cast_save_question)
+                .setMessage(cast.title)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.cast_save_action, (d, w) -> CastSaving.ask(context, cast))
+                .show();
     }
 
     /**
@@ -201,7 +270,7 @@ public class MediaActionsBar extends LinearLayout {
         };
 
         UIUtils.hapticOnPress(binding.volumeMute, binding.repeat, binding.shuffle, binding.audiostreams,
-                              binding.subtitles, binding.partyMode, binding.overflow);
+                              binding.subtitles, binding.saveCast, binding.partyMode, binding.overflow);
 
         // Default actions: send to Kodi or show the popupmenu
         binding.volumeLevelIndicator.setOnVolumeChangeListener(volume -> {
@@ -258,6 +327,7 @@ public class MediaActionsBar extends LinearLayout {
                                             subtitles, -1)
                                .show(fragmentManager, null);
         });
+        binding.saveCast.setOnClickListener(v -> onSaveCastClicked(v.getContext()));
         binding.partyMode.setOnClickListener(v -> {
             new Player.SetPartymode(activePlayerId)
                     .execute(connection, forceRefreshCallback, callbackHandler);

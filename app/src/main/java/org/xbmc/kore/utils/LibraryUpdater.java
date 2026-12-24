@@ -29,6 +29,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.jobs.KodiJobs;
+import org.xbmc.kore.jobs.LibraryCounts;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
@@ -47,6 +49,9 @@ import java.util.Map;
  * <p>
  * When Kodi is done, Kore refreshes its own copy of the library (what the Movies / TV shows / Music / Music
  * videos sections show), which otherwise only updates on a pull to refresh there.
+ * <p>
+ * While Kodi works, every screen's toolbar says so ({@link KodiJobs}), with what came in so far, and then what
+ * the update found or the cleaning removed.
  */
 public final class LibraryUpdater {
     private LibraryUpdater() { }
@@ -132,15 +137,19 @@ public final class LibraryUpdater {
 
     private static void sendScan(final Context context, final String mediaType, @Nullable final String directory,
                                  @Nullable final Runnable whenDone) {
+        final Context app = context.getApplicationContext();
+        LibraryCounts.count(app, isMusic(mediaType), before -> sendScan(app, mediaType, directory, whenDone, before));
+    }
+
+    private static void sendScan(final Context app, final String mediaType, @Nullable final String directory,
+                                 @Nullable final Runnable whenDone, @Nullable final LibraryCounts before) {
         GenericApiMethod scan = new GenericApiMethod(library(mediaType) + ".Scan").param("showdialogs", true);
         if (directory != null) scan.param("directory", directory);
-        final Context app = context.getApplicationContext();
-        scan.execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
+        scan.execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
             @Override
             public void onSuccess(JsonNode result) {
-                Toast.makeText(app, directory == null ? R.string.library_scan_started :
-                                    R.string.library_scan_folder_started, Toast.LENGTH_LONG).show();
-                watch(app, mediaType, R.string.library_scan_finished, whenDone);
+                showRunning(app, mediaType, false, before, null);
+                watch(app, mediaType, false, before, whenDone);
             }
 
             @Override
@@ -224,7 +233,8 @@ public final class LibraryUpdater {
                 .setMessage(R.string.library_busy_message)
                 .setNegativeButton(R.string.library_busy_keep, (d, w) -> {
                     // Let it run, and say when it's done
-                    watch(app, mediaType, R.string.library_scan_finished);
+                    showRunning(app, mediaType, false, null, null);
+                    watch(app, mediaType, false, null, null);
                 })
                 .setPositiveButton(R.string.library_busy_stop, (d, w) ->
                         // Kodi's update command stops a running update
@@ -259,12 +269,13 @@ public final class LibraryUpdater {
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.library_clean_action, (d, w) -> {
                         final Context app = context.getApplicationContext();
-                        new GenericApiMethod(library(mediaType) + ".Clean").param("showdialogs", true)
-                                .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
+                        LibraryCounts.count(app, isMusic(mediaType), before ->
+                            new GenericApiMethod(library(mediaType) + ".Clean").param("showdialogs", true)
+                                .execute(HostManager.getInstance(app).getConnection(), new ApiCallback<JsonNode>() {
                                     @Override
                                     public void onSuccess(JsonNode result) {
-                                        Toast.makeText(app, R.string.library_clean_started, Toast.LENGTH_SHORT).show();
-                                        watch(app, mediaType, R.string.library_clean_finished);
+                                        showRunning(app, mediaType, true, before, null);
+                                        watch(app, mediaType, true, before, null);
                                     }
 
                                     @Override
@@ -272,21 +283,61 @@ public final class LibraryUpdater {
                                         Toast.makeText(app, app.getString(R.string.library_error, description),
                                                        Toast.LENGTH_LONG).show();
                                     }
-                                }, handler);
+                                }, handler));
                     })
                     .show();
         });
     }
 
-    /** Polls Kodi until the library job is done, then says so and refreshes Kore's copy of the library */
-    private static void watch(final Context app, final String mediaType, final int doneMessage) {
-        watch(app, mediaType, doneMessage, null);
+    private static String jobKey(String mediaType) {
+        return isMusic(mediaType) ? KodiJobs.LIBRARY_MUSIC : KodiJobs.LIBRARY_VIDEO;
     }
 
-    private static void watch(final Context app, final String mediaType, final int doneMessage,
-                              @Nullable final Runnable after) {
+    /** In the toolbars: Kodi is updating (or cleaning) that library, with what changed so far when it's known */
+    private static void showRunning(Context app, String mediaType, boolean clean, @Nullable LibraryCounts before,
+                                    @Nullable LibraryCounts now) {
+        boolean music = isMusic(mediaType);
+        String text = app.getString(clean ? (music ? R.string.job_library_cleaning_music : R.string.job_library_cleaning_video)
+                                          : (music ? R.string.job_library_updating_music : R.string.job_library_updating_video));
+        int change = before != null && now != null ? now.change(before) : 0;
+        if (!clean && change > 0) {
+            text += " · " + app.getResources().getQuantityString(R.plurals.job_library_new_so_far, change, change);
+        } else if (clean && change < 0) {
+            text += " · " + app.getResources().getQuantityString(R.plurals.job_library_removed_so_far, -change, -change);
+        }
+        KodiJobs.running(jobKey(mediaType), text, -1);
+    }
+
+    /** In the toolbars for a while: what the update found, or what the cleaning removed */
+    private static void showResult(Context app, String mediaType, boolean clean, @Nullable LibraryCounts before,
+                                   @Nullable LibraryCounts now) {
+        boolean music = isMusic(mediaType);
+        String text;
+        if (before == null || now == null) {
+            text = app.getString(clean ? R.string.library_clean_finished : R.string.library_scan_finished);
+        } else if (clean) {
+            int removed = -now.change(before);
+            text = app.getString(music ? R.string.job_library_cleaned_music : R.string.job_library_cleaned_video,
+                                 removed > 0 ? app.getResources().getQuantityString(R.plurals.job_library_removed,
+                                                                                     removed, removed)
+                                             : app.getString(R.string.job_library_nothing_removed));
+        } else {
+            String added = now.added(app, before);
+            text = app.getString(music ? R.string.job_library_updated_music : R.string.job_library_updated_video,
+                                 added.isEmpty() ? app.getString(R.string.job_library_nothing_new) : added);
+        }
+        KodiJobs.finished(jobKey(mediaType), text, false);
+    }
+
+    /**
+     * Polls Kodi until the library job is done, showing it in the toolbars meanwhile, then says what changed and
+     * refreshes Kore's copy of the library
+     */
+    private static void watch(final Context app, final String mediaType, final boolean clean,
+                              @Nullable final LibraryCounts before, @Nullable final Runnable after) {
         final long start = SystemClock.elapsedRealtime();
         final boolean[] seenBusy = {false};
+        final boolean music = isMusic(mediaType);
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -294,18 +345,30 @@ public final class LibraryUpdater {
                     long elapsed = SystemClock.elapsedRealtime() - start;
                     if (busy == null) {
                         // Lost the connection: give up quietly
+                        KodiJobs.gone(jobKey(mediaType));
                         return;
                     }
                     if (busy) {
                         seenBusy[0] = true;
-                        if (elapsed < MAX_WATCH_MS) handler.postDelayed(this, POLL_MS);
+                        if (elapsed < MAX_WATCH_MS) {
+                            if (before != null) {
+                                LibraryCounts.count(app, music, now -> showRunning(app, mediaType, clean, before, now));
+                            }
+                            handler.postDelayed(this, POLL_MS);
+                        } else {
+                            KodiJobs.gone(jobKey(mediaType));
+                        }
                         return;
                     }
                     if (!seenBusy[0] && elapsed < START_GRACE_MS) {
                         handler.postDelayed(this, POLL_MS);
                         return;
                     }
-                    Toast.makeText(app, doneMessage, Toast.LENGTH_SHORT).show();
+                    if (before != null) {
+                        LibraryCounts.count(app, music, now -> showResult(app, mediaType, clean, before, now));
+                    } else {
+                        showResult(app, mediaType, clean, null, null);
+                    }
                     syncLocalCopy(app, mediaType);
                     if (after != null) after.run();
                 });

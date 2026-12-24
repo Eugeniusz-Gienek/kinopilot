@@ -634,9 +634,6 @@
     <string name="library_clean_music">Musikbibliothek bereinigen</string>
     <string name="library_clean_confirm">Kodi entfernt die Einträge von Dateien, die es nicht mehr findet. Ist eine Netzwerkfreigabe oder ein Laufwerk gerade nicht erreichbar, wird auch alles darauf entfernt.</string>
     <string name="library_clean_action">Bereinigen</string>
-    <string name="library_scan_started">Kodi aktualisiert die Bibliothek (nur neue oder geänderte Dateien werden gelesen). Ich sage Bescheid, wenn es fertig ist.</string>
-    <string name="library_scan_folder_started">Kodi aktualisiert die Bibliothek aus diesem Ordner (nur neue oder geänderte Dateien werden gelesen). Ich sage Bescheid, wenn es fertig ist.</string>
-    <string name="library_clean_started">Kodi bereinigt die Bibliothek</string>
     <string name="library_open_folder_first">Erst einen Ordner öffnen</string>
     <string name="library_error">Kodi hat abgelehnt: %1$s</string>
     <!-- Library editing -->
@@ -1207,4 +1204,67 @@
     <string name="about_drive_libreelec">Kodi auf LibreELEC meldet hier nur sein schreibgeschütztes Systemabbild, nicht die Partition mit deinen Daten</string>
     <string name="about_address">Adresse</string>
     <string name="about_address_value">%1$s, Webserver-Port %2$d, Fernsteuerungs-Port %3$d</string>
+
+    <!-- What Kodi is busy with, shown in the toolbar; saving YouTube casts into the library -->
+    <string name="job_library_updating_video">Kodi aktualisiert die Videobibliothek</string>
+    <string name="job_library_updating_music">Kodi aktualisiert die Musikbibliothek</string>
+    <string name="job_library_cleaning_video">Kodi bereinigt die Videobibliothek</string>
+    <string name="job_library_cleaning_music">Kodi bereinigt die Musikbibliothek</string>
+    <string name="job_library_updated_video">Videobibliothek aktualisiert: %1$s</string>
+    <string name="job_library_updated_music">Musikbibliothek aktualisiert: %1$s</string>
+    <string name="job_library_cleaned_video">Videobibliothek bereinigt: %1$s</string>
+    <string name="job_library_cleaned_music">Musikbibliothek bereinigt: %1$s</string>
+    <string name="job_library_nothing_new">nichts Neues</string>
+    <string name="job_library_nothing_removed">nichts zu entfernen</string>
+    <string name="cast_save">In der Bibliothek speichern</string>
+    <string name="cast_save_question">Dieses Video in Kodis Musikvideo-Bibliothek speichern?</string>
+    <string name="cast_save_action">Speichern</string>
+    <string name="cast_saving">„%1$s“ wird gespeichert: %2$s</string>
+    <string name="cast_save_asking">warte auf Kodi</string>
+    <string name="cast_save_step_folder">wähle den Bibliotheksordner am Fernseher</string>
+    <string name="cast_save_step_looking">wird gesucht</string>
+    <string name="cast_save_step_video">Bild wird heruntergeladen</string>
+    <string name="cast_save_step_audio">Ton wird heruntergeladen</string>
+    <string name="cast_save_step_convert">Umwandlung in HEVC</string>
+    <string name="cast_save_step_repack">Verpacken in MKV</string>
+    <string name="cast_save_step_tagging">Taggen</string>
+    <string name="cast_save_step_library">wird in Kodis Bibliothek aufgenommen</string>
+    <string name="cast_save_step_sent">an mvget geschickt</string>
+    <string name="cast_save_step_mvget">mvget: %1$s</string>
+    <string name="cast_saved">In der Bibliothek gespeichert: %1$s</string>
+    <string name="cast_saved_check">Gespeichert, schau dir die Angaben an: %1$s</string>
+    <string name="cast_saved_not_in_library">Als %1$s gespeichert, aber Kodi hat es nicht in seine Bibliothek aufgenommen. Füge den Ordner in Kodi unter Videos hinzu, mit Musikvideos als Inhalt.</string>
+    <string name="cast_save_failed">Das Video konnte nicht gespeichert werden: %1$s</string>
+    <string name="cast_save_see_tv">Schau auf den Fernseher: %1$s</string>
+    <string name="cast_save_nothing">Kodi spielt gerade nichts Gecastetes</string>
+    <string name="cast_save_cancelled">Speichern abgebrochen</string>
+    <string name="cast_save_no_news">Kodi hat nicht gemeldet, wie das Speichern läuft. Schau auf den Fernseher: YouTube Cast Receiver ab 0.11.2 zeigt es hier an.</string>
+    <plurals name="job_library_new_so_far">
+        <item quantity="one">bisher %d neuer Eintrag</item>
+        <item quantity="other">bisher %d neue Einträge</item>
+    </plurals>
+    <plurals name="job_library_removed_so_far">
+        <item quantity="one">bisher %d Eintrag entfernt</item>
+        <item quantity="other">bisher %d Einträge entfernt</item>
+    </plurals>
+    <plurals name="job_library_removed">
+        <item quantity="one">%d Eintrag entfernt</item>
+        <item quantity="other">%d Einträge entfernt</item>
+    </plurals>
+    <plurals name="library_new_movies">
+        <item quantity="one">%d neuer Film</item>
+        <item quantity="other">%d neue Filme</item>
+    </plurals>
+    <plurals name="library_new_episodes">
+        <item quantity="one">%d neue Folge</item>
+        <item quantity="other">%d neue Folgen</item>
+    </plurals>
+    <plurals name="library_new_music_videos">
+        <item quantity="one">%d neues Musikvideo</item>
+        <item quantity="other">%d neue Musikvideos</item>
+    </plurals>
+    <plurals name="library_new_songs">
+        <item quantity="one">%d neuer Titel</item>
+        <item quantity="other">%d neue Titel</item>
+    </plurals>
 </resources>

@@ -637,9 +637,6 @@
     <string name="library_clean_music">Wyczyść bibliotekę muzyki</string>
     <string name="library_clean_confirm">Kodi usunie z biblioteki pozycje plików, których już nie znajduje. Jeśli jakiś udział sieciowy albo dysk jest teraz niedostępny, wszystko z niego też zniknie z biblioteki.</string>
     <string name="library_clean_action">Wyczyść</string>
-    <string name="library_scan_started">Kodi aktualizuje bibliotekę (czyta tylko nowe lub zmienione pliki). Dam znać, kiedy skończy.</string>
-    <string name="library_scan_folder_started">Kodi aktualizuje bibliotekę z tego folderu (czyta tylko nowe lub zmienione pliki). Dam znać, kiedy skończy.</string>
-    <string name="library_clean_started">Kodi czyści bibliotekę</string>
     <string name="library_open_folder_first">Najpierw otwórz folder</string>
     <string name="library_error">Kodi odmówił: %1$s</string>
     <!-- Library editing -->
@@ -1226,4 +1223,81 @@
     <string name="about_drive_libreelec">Kodi w LibreELEC podaje tu tylko swój obraz systemu (tylko do odczytu), a nie partycję z danymi</string>
     <string name="about_address">Adres</string>
     <string name="about_address_value">%1$s, port serwera WWW %2$d, port sterowania %3$d</string>
+
+    <!-- What Kodi is busy with, shown in the toolbar; saving YouTube casts into the library -->
+    <string name="job_library_updating_video">Kodi aktualizuje bibliotekę wideo</string>
+    <string name="job_library_updating_music">Kodi aktualizuje bibliotekę muzyki</string>
+    <string name="job_library_cleaning_video">Kodi czyści bibliotekę wideo</string>
+    <string name="job_library_cleaning_music">Kodi czyści bibliotekę muzyki</string>
+    <string name="job_library_updated_video">Biblioteka wideo zaktualizowana: %1$s</string>
+    <string name="job_library_updated_music">Biblioteka muzyki zaktualizowana: %1$s</string>
+    <string name="job_library_cleaned_video">Biblioteka wideo wyczyszczona: %1$s</string>
+    <string name="job_library_cleaned_music">Biblioteka muzyki wyczyszczona: %1$s</string>
+    <string name="job_library_nothing_new">nic nowego</string>
+    <string name="job_library_nothing_removed">nic do usunięcia</string>
+    <string name="cast_save">Zapisz w bibliotece</string>
+    <string name="cast_save_question">Zapisać ten film w bibliotece teledysków Kodi?</string>
+    <string name="cast_save_action">Zapisz</string>
+    <string name="cast_saving">Zapisywanie „%1$s”: %2$s</string>
+    <string name="cast_save_asking">czekam na Kodi</string>
+    <string name="cast_save_step_folder">wybierz folder biblioteki na telewizorze</string>
+    <string name="cast_save_step_looking">wyszukiwanie</string>
+    <string name="cast_save_step_video">pobieranie obrazu</string>
+    <string name="cast_save_step_audio">pobieranie dźwięku</string>
+    <string name="cast_save_step_convert">konwersja do HEVC</string>
+    <string name="cast_save_step_repack">pakowanie do MKV</string>
+    <string name="cast_save_step_tagging">tagowanie</string>
+    <string name="cast_save_step_library">dodawanie do biblioteki Kodi</string>
+    <string name="cast_save_step_sent">wysłano do mvget</string>
+    <string name="cast_save_step_mvget">mvget: %1$s</string>
+    <string name="cast_saved">Zapisano w bibliotece: %1$s</string>
+    <string name="cast_saved_check">Zapisano, sprawdź jego dane: %1$s</string>
+    <string name="cast_saved_not_in_library">Zapisano jako %1$s, ale Kodi nie dodał go do biblioteki. Dodaj ten folder w Kodi do Wideo z zawartością ustawioną na teledyski.</string>
+    <string name="cast_save_failed">Nie udało się zapisać filmu: %1$s</string>
+    <string name="cast_save_see_tv">Spójrz na telewizor: %1$s</string>
+    <string name="cast_save_nothing">Kodi nie odtwarza teraz niczego z przesyłania</string>
+    <string name="cast_save_cancelled">Zapisywanie przerwane</string>
+    <string name="cast_save_no_news">Kodi nie podał, jak idzie zapisywanie. Spójrz na telewizor: YouTube Cast Receiver 0.11.2 lub nowszy pokazuje to tutaj.</string>
+    <plurals name="job_library_new_so_far">
+        <item quantity="one">jak dotąd %d nowa pozycja</item>
+        <item quantity="few">jak dotąd %d nowe pozycje</item>
+        <item quantity="many">jak dotąd %d nowych pozycji</item>
+        <item quantity="other">jak dotąd %d nowej pozycji</item>
+    </plurals>
+    <plurals name="job_library_removed_so_far">
+        <item quantity="one">jak dotąd usunięto %d pozycję</item>
+        <item quantity="few">jak dotąd usunięto %d pozycje</item>
+        <item quantity="many">jak dotąd usunięto %d pozycji</item>
+        <item quantity="other">jak dotąd usunięto %d pozycji</item>
+    </plurals>
+    <plurals name="job_library_removed">
+        <item quantity="one">usunięto %d pozycję</item>
+        <item quantity="few">usunięto %d pozycje</item>
+        <item quantity="many">usunięto %d pozycji</item>
+        <item quantity="other">usunięto %d pozycji</item>
+    </plurals>
+    <plurals name="library_new_movies">
+        <item quantity="one">%d nowy film</item>
+        <item quantity="few">%d nowe filmy</item>
+        <item quantity="many">%d nowych filmów</item>
+        <item quantity="other">%d nowego filmu</item>
+    </plurals>
+    <plurals name="library_new_episodes">
+        <item quantity="one">%d nowy odcinek</item>
+        <item quantity="few">%d nowe odcinki</item>
+        <item quantity="many">%d nowych odcinków</item>
+        <item quantity="other">%d nowego odcinka</item>
+    </plurals>
+    <plurals name="library_new_music_videos">
+        <item quantity="one">%d nowy teledysk</item>
+        <item quantity="few">%d nowe teledyski</item>
+        <item quantity="many">%d nowych teledysków</item>
+        <item quantity="other">%d nowego teledysku</item>
+    </plurals>
+    <plurals name="library_new_songs">
+        <item quantity="one">%d nowy utwór</item>
+        <item quantity="few">%d nowe utwory</item>
+        <item quantity="many">%d nowych utworów</item>
+        <item quantity="other">%d nowego utworu</item>
+    </plurals>
 </resources>

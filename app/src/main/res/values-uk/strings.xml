@@ -610,9 +610,6 @@
     <string name="library_clean_music">Очистити музичну бібліотеку</string>
     <string name="library_clean_confirm">Kodi видалить із бібліотеки записи файлів, яких більше не знаходить. Якщо мережева тека чи диск зараз недоступні, усе з них теж буде видалено.</string>
     <string name="library_clean_action">Очистити</string>
-    <string name="library_scan_started">Kodi оновлює бібліотеку (читає лише нові або змінені файли). Повідомлю, коли закінчить.</string>
-    <string name="library_scan_folder_started">Kodi оновлює бібліотеку з цієї теки (читає лише нові або змінені файли). Повідомлю, коли закінчить.</string>
-    <string name="library_clean_started">Kodi очищує бібліотеку</string>
     <string name="library_open_folder_first">Спершу відкрийте теку</string>
     <string name="library_error">Kodi відмовив: %1$s</string>
     <!-- Library editing -->
@@ -1199,4 +1196,81 @@
     <string name="about_drive_libreelec">Kodi в LibreELEC повідомляє тут лише свій образ системи (лише для читання), а не розділ із вашими даними</string>
     <string name="about_address">Адреса</string>
     <string name="about_address_value">%1$s, порт вебсервера %2$d, порт керування %3$d</string>
+
+    <!-- What Kodi is busy with, shown in the toolbar; saving YouTube casts into the library -->
+    <string name="job_library_updating_video">Kodi оновлює бібліотеку відео</string>
+    <string name="job_library_updating_music">Kodi оновлює бібліотеку музики</string>
+    <string name="job_library_cleaning_video">Kodi очищує бібліотеку відео</string>
+    <string name="job_library_cleaning_music">Kodi очищує бібліотеку музики</string>
+    <string name="job_library_updated_video">Бібліотеку відео оновлено: %1$s</string>
+    <string name="job_library_updated_music">Бібліотеку музики оновлено: %1$s</string>
+    <string name="job_library_cleaned_video">Бібліотеку відео очищено: %1$s</string>
+    <string name="job_library_cleaned_music">Бібліотеку музики очищено: %1$s</string>
+    <string name="job_library_nothing_new">нічого нового</string>
+    <string name="job_library_nothing_removed">нічого видаляти</string>
+    <string name="cast_save">Зберегти в бібліотеку</string>
+    <string name="cast_save_question">Зберегти це відео в бібліотеку кліпів Kodi?</string>
+    <string name="cast_save_action">Зберегти</string>
+    <string name="cast_saving">Збереження «%1$s»: %2$s</string>
+    <string name="cast_save_asking">чекаю на Kodi</string>
+    <string name="cast_save_step_folder">виберіть теку бібліотеки на телевізорі</string>
+    <string name="cast_save_step_looking">пошук</string>
+    <string name="cast_save_step_video">завантаження відео</string>
+    <string name="cast_save_step_audio">завантаження звуку</string>
+    <string name="cast_save_step_convert">перетворення на HEVC</string>
+    <string name="cast_save_step_repack">пакування в MKV</string>
+    <string name="cast_save_step_tagging">додавання тегів</string>
+    <string name="cast_save_step_library">додавання до бібліотеки Kodi</string>
+    <string name="cast_save_step_sent">надіслано до mvget</string>
+    <string name="cast_save_step_mvget">mvget: %1$s</string>
+    <string name="cast_saved">Збережено в бібліотеку: %1$s</string>
+    <string name="cast_saved_check">Збережено, перевірте його дані: %1$s</string>
+    <string name="cast_saved_not_in_library">Збережено як %1$s, але Kodi не додав його до бібліотеки. Додайте цю теку в Kodi до Відео з типом вмісту «музичні кліпи».</string>
+    <string name="cast_save_failed">Не вдалося зберегти відео: %1$s</string>
+    <string name="cast_save_see_tv">Подивіться на телевізор: %1$s</string>
+    <string name="cast_save_nothing">Kodi зараз не відтворює нічого з трансляції</string>
+    <string name="cast_save_cancelled">Збереження зупинено</string>
+    <string name="cast_save_no_news">Kodi не повідомив, як іде збереження. Подивіться на телевізор: YouTube Cast Receiver 0.11.2 або новіший показує це тут.</string>
+    <plurals name="job_library_new_so_far">
+        <item quantity="one">поки що %d новий запис</item>
+        <item quantity="few">поки що %d нові записи</item>
+        <item quantity="many">поки що %d нових записів</item>
+        <item quantity="other">поки що %d нового запису</item>
+    </plurals>
+    <plurals name="job_library_removed_so_far">
+        <item quantity="one">поки що видалено %d запис</item>
+        <item quantity="few">поки що видалено %d записи</item>
+        <item quantity="many">поки що видалено %d записів</item>
+        <item quantity="other">поки що видалено %d запису</item>
+    </plurals>
+    <plurals name="job_library_removed">
+        <item quantity="one">видалено %d запис</item>
+        <item quantity="few">видалено %d записи</item>
+        <item quantity="many">видалено %d записів</item>
+        <item quantity="other">видалено %d запису</item>
+    </plurals>
+    <plurals name="library_new_movies">
+        <item quantity="one">%d новий фільм</item>
+        <item quantity="few">%d нові фільми</item>
+        <item quantity="many">%d нових фільмів</item>
+        <item quantity="other">%d нового фільму</item>
+    </plurals>
+    <plurals name="library_new_episodes">
+        <item quantity="one">%d нова серія</item>
+        <item quantity="few">%d нові серії</item>
+        <item quantity="many">%d нових серій</item>
+        <item quantity="other">%d нової серії</item>
+    </plurals>
+    <plurals name="library_new_music_videos">
+        <item quantity="one">%d новий кліп</item>
+        <item quantity="few">%d нові кліпи</item>
+        <item quantity="many">%d нових кліпів</item>
+        <item quantity="other">%d нового кліпу</item>
+    </plurals>
+    <plurals name="library_new_songs">
+        <item quantity="one">%d нова пісня</item>
+        <item quantity="few">%d нові пісні</item>
+        <item quantity="many">%d нових пісень</item>
+        <item quantity="other">%d нової пісні</item>
+    </plurals>
 </resources>

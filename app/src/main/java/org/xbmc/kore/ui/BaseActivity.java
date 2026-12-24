@@ -26,6 +26,7 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.color.DynamicColors;
 
 import org.xbmc.kore.Settings;
+import org.xbmc.kore.jobs.JobLine;
 import org.xbmc.kore.utils.SystemBars;
 import org.xbmc.kore.utils.UIUtils;
 import org.xbmc.kore.utils.Utils;
@@ -34,6 +35,8 @@ import org.xbmc.kore.utils.Utils;
  * Base activity, where common behaviour is implemented
  */
 public abstract class BaseActivity extends AppCompatActivity {
+    /** What Kodi is busy with for us, in the toolbar (see KodiJobs) */
+    private JobLine jobLine;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +68,19 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         UIUtils.tintSystemBars(this);
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (jobLine == null) jobLine = new JobLine(this);
+        jobLine.start();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (jobLine != null) jobLine.stop();
     }
 
     @Override

@@ -686,9 +686,6 @@
     <string name="library_clean_music">Clean music library</string>
     <string name="library_clean_confirm">Kodi removes the library entries of files it can\'t find anymore. If a network share or a drive is offline right now, everything on it is removed too.</string>
     <string name="library_clean_action">Clean</string>
-    <string name="library_scan_started">Kodi is updating the library (only new or changed files are read). I\'ll say when it\'s done.</string>
-    <string name="library_scan_folder_started">Kodi is updating the library from this folder (only new or changed files are read). I\'ll say when it\'s done.</string>
-    <string name="library_clean_started">Kodi is cleaning the library</string>
     <string name="library_open_folder_first">Open a folder first</string>
     <string name="library_error">Kodi said no: %1$s</string>
 
@@ -1271,4 +1268,67 @@
     <string name="about_drive_libreelec">Kodi on LibreELEC reports only its read-only system image here, not the partition with your data</string>
     <string name="about_address">Address</string>
     <string name="about_address_value">%1$s, web server port %2$d, remote control port %3$d</string>
+
+    <!-- What Kodi is busy with, shown in the toolbar; saving YouTube casts into the library -->
+    <string name="job_library_updating_video">Kodi is updating the video library</string>
+    <string name="job_library_updating_music">Kodi is updating the music library</string>
+    <string name="job_library_cleaning_video">Kodi is cleaning the video library</string>
+    <string name="job_library_cleaning_music">Kodi is cleaning the music library</string>
+    <string name="job_library_updated_video">Video library updated: %1$s</string>
+    <string name="job_library_updated_music">Music library updated: %1$s</string>
+    <string name="job_library_cleaned_video">Video library cleaned: %1$s</string>
+    <string name="job_library_cleaned_music">Music library cleaned: %1$s</string>
+    <string name="job_library_nothing_new">nothing new</string>
+    <string name="job_library_nothing_removed">nothing to remove</string>
+    <string name="cast_save">Save to the library</string>
+    <string name="cast_save_question">Save this video into Kodi\'s music video library?</string>
+    <string name="cast_save_action">Save</string>
+    <string name="cast_saving">Saving “%1$s”: %2$s</string>
+    <string name="cast_save_asking">waiting for Kodi</string>
+    <string name="cast_save_step_folder">choose the library folder on the TV</string>
+    <string name="cast_save_step_looking">looking it up</string>
+    <string name="cast_save_step_video">downloading the video</string>
+    <string name="cast_save_step_audio">downloading the sound</string>
+    <string name="cast_save_step_convert">converting to HEVC</string>
+    <string name="cast_save_step_repack">packing it into MKV</string>
+    <string name="cast_save_step_tagging">tagging it</string>
+    <string name="cast_save_step_library">adding it to Kodi\'s library</string>
+    <string name="cast_save_step_sent">sent to mvget</string>
+    <string name="cast_save_step_mvget">mvget: %1$s</string>
+    <string name="cast_saved">Saved to the library: %1$s</string>
+    <string name="cast_saved_check">Saved, have a look at its details: %1$s</string>
+    <string name="cast_saved_not_in_library">Saved as %1$s, but Kodi didn\'t add it to its library. In Kodi, add the folder to Videos with its content set to music videos.</string>
+    <string name="cast_save_failed">Couldn\'t save the video: %1$s</string>
+    <string name="cast_save_see_tv">Have a look at the TV: %1$s</string>
+    <string name="cast_save_nothing">Nothing cast is playing on Kodi right now</string>
+    <string name="cast_save_cancelled">Saving stopped</string>
+    <string name="cast_save_no_news">Kodi didn\'t say how the save goes. Have a look at the TV: YouTube Cast Receiver 0.11.2 or newer reports it here.</string>
+    <plurals name="job_library_new_so_far">
+        <item quantity="one">%d new so far</item>
+        <item quantity="other">%d new so far</item>
+    </plurals>
+    <plurals name="job_library_removed_so_far">
+        <item quantity="one">%d removed so far</item>
+        <item quantity="other">%d removed so far</item>
+    </plurals>
+    <plurals name="job_library_removed">
+        <item quantity="one">%d entry removed</item>
+        <item quantity="other">%d entries removed</item>
+    </plurals>
+    <plurals name="library_new_movies">
+        <item quantity="one">%d new movie</item>
+        <item quantity="other">%d new movies</item>
+    </plurals>
+    <plurals name="library_new_episodes">
+        <item quantity="one">%d new episode</item>
+        <item quantity="other">%d new episodes</item>
+    </plurals>
+    <plurals name="library_new_music_videos">
+        <item quantity="one">%d new music video</item>
+        <item quantity="other">%d new music videos</item>
+    </plurals>
+    <plurals name="library_new_songs">
+        <item quantity="one">%d new song</item>
+        <item quantity="other">%d new songs</item>
+    </plurals>
 </resources>
