@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+Kinopilot 1.3.2
+---------------
+Haptic feedback: all the remote's buttons give a short vibration when pressed, so you can feel them while looking at the TV. Until now only the direction pad did, and it was off by default. It's on now, also if it was off before; "Vibrate on touch" in the settings turns it off everywhere, in Live view and the A–Z strip too.
+
+Weather: no more "Busy°C" while Kodi fetches the forecast, the previous one stays until the new one is there. Changing the location or the provider now waits until Kodi has finished fetching, so the new weather really shows up, and a short connection problem no longer leaves Kodi without its weather add-on. After switching to another Kodi, the weather of the previous one is gone.
+
 Kinopilot 1.3.1
 ---------------
 About this Kodi: a page in the side menu with everything Kodi tells about itself and its machine, from its version and skin to temperatures, memory, storage, network, library and the connection. Like the other menu items, it can be hidden in the settings.

@@ -1,0 +1,1 @@
+Haptic feedback: all the remote's buttons give a short vibration when pressed. It's on by default, "Vibrate on touch" in the settings turns it off. Weather: no more "Busy°C" while Kodi fetches the forecast, changing the location or the provider works reliably also while Kodi is busy, and after switching to another Kodi the old one's weather is gone.
