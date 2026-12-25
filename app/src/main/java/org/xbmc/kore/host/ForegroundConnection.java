@@ -18,6 +18,8 @@ package org.xbmc.kore.host;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,6 +32,9 @@ import androidx.annotation.Nullable;
  * while it's sending notifications, so fewer disconnects is better. This keeps the connection check running
  * (a ping every few seconds) for as long as the app is in front. In the background it stops, and the connection
  * closes on its own like before, unless something is playing and the notification keeps it in use.
+ * <p>
+ * It also has the pictures in memory go when the app has left the screen. Android's own word for that (onTrimMemory) doesn't
+ * come as long as the notification's service is running, so all the time while Kodi plays.
  */
 public class ForegroundConnection implements Application.ActivityLifecycleCallbacks,
                                              HostConnectionObserver.ConnectionStatusObserver {
@@ -48,6 +53,7 @@ public class ForegroundConnection implements Application.ActivityLifecycleCallba
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
         startedActivities++;
+        main.removeCallbacks(offScreen);
         // Every start, so a host switch (a new observer) is picked up on the next screen
         HostManager hostManager = HostManager.getInstance(app);
         HostConnection connection = hostManager.getConnection();
@@ -62,8 +68,17 @@ public class ForegroundConnection implements Application.ActivityLifecycleCallba
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
         startedActivities = Math.max(0, startedActivities - 1);
-        if (startedActivities == 0) stopObserving();
+        if (startedActivities == 0) {
+            stopObserving();
+            // Not when the phone is only being turned
+            main.postDelayed(offScreen, OFF_SCREEN_MS);
+        }
     }
+
+    private static final long OFF_SCREEN_MS = 2000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    /** The memory is for whatever the phone is used for now */
+    private final Runnable offScreen = HostManager::trimPictures;
 
     private void stopObserving() {
         if (observing != null) observing.unregisterConnectionStatusObserver(this);
