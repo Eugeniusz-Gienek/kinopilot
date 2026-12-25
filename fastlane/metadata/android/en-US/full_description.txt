@@ -14,7 +14,13 @@ Now playing
 – Swipe up on the bar at the bottom for the full Now playing screen, with volume and the playback menu
 – Volume keys control Kodi, with one clear volume popup
 
+On the phone
+– Built-in player for Kodi's files and library: real 4K on phones that have such a screen, black bars cut off, zoom, sound delay for Bluetooth, own decoders for DTS and other things phones don't play, picture in picture, music in the background
+– Kodi's sound on the phone instead of the TV, in sync with the picture
+– Live view: Kodi's screen on the phone, used as a touchpad
+
 More
+– YouTube casts saved to Kodi's music videos (with the YouTube Cast Receiver add-on on Kodi)
 – Weather from Kodi's weather add-on (works with any of them), with help to pick the provider and location
 – Music videos section with Kodi's own views (artists, genres, years, tags…)
 – Playlists for music videos and films, kept in Kodi's library as tags

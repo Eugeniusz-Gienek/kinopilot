@@ -27,7 +27,13 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 - Swipe up on the bottom bar for the full Now playing screen, with volume and the playback menu
 - Volume keys control Kodi by default, one volume popup at a time
 
+**On the phone**
+- Built-in player for Kodi's files and library: real 4K on phones that have such a screen, black bars cut off, zoom, sound delay for Bluetooth, own decoders for DTS and other things phones don't play, picture in picture, music in the background. Playback moves between Kodi and the phone
+- Kodi's sound on the phone instead of the TV, in sync with the picture
+- Live view: Kodi's screen on the phone, used as a touchpad
+
 **More**
+- YouTube casts saved to Kodi's music videos (with the YouTube Cast Receiver add-on from [my Kodi repository](https://github.com/Eugeniusz-Gienek/kodi-addons))
 - Weather from Kodi's weather add-on (any of them), with provider and location picker
 - Music videos section using Kodi's own library views
 - Playlists for music videos and films, stored in Kodi's library as tags

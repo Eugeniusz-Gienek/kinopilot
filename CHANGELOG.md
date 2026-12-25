@@ -1,6 +1,18 @@
 Changelog
 ---------
 
+Kinopilot 1.4.0
+---------------
+Built-in player: on phones with a 4K screen, 4K videos in full screen are shown in real 4K (Android normally runs such screens at a lower resolution, also for videos). Black bars that are a part of the video are cut off, and the player remembers that for each video. Two fingers zoom, a button fills the screen, holding the picture plays it at double speed. The full screen button lays a wide video on its side however you hold the phone, and another button turns it.
+
+If Bluetooth headphones are late, the sound delay can be set for each of them, right while the video plays. The player shows whether the phone decodes a video in hardware or in software, the technical details, and the phone's temperature, with a warning when it gets too hot. 4K, black bars and the temperature can be switched off in the settings.
+
+It also has decoders of its own now, for what the phone can't play: DTS, AC-3 and TrueHD sound, H.264 in 4:4:4 or 10 bits, MPEG-2, VC-1 and other old formats. They're used only when the phone has nothing for it. Kodi's sound on the phone uses them too when it plays along with the TV. The price is a bigger app, about 15 MB more.
+
+YouTube casts: with the YouTube Cast Receiver add-on on Kodi, a button on the remote saves the video that's being cast to your music video library. The saving queue shows what's being saved and what waits; you can change the order, stop a save, and open a finished video's info to check or correct it.
+
+Also new: the toolbar shows how far Kodi is with a library update, Files has Refresh in the menu and keeps your place in the list, and when Kodi doesn't add a file to its library, Kinopilot says which file and why.
+
 Kinopilot 1.3.2
 ---------------
 Haptic feedback: all the remote's buttons give a short vibration when pressed, so you can feel them while looking at the TV. Until now only the direction pad did, and it was off by default. It's on now, also if it was off before; "Vibrate on touch" in the settings turns it off everywhere, in Live view and the A–Z strip too.
