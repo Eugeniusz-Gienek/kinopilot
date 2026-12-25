@@ -264,8 +264,11 @@ public class NotAddedFragment extends Fragment {
             says.setText(R.string.way_reading);
             InfoOnTv.read(connection(), main, folder, file, () -> started && !done, pressed -> {
                 if (page == null || done) return;
-                says.setText(pressed ? R.string.way_still_not : R.string.way_not_found_on_tv);
-                watch(0);
+                inLibrary(yes -> {
+                    if (page == null || yes) return;
+                    says.setText(pressed ? R.string.way_still_not : R.string.way_not_found_on_tv);
+                    watch(0);
+                });
             });
         });
     }

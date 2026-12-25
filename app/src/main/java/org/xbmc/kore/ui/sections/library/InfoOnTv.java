@@ -43,7 +43,9 @@ final class InfoOnTv {
 
     /** So many items are asked about at once */
     private static final int BATCH = 100;
-    private static final int ROUNDS = 6;
+    /** So many key presses are on their way at once */
+    private static final int PRESSES = 10;
+    private static final int ROUNDS = 14;
     private static final long LOAD_MS = 15_000, READ_MS = 5_000;
 
     private final HostConnection connection;
@@ -52,9 +54,14 @@ final class InfoOnTv {
     private final StillWanted wanted;
     private final Done done;
     private long loadUntil;
-    private int count, round, lastDistance = Integer.MAX_VALUE;
-    /** In a view with several columns, down and up go by rows: right and left then */
-    private boolean sideways;
+    private int count, round;
+    /** The control that is the list, for noticing when the focus has gone elsewhere */
+    private String list;
+    /** In a grid: how many columns it has; 0 when not known yet */
+    private int columns;
+    /** Without columns it's one line: from top to bottom, or from left to right. Which one shows after a first step */
+    private boolean sideways, sure;
+    private Integer before;
 
     private InfoOnTv(HostConnection connection, Handler main, String folder, String file, StillWanted wanted, Done done) {
         this.connection = connection;
@@ -69,6 +76,7 @@ final class InfoOnTv {
         new InfoOnTv(connection, main, folder, file, wanted, done).open();
     }
 
+    /** Also brings the focus back to the list, which stays where it was */
     private void open() {
         new GenericApiMethod("GUI.ActivateWindow").param("window", "videos")
                 .param("parameters", GenericApiMethod.array().add(folder).add("return")).execute(connection, null, null);
@@ -137,7 +145,7 @@ final class InfoOnTv {
                 }, main);
     }
 
-    private void move(int distance) {
+    private void move(final int distance) {
         if (distance == 0) {
             press();
             return;
@@ -146,11 +154,75 @@ final class InfoOnTv {
             done.onDone(false);
             return;
         }
-        if (Math.abs(distance) >= lastDistance) sideways = true;
-        lastDistance = Math.abs(distance);
-        String key = sideways ? (distance > 0 ? "Input.Right" : "Input.Left") : (distance > 0 ? "Input.Down" : "Input.Up");
-        for (int i = 0; i < Math.abs(distance); i++) new GenericApiMethod(key).execute(connection, null, null);
-        main.postDelayed(() -> locate(0), 600 + 40L * Math.abs(distance));
+        new GenericApiMethod("XBMC.GetInfoLabels")
+                .params("labels", CONTROL, "Container.Column", "Container.Row", "Container.Position")
+                .execute(connection, new Answer() {
+                    @Override
+                    public void onSuccess(JsonNode at) {
+                        String control = at.path(CONTROL).asText("");
+                        if (list == null) list = control;
+                        if (!list.equals(control)) {
+                            // That way is out of the list, so it goes the other way
+                            if (!sure) sideways = !sideways;
+                            before = null;
+                            open();
+                        } else if (at.path("Container.Column").asText("").isEmpty()) {
+                            inLine(distance);
+                        } else {
+                            inGrid(distance, at.path("Container.Column").asInt(), at.path("Container.Row").asInt(),
+                                   at.path("Container.Position").asInt());
+                        }
+                    }
+                }, main);
+    }
+
+    private static final String CONTROL = "System.CurrentControlID";
+
+    private void inLine(int distance) {
+        // A first step shows whether it's the right direction
+        if (!sure && before != null) {
+            if (distance != before) sure = true;
+            else sideways = !sideways;
+        }
+        before = distance;
+        keys(sideways ? (distance > 0 ? "Right" : "Left") : (distance > 0 ? "Down" : "Up"), sure ? Math.abs(distance) : 1);
+    }
+
+    private void inGrid(int distance, int column, int row, int position) {
+        if (row > 0) columns = (position - column) / row;
+        if (columns <= 0) {
+            // In the first row it can't be told yet; and when there's no other one, it doesn't matter
+            if (before == null) {
+                before = distance;
+                keys("Down", 1);
+                return;
+            }
+            columns = Integer.MAX_VALUE / 2;
+        }
+        int rows = Math.floorDiv(column + distance, columns), to = Math.floorMod(column + distance, columns);
+        // Left first and right last: the last row may be short
+        if (to < column) keys("Left", column - to);
+        else if (rows != 0) keys(rows > 0 ? "Down" : "Up", Math.abs(rows));
+        else keys("Right", to - column);
+    }
+
+    /** Presses a key so many times, then looks where that got to */
+    private void keys(final String key, final int times) {
+        if (!wanted.stillWanted()) return;
+        if (times <= 0) {
+            main.postDelayed(() -> locate(0), 500);
+            return;
+        }
+        final int now = Math.min(times, PRESSES);
+        final int[] answered = {0};
+        for (int i = 0; i < now; i++) {
+            new GenericApiMethod("Input." + key).execute(connection, new Answer() {
+                @Override
+                public void onSuccess(JsonNode result) {
+                    if (++answered[0] == now) keys(key, times - now);
+                }
+            }, main);
+        }
     }
 
     private void press() {
