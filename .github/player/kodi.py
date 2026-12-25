@@ -40,12 +40,15 @@ def item(path):
     if not os.path.exists(there):
         raise NotThere()
     name = os.path.basename(path)
+    if os.path.isdir(there):
+        return {"file": path + "/", "filetype": "directory", "label": name, "type": "unknown"}
     known = library.get(path)
     if not known:
         return {"file": path, "filetype": "file", "label": name, "type": "unknown", "size": os.path.getsize(there)}
-    artist, title = name.rsplit(".", 1)[0].split(" - ", 1)
+    artist, title = (["Nobody"] + name.rsplit(".", 1)[0].split(" - ", 1))[-2:]
     return {"file": path, "filetype": "file", "label": title, "title": title, "artist": [artist], "type": "musicvideo",
-            "id": known["id"], "musicvideoid": known["id"], "tag": known["tag"], "size": os.path.getsize(there)}
+            "id": known["id"], "musicvideoid": known["id"], "tag": known["tag"], "size": os.path.getsize(there), "runtime": 215,
+            "thumbnail": "image://video@%s/" % urllib.parse.quote(path, safe="")}
 
 
 def tags():
@@ -82,13 +85,16 @@ def set_details(p):
 
 def scan(p):
     for n in names_in(p.get("directory", "")):
+        if os.path.isdir(os.path.join(ROOT, p["directory"].strip("/"), n)):
+            continue
         library.setdefault(p["directory"].rstrip("/") + "/" + n, {"id": 100 + len(library), "tag": []})
     return "OK"
 
 
 ANSWERS = {
     "JSONRPC.Ping": lambda p: "pong",
-    "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"}]
+    "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
+                                               {"label": "Duets", "file": "/duets/"}]
                                    if p["media"] == "video" else []},
     "Files.GetDirectory": directory,
     "Files.GetFileDetails": lambda p: {"filedetails": item(p["file"])},
@@ -137,6 +143,9 @@ class Kodi(BaseHTTPRequestHandler):
         if path == "/asked":
             return self.answer(200, json.dumps(asked_for).encode())
         file = os.path.join(ROOT, path[len("/vfs/"):].strip("/")) if path.startswith("/vfs/") else ""
+        if path.startswith("/image/"):
+            # Any picture, but always the same one for the same video
+            file = os.path.join(ROOT, "pictures", "%d.jpg" % (sum(path.encode()) % 6))
         if not os.path.isfile(file):
             return self.answer(404)
         with open(file, "rb") as f:

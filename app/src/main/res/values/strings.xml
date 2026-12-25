@@ -816,7 +816,7 @@
     <string name="library_added">Added to Kodi’s library</string>
     <string name="library_not_added_title">Kodi didn’t add it</string>
     <string name="library_not_added">For videos, Kodi only adds files from sources that have a content type. On the TV: Videos → Files, hold the source, choose “Set content” and pick Music videos or Movies. Then try again.</string>
-    <string name="library_not_added_no_info">Kodi does add videos from this folder, but it found no information about this one: there\'s no .nfo file next to it. Give it an .nfo (mvtag or another tagger makes one), then update the library again. Playlists take it either way.</string>
+    <string name="library_not_added_no_info">Kodi does add videos from this folder, but only ones with an .nfo file next to them, and this one has none. With my add-on “Music Videos by File Name” (eugeniusz-gienek.github.io/kodi-addons) Kodi goes by the file\'s name instead: Band - Song. Playlists take the video either way.</string>
     <string name="library_not_added_seen">The folder is fine and the file has its .nfo. Kodi probably looked at it before the .nfo was there, and it skips a folder until one of its videos changes. Rename the video or change its date, then update the library again.</string>
 
     <!-- Pictures -->

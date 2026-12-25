@@ -1,0 +1,189 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.xbmc.kore.ui.sections.file;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.preference.PreferenceManager;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.xbmc.kore.OnPhone;
+import org.xbmc.kore.R;
+import org.xbmc.kore.Settings;
+import org.xbmc.kore.service.library.LibrarySyncService;
+import org.xbmc.kore.ui.sections.musicvideos.MusicVideosActivity;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Lists of videos: the wide view standing and lying, what's not in the library, and songs under every artist. Run by
+ * .github/workflows/player.yml
+ */
+@RunWith(AndroidJUnit4.class)
+public class VideoListsOnPhoneTest extends OnPhone {
+    private SharedPreferences settings() {
+        return PreferenceManager.getDefaultSharedPreferences(app);
+    }
+
+    @Before
+    public void aKodi() throws Exception {
+        connect();
+    }
+
+    @After
+    public void asItWas() throws Exception {
+        shell("settings put system user_rotation 0");
+        shell("wm size reset");
+        settings().edit().remove("pref_videos_wide").remove("pref_videos_wide_three").remove(Settings.KEY_PREF_FILE_SORT)
+                  .remove(Settings.KEY_PREF_EVERY_ARTIST).remove("pref_music_sort_music_videos").commit();
+        closeAll();
+    }
+
+    @Test
+    public void wideAndUnderEveryArtist() throws Exception {
+        // As tall as the phones that have room for three
+        shell("wm size 1080x2520");
+        open(FileActivity.class);
+        tap("Duets");
+        until("the duets", () -> row("Mara - Until Silence.mp4") != null);
+        assertEquals("marked", View.VISIBLE, (int) onMain(() -> row("Mara - Until Silence.mp4").findViewById(R.id.not_in_library).getVisibility()));
+        SystemClock.sleep(1000);
+        take("normal");
+
+        // Wide, standing: each as wide as the screen, folders still rows
+        menu(R.string.view_wide);
+        until("wide", () -> pictures().size() > 0 && pictures().get(0).getWidth() > 900);
+        View first = onMain(() -> pictures().get(0));
+        assertEquals("16:9", first.getWidth() * 9f / 16, first.getHeight(), 2);
+        assertTrue(onMain(() -> row("A folder").getHeight() < 400));
+        SystemClock.sleep(1500);
+        take("wide");
+
+        shell("settings put system user_rotation 1");
+        until("it lies", () -> lies() && inARow() == 2);
+        SystemClock.sleep(1500);
+        take("wide lying");
+        menu(R.string.view_wide_three);
+        until("three", () -> inARow() == 3);
+        SystemClock.sleep(1500);
+        take("three");
+
+        // By artist, and a song under each of them
+        settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST).commit();
+        closeAll();
+        open(FileActivity.class);
+        tap("Duets");
+        until("by artist, lying", () -> pictures().size() > 1);
+        SystemClock.sleep(1500);
+        take("by artist lying");
+        shell("settings put system user_rotation 0");
+        until("it stands", () -> !lies() && inARow() == 1);
+        menu(R.string.view_normal);
+        until("normal again", () -> pictures().size() > 6 && pictures().get(0).getWidth() < 400);
+        SystemClock.sleep(1000);
+        take("by artist");
+        List<String> titles = onMain(this::titles);
+        // Mara's own, with Dora, and as Violet's guest; Dora's; Violet's two. The pepper stays with the salt
+        assertEquals(2, java.util.Collections.frequency(titles, "Violet - Paradise (feat. Mara).mp4"));
+        assertEquals(2, java.util.Collections.frequency(titles, "Mara & Dora - Walking With the Angels of a Rather Long Title.mp4"));
+        assertEquals(1, java.util.Collections.frequency(titles, "Salt & Pepper - The Boxer.mp4"));
+        assertEquals(1, java.util.Collections.frequency(titles, "Mara - Until Silence.mp4"));
+    }
+
+    @Test
+    public void musicVideosToo() throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
+        c.setDoOutput(true);
+        c.getOutputStream().write("{\"id\":1,\"method\":\"VideoLibrary.Scan\",\"params\":{\"directory\":\"/duets/\"}}".getBytes("UTF-8"));
+        assertEquals(200, c.getResponseCode());
+        settings().edit().putString("pref_music_sort_music_videos", "artist").putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
+        open(MusicVideosActivity.class);
+        onMain(() -> app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true)));
+        until("the library's", () -> text("Until Silence") != null);
+        SystemClock.sleep(1500);
+        take("music videos by artist");
+        assertEquals(2, java.util.Collections.frequency(onMain(this::titles), "Paradise (feat. Mara)"));
+        menu(R.string.view_wide);
+        until("wide, too", () -> pictures().get(0).getWidth() > 900);
+        SystemClock.sleep(1500);
+        take("music videos wide");
+        assertNotNull(onMain(() -> pictures().get(0)));
+    }
+
+    private boolean lies() {
+        return resumed().getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    private void menu(int what) {
+        tapDescribed("More options");
+        tap(app.getString(R.string.action_video_view));
+        tap(app.getString(what));
+    }
+
+    /** The videos' pictures in the list, from the top; not the folders' */
+    private List<View> pictures() {
+        List<View> found = new ArrayList<>();
+        for (View v : all(R.id.art, resumed().getWindow().getDecorView(), new ArrayList<>())) {
+            View row = (View) v.getParent();
+            CharSequence title = ((TextView) row.findViewById(R.id.title)).getText();
+            if (!"..".contentEquals(title) && !"A folder".contentEquals(title)) found.add(v);
+        }
+        return found;
+    }
+
+    private int inARow() {
+        List<View> pictures = pictures();
+        int top = -1, most = 0, now = 0;
+        for (View v : pictures) {
+            int[] at = new int[2];
+            v.getLocationOnScreen(at);
+            now = at[1] == top ? now + 1 : 1;
+            top = at[1];
+            most = Math.max(most, now);
+        }
+        return most;
+    }
+
+    private List<String> titles() {
+        List<String> titles = new ArrayList<>();
+        for (View v : all(R.id.title, resumed().getWindow().getDecorView(), new ArrayList<>())) titles.add(((TextView) v).getText().toString());
+        return titles;
+    }
+
+    private static List<View> all(int id, View from, List<View> found) {
+        if (!from.isShown()) return found;
+        if (from.getId() == id && ((View) from.getParent()).findViewById(R.id.list_context_menu) != null) found.add(from);
+        if (from instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) from).getChildCount(); i++) all(id, ((ViewGroup) from).getChildAt(i), found);
+        return found;
+    }
+}

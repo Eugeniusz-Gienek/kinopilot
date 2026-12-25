@@ -588,7 +588,7 @@
     <string name="pref_mark_not_in_library_title">Позначати відео, яких немає в бібліотеці Kodi</string>
     <string name="pref_mark_not_in_library_summary">Маленький значок на їхньому зображенні</string>
     <string name="pref_every_artist_title">Пісні під кожним виконавцем</string>
-    <string name="pref_every_artist_summary">Коли Файли, плейлисти чи Кліпи впорядковано за виконавцем, пісня з гостями («feat.») або кількома виконавцями є в списку під кожним із них. Назви на кшталт «Simon &amp; Garfunkel» лишаються цілими, якщо жодного з двох немає в списку окремо.</string>
+    <string name="pref_every_artist_summary">Коли Файли, плейлисти чи Музичні кліпи впорядковано за виконавцем, пісня з гостями («feat.») або кількома виконавцями є в списку під кожним із них. Назви на кшталт «Simon &amp; Garfunkel» лишаються цілими, якщо жодного з двох немає в списку окремо.</string>
     <string name="unknown_artist">Невідомий виконавець</string>
     <string name="pref_always_ask_before_playing_title">Завжди питати перед відтворенням</string>
     <string name="pref_always_ask_before_playing_summary">Коли дотик одразу запустив би відтворення, спершу запитати. Без подвійного питання там, де Kinopilot уже питає про заміну плейлиста.</string>
@@ -734,7 +734,7 @@
     <string name="library_added">Додано до бібліотеки Kodi</string>
     <string name="library_not_added_title">Kodi не додав це</string>
     <string name="library_not_added">Kodi додає відео лише з джерел, для яких вказано тип вмісту. На телевізорі: Відео → Файли, утримуйте джерело, виберіть «Задати вміст» і вкажіть Музичні кліпи або Фільми. Потім спробуйте знову.</string>
-    <string name="library_not_added_no_info">Kodi додає відео з цієї теки, але про це не знайшов жодної інформації: поруч немає файлу .nfo. Створіть його (це робить mvtag чи інша програма для тегів), а потім оновіть бібліотеку ще раз. До плейлиста його можна додати й так.</string>
+    <string name="library_not_added_no_info">Kodi додає відео з цієї теки, але лише ті, поруч із якими є файл .nfo, а це його не має. З моїм доповненням «Music Videos by File Name» (eugeniusz-gienek.github.io/kodi-addons) Kodi натомість дивиться на назву файлу: Гурт - Пісня. До плейлиста це відео можна додати й так.</string>
     <string name="library_not_added_seen">З текою все гаразд, і файл має свій .nfo. Імовірно, Kodi переглянув його ще до появи .nfo, а теку він пропускає, доки якесь відео в ній не зміниться. Перейменуйте відео або змініть його дату й оновіть бібліотеку ще раз.</string>
     <!-- Pictures -->
     <string name="previews_own">Власне зображення відео, а якщо його немає – кадр</string>

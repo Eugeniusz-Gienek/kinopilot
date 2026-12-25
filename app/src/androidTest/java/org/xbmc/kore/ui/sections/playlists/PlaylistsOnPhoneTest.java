@@ -18,19 +18,9 @@ package org.xbmc.kore.ui.sections.playlists;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import android.app.Activity;
-import android.content.Intent;
-import android.os.Bundle;
 import android.os.SystemClock;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
-import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
-import androidx.test.runner.lifecycle.Stage;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,11 +54,7 @@ public class PlaylistsOnPhoneTest extends OnPhone {
 
     @After
     public void closed() throws Exception {
-        onMain(() -> {
-            for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED, Stage.STOPPED})
-                for (Activity a : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))) a.finish();
-            return null;
-        });
+        closeAll();
     }
 
     @Test
@@ -224,101 +210,5 @@ public class PlaylistsOnPhoneTest extends OnPhone {
         c.getOutputStream().write(json.getBytes("UTF-8"));
         assertEquals(200, c.getResponseCode());
         c.disconnect();
-    }
-
-    // ---- Looking and tapping
-
-    private void open(Class<? extends Activity> what) {
-        app.startActivity(new Intent(app, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        until(what.getSimpleName(), () -> what.isInstance(resumed()));
-    }
-
-    private Activity resumed() {
-        for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)) return a;
-        return null;
-    }
-
-    private interface Wanted {
-        boolean is(View v);
-    }
-
-    private static View find(View from, Wanted wanted) {
-        if (from == null || !from.isShown()) return null;
-        if (wanted.is(from)) return from;
-        if (!(from instanceof ViewGroup)) return null;
-        for (int i = 0; i < ((ViewGroup) from).getChildCount(); i++) {
-            View found = find(((ViewGroup) from).getChildAt(i), wanted);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
-    private View shown(int id) {
-        return find(resumed().getWindow().getDecorView(), v -> v.getId() == id);
-    }
-
-    private View text(String is) {
-        return find(resumed().getWindow().getDecorView(), v -> v instanceof TextView && is.contentEquals(((TextView) v).getText()));
-    }
-
-    /** The row in a list of files with this title */
-    private View row(String title) {
-        View v = find(resumed().getWindow().getDecorView(),
-                      t -> t.getId() == R.id.title && title.contentEquals(((TextView) t).getText()));
-        while (v != null && v.findViewById(R.id.list_context_menu) == null) v = (View) v.getParent();
-        return v;
-    }
-
-    private void menuOf(String title) throws Exception {
-        SystemClock.sleep(300);
-        assertTrue(onMain(() -> row(title).findViewById(R.id.list_context_menu).performClick()));
-    }
-
-    /** Something with this text in whatever window is in front: menus and dialogs have their own */
-    private AccessibilityNodeInfo node(String text) {
-        long end = SystemClock.uptimeMillis() + LONG_MS;
-        while (true) {
-            AccessibilityNodeInfo root = fingers.getRootInActiveWindow();
-            if (root != null)
-                for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(text))
-                    if (n.getText() != null && text.contentEquals(n.getText())) return n;
-            if (SystemClock.uptimeMillis() > end) {
-                take("NOT there " + text.replaceAll("[^A-Za-z ]", ""));
-                throw new AssertionError("Not on the screen: " + text);
-            }
-            SystemClock.sleep(100);
-        }
-    }
-
-    private void tap(String text) {
-        AccessibilityNodeInfo n = node(text);
-        while (n != null && !n.isClickable()) n = n.getParent();
-        assertTrue("can't tap " + text, n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK));
-        SystemClock.sleep(400);
-    }
-
-    private void type(String text) {
-        long end = SystemClock.uptimeMillis() + LONG_MS;
-        while (SystemClock.uptimeMillis() < end) {
-            AccessibilityNodeInfo n = field(fingers.getRootInActiveWindow());
-            if (n != null) {
-                Bundle b = new Bundle();
-                b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
-                assertTrue(n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b));
-                return;
-            }
-            SystemClock.sleep(100);
-        }
-        throw new AssertionError("Nowhere to type");
-    }
-
-    private static AccessibilityNodeInfo field(AccessibilityNodeInfo from) {
-        if (from == null) return null;
-        if (EditText.class.getName().contentEquals(from.getClassName())) return from;
-        for (int i = 0; i < from.getChildCount(); i++) {
-            AccessibilityNodeInfo found = field(from.getChild(i));
-            if (found != null) return found;
-        }
-        return null;
     }
 }

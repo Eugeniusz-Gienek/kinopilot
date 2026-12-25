@@ -19,6 +19,13 @@ mkdir -p "$1/videos" "$1/music" "$1/songs" "$1/clips"
 # For playlists: only their names matter
 for n in One Two Three Four Five; do echo "$n" > "$1/songs/Band - $n.mp4"; done
 echo known > "$1/clips/Singer - Known.mkv"
+mkdir -p "$1/duets/A folder" "$1/pictures"
+for n in "Violet - Paradise (feat. Mara)" "Mara - Until Silence" "Mara & Dora - Walking With the Angels of a Rather Long Title" "Salt & Pepper - The Boxer" \
+         "Violet - Mother Earth" "noname"; do echo "$n" > "$1/duets/$n.mp4"; done
+# For the videos' pictures
+i=0; for c in 205080:e07030 104030:90d060 502010:f0d080 101018:7080f0 601040:f080a0 104050:60e0e0; do
+    ffmpeg -v error -y -f lavfi -i "gradients=size=1280x720:c0=0x${c%:*}:c1=0x${c#*:}:x0=0:y0=0:x1=1280:y1=720:duration=1:rate=1" -frames:v 1 "$1/pictures/$i.jpg"; i=$((i + 1))
+done
 sound="sine=frequency=330:beep_factor=3:duration=90"
 make() {
     ffmpeg -v error -y -f lavfi -i "$1" -f lavfi -i "$sound" -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p \

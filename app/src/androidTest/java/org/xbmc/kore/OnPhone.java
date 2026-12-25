@@ -16,17 +16,28 @@
 package org.xbmc.kore;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
+import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 
 import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostInfo;
@@ -37,6 +48,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -118,5 +130,135 @@ public abstract class OnPhone {
         } catch (IOException e) {
             Log.e("OnPhone", "no picture", e);
         }
+    }
+
+    /** Leaves every screen */
+    protected void closeAll() throws Exception {
+        onMain(() -> {
+            for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED, Stage.STOPPED})
+                for (Activity a : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))) a.finish();
+            return null;
+        });
+    }
+
+    // ---- Looking and tapping
+
+    protected void open(Class<? extends Activity> what) {
+        app.startActivity(new Intent(app, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        until(what.getSimpleName(), () -> what.isInstance(resumed()));
+    }
+
+    protected Activity resumed() {
+        for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)) return a;
+        return null;
+    }
+
+    protected interface Wanted {
+        boolean is(View v);
+    }
+
+    protected static View find(View from, Wanted wanted) {
+        if (from == null || !from.isShown()) return null;
+        if (wanted.is(from)) return from;
+        if (!(from instanceof ViewGroup)) return null;
+        for (int i = 0; i < ((ViewGroup) from).getChildCount(); i++) {
+            View found = find(((ViewGroup) from).getChildAt(i), wanted);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    protected View shown(int id) {
+        return find(resumed().getWindow().getDecorView(), v -> v.getId() == id);
+    }
+
+    protected View text(String is) {
+        return find(resumed().getWindow().getDecorView(), v -> v instanceof TextView && is.contentEquals(((TextView) v).getText()));
+    }
+
+    /** The row in a list of files with this title */
+    protected View row(String title) {
+        View v = find(resumed().getWindow().getDecorView(),
+                      t -> t.getId() == R.id.title && title.contentEquals(((TextView) t).getText()));
+        while (v != null && v.findViewById(R.id.list_context_menu) == null) v = (View) v.getParent();
+        return v;
+    }
+
+    protected void menuOf(String title) throws Exception {
+        SystemClock.sleep(300);
+        assertTrue(onMain(() -> row(title).findViewById(R.id.list_context_menu).performClick()));
+    }
+
+    /** Something with this text in whatever window is in front: menus and dialogs have their own */
+    protected AccessibilityNodeInfo node(String text) {
+        long end = SystemClock.uptimeMillis() + LONG_MS;
+        while (true) {
+            AccessibilityNodeInfo root = fingers.getRootInActiveWindow();
+            if (root != null)
+                for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(text))
+                    if (n.getText() != null && text.contentEquals(n.getText())) return n;
+            if (SystemClock.uptimeMillis() > end) {
+                take("NOT there " + text.replaceAll("[^A-Za-z ]", ""));
+                throw new AssertionError("Not on the screen: " + text);
+            }
+            SystemClock.sleep(100);
+        }
+    }
+
+    protected void tap(String text) {
+        AccessibilityNodeInfo n = node(text);
+        while (n != null && !n.isClickable()) n = n.getParent();
+        assertTrue("can't tap " + text, n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+        SystemClock.sleep(400);
+    }
+
+    protected void type(String text) {
+        long end = SystemClock.uptimeMillis() + LONG_MS;
+        while (SystemClock.uptimeMillis() < end) {
+            AccessibilityNodeInfo n = field(fingers.getRootInActiveWindow());
+            if (n != null) {
+                Bundle b = new Bundle();
+                b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+                assertTrue(n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b));
+                return;
+            }
+            SystemClock.sleep(100);
+        }
+        throw new AssertionError("Nowhere to type");
+    }
+
+    protected static AccessibilityNodeInfo field(AccessibilityNodeInfo from) {
+        if (from == null) return null;
+        if (EditText.class.getName().contentEquals(from.getClassName())) return from;
+        for (int i = 0; i < from.getChildCount(); i++) {
+            AccessibilityNodeInfo found = field(from.getChild(i));
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** Something without a text, by what it says to those who can't see it */
+    protected void tapDescribed(String description) {
+        long end = SystemClock.uptimeMillis() + LONG_MS;
+        while (SystemClock.uptimeMillis() < end) {
+            AccessibilityNodeInfo n = described(fingers.getRootInActiveWindow(), description);
+            if (n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                SystemClock.sleep(400);
+                return;
+            }
+            SystemClock.sleep(100);
+        }
+        take("NOT there " + description);
+        throw new AssertionError("Not on the screen: " + description);
+    }
+
+    private static AccessibilityNodeInfo described(AccessibilityNodeInfo from, String description) {
+        if (from == null) return null;
+        if (from.getContentDescription() != null && description.contentEquals(from.getContentDescription())) return from;
+        for (int i = 0; i < from.getChildCount(); i++) {
+            AccessibilityNodeInfo found = described(from.getChild(i), description);
+            if (found != null) return found;
+        }
+        return null;
     }
 }

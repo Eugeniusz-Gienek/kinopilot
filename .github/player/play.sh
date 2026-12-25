@@ -20,7 +20,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
 adb logcat -G 16M; adb logcat -c
-adb shell am instrument -w -r -e class "${TESTS:-org.xbmc.kore.player.PlayerOnPhoneTest,org.xbmc.kore.ui.sections.playlists.PlaylistsOnPhoneTest}" "$app.test/androidx.test.runner.AndroidJUnitRunner" | tee result.txt
+adb shell am instrument -w -r -e class "${TESTS:-org.xbmc.kore.player.PlayerOnPhoneTest,org.xbmc.kore.ui.sections.playlists.PlaylistsOnPhoneTest,org.xbmc.kore.ui.sections.file.VideoListsOnPhoneTest}" "$app.test/androidx.test.runner.AndroidJUnitRunner" | tee result.txt
 mkdir -p pictures
 adb pull "/sdcard/Android/data/$app/files/pictures/." pictures/ || true
 echo "::group::Pictures"

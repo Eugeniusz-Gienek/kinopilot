@@ -756,7 +756,7 @@
     <string name="library_added">Zur Kodi-Bibliothek hinzugefügt</string>
     <string name="library_not_added_title">Kodi hat es nicht hinzugefügt</string>
     <string name="library_not_added">Kodi nimmt Videos nur aus Quellen mit festgelegtem Inhaltstyp auf. Am Fernseher: Videos → Dateien, Quelle gedrückt halten, „Inhalt festlegen“ wählen und Musikvideos oder Filme angeben. Dann noch einmal versuchen.</string>
-    <string name="library_not_added_no_info">Kodi nimmt Videos aus diesem Ordner auf, hat zu diesem aber keine Informationen gefunden: Daneben liegt keine .nfo-Datei. Lege eine an (mvtag oder ein anderer Tagger macht das) und aktualisiere die Bibliothek dann noch einmal. Auf Wiedergabelisten passt es auch so.</string>
+    <string name="library_not_added_no_info">Kodi nimmt Videos aus diesem Ordner auf, aber nur solche mit einer .nfo-Datei daneben, und dieses hat keine. Mit meinem Add-on „Music Videos by File Name“ (eugeniusz-gienek.github.io/kodi-addons) richtet sich Kodi stattdessen nach dem Dateinamen: Band - Song. Auf Wiedergabelisten passt das Video auch so.</string>
     <string name="library_not_added_seen">Der Ordner ist in Ordnung und die Datei hat ihre .nfo. Wahrscheinlich hat Kodi sie angesehen, bevor die .nfo da war, und es überspringt einen Ordner, bis sich eines seiner Videos ändert. Benenne das Video um oder ändere sein Datum und aktualisiere die Bibliothek dann noch einmal.</string>
     <!-- Pictures -->
     <string name="previews_own">Eigenes Bild des Videos, sonst ein Standbild</string>
