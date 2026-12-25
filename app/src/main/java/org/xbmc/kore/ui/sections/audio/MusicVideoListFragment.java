@@ -350,10 +350,9 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
 
             int runtime = cursor.getInt(MusicVideosListQuery.RUNTIME);
             String genres = cursor.getString(MusicVideosListQuery.GENRES);
-            String durationGenres =
-                    runtime > 0 ?
-                    UIUtils.formatTime(runtime) + "  |  " + genres :
-                    genres;
+            String durationGenres = runtime <= 0 ? genres :
+                                    TextUtils.isEmpty(genres) ? UIUtils.formatTime(runtime) :
+                                    UIUtils.formatTime(runtime) + "  |  " + genres;
             durationGenresView.setText(durationGenres);
             dataHolder.setDetails(durationGenres);
 

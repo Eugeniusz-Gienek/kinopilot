@@ -37,6 +37,9 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 - Weather from Kodi's weather add-on (any of them), with provider and location picker
 - Music videos section using Kodi's own library views
 - Playlists for any video: what Kodi has in its library is stored there as tags, other files (your own clips, home videos) are remembered on the phone
+- Wide view for lists of videos: big pictures, one per row upright, two or three lying down
+- Videos that aren't in Kodi's library have a small mark; with [Music Videos by File Name](https://github.com/Eugeniusz-Gienek/kodi-addons#music-videos-by-file-name) on Kodi, music videos get there without `.nfo` files
+- Sorted by artist, a song can be listed under everyone who's on it (off by default)
 - Start screen setting
 - Text input that fits what Kodi asks for (password, number, date…)
 - Crash details on the next start, to copy into a bug report (nothing is sent anywhere)

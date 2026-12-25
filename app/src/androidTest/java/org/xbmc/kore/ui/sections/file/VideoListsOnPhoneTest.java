@@ -121,8 +121,6 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("normal again", () -> pictures().size() > 6 && pictures().get(0).getWidth() < 400);
         SystemClock.sleep(1000);
         take("by artist");
-        onMain(() -> { list().scrollToPosition(0); return null; });
-        SystemClock.sleep(500);
         List<String> titles = onMain(this::titles);
         // Mara's own, with Dora, and as Violet's guest; Dora's; Violet's two. The pepper stays with the salt
         assertEquals(2, java.util.Collections.frequency(titles, "Violet - Paradise (feat. Mara).mp4"));
