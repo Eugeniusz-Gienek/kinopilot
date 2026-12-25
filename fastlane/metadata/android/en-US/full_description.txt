@@ -23,7 +23,7 @@ More
 – YouTube casts saved to Kodi's music videos (with the YouTube Cast Receiver add-on on Kodi)
 – Weather from Kodi's weather add-on (works with any of them), with help to pick the provider and location
 – Music videos section with Kodi's own views (artists, genres, years, tags…)
-– Playlists for music videos and films, kept in Kodi's library as tags
+– Playlists for any video, also for files that aren't in Kodi's library
 – Start screen setting: open on the remote, Now playing, Files, Movies, Weather and more
 – Text input fits what Kodi asks for (password, number, date…) and shows what Kodi answered
 

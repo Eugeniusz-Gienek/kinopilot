@@ -708,7 +708,7 @@
     <string name="playlist_delete_message">Відео залишаться там, де вони є, зникне лише плейлист.</string>
     <string name="playlist_choose_title">Плейлисти для «%1$s»</string>
     <string name="playlist_added">Додано до: %1$s</string>
-    <string name="playlist_added_on_phone">Цього немає в бібліотеці Kodi, тож Kinopilot запам’ятає це на цьому телефоні</string>
+    <string name="playlist_added_on_phone">Збережено на телефоні, не в Kodi</string>
     <string name="playlist_file_missing">Kodi зараз не може знайти цей файл</string>
     <plurals name="playlist_add_many">
         <item quantity="one">Додати %d відео до…</item>

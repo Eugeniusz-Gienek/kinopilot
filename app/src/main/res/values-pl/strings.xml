@@ -735,7 +735,7 @@
     <string name="playlist_delete_message">Wideo zostają tam, gdzie są, znika tylko playlista.</string>
     <string name="playlist_choose_title">Playlisty dla „%1$s”</string>
     <string name="playlist_added">Dodano do: %1$s</string>
-    <string name="playlist_added_on_phone">Nie ma tego w bibliotece Kodi, więc Kinopilot zapamięta to w tym telefonie</string>
+    <string name="playlist_added_on_phone">Zapisane w telefonie, nie w Kodi</string>
     <string name="playlist_file_missing">Kodi nie może teraz znaleźć tego pliku</string>
     <plurals name="playlist_add_many">
         <item quantity="one">Dodaj %d wideo do…</item>

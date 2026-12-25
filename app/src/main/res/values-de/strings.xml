@@ -732,7 +732,7 @@
     <string name="playlist_delete_message">Die Videos bleiben, wo sie sind, nur die Wiedergabeliste verschwindet.</string>
     <string name="playlist_choose_title">Wiedergabelisten für „%1$s“</string>
     <string name="playlist_added">Zu %1$s hinzugefügt</string>
-    <string name="playlist_added_on_phone">Nicht in der Kodi-Bibliothek, deshalb merkt Kinopilot es sich auf diesem Telefon</string>
+    <string name="playlist_added_on_phone">Auf dem Telefon gemerkt, nicht in Kodi</string>
     <string name="playlist_file_missing">Kodi findet diese Datei gerade nicht</string>
     <plurals name="playlist_add_many">
         <item quantity="one">%d Video hinzufügen zu…</item>

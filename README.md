@@ -36,7 +36,7 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 - YouTube casts saved to Kodi's music videos (with the YouTube Cast Receiver add-on from [my Kodi repository](https://github.com/Eugeniusz-Gienek/kodi-addons))
 - Weather from Kodi's weather add-on (any of them), with provider and location picker
 - Music videos section using Kodi's own library views
-- Playlists for music videos and films, stored in Kodi's library as tags
+- Playlists for any video: what Kodi has in its library is stored there as tags, other files (your own clips, home videos) are remembered on the phone
 - Start screen setting
 - Text input that fits what Kodi asks for (password, number, date…)
 - Crash details on the next start, to copy into a bug report (nothing is sent anywhere)

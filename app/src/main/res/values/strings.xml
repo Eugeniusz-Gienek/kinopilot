@@ -792,7 +792,7 @@
     <string name="playlist_delete_message">The videos stay where they are, only the playlist goes.</string>
     <string name="playlist_choose_title">Playlists for “%1$s”</string>
     <string name="playlist_added">Added to %1$s</string>
-    <string name="playlist_added_on_phone">Not in Kodi’s library, so Kinopilot remembers it on this phone</string>
+    <string name="playlist_added_on_phone">Kept on this phone, not in Kodi</string>
     <string name="playlist_file_missing">Kodi can’t find this file right now</string>
     <plurals name="playlist_add_many">
         <item quantity="one">Add %d video to…</item>
