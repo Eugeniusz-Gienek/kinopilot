@@ -180,6 +180,12 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // Beside the camera, too: the buttons keep clear of it by themselves
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(p);
+        }
         setContentView(R.layout.activity_player);
         view = findViewById(R.id.player_view);
         topBar = findViewById(R.id.player_top_bar);

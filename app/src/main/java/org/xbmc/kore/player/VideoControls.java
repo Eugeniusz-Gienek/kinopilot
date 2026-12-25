@@ -493,7 +493,7 @@ final class VideoControls {
         }
     }
 
-    private void showHeat(@Nullable Heat.Reading r) {
+    void showHeat(@Nullable Heat.Reading r) {
         if (r == null) return;
         reading = r;
         level = Heat.level(r, Heat.WARN, Heat.ALERT);

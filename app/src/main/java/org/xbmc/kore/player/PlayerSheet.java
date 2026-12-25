@@ -303,7 +303,7 @@ final class PlayerSheet {
         return ms == 0 ? text(R.string.player_delay_none) : text(R.string.player_delay_value, ms);
     }
 
-    private void soundDelay() {
+    void soundDelay() {
         begin(R.string.player_sound_delay, false);
         View v = LayoutInflater.from(dark).inflate(R.layout.player_sheet_delay, rows, false);
         rows.addView(v);

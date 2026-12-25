@@ -36,6 +36,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.media3.common.Player;
+import androidx.preference.PreferenceManager;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
@@ -46,9 +47,11 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.xbmc.kore.R;
+import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.ui.generic.NavigationDrawerFragment;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -79,9 +82,13 @@ public class PlayerOnPhoneTest {
             if (hosts.getHostInfo() == null)
                 hosts.switchHost(hosts.addHost(new HostInfo("Kodi", "10.0.2.2", HostConnection.PROTOCOL_HTTP, 8080, 9090, null, null,
                                                             false, 9777, false, false)));
+            // The side menu comes out by itself the first time
+            PreferenceManager.getDefaultSharedPreferences(app).edit().remove(Settings.KEY_PREF_SELECTED_LANGUAGE)
+                             .putBoolean(NavigationDrawerFragment.PREF_USER_LEARNED_DRAWER, true).commit();
             return null;
         });
         shell("settings put system accelerometer_rotation 0");
+        shell("settings put system user_rotation 0");
     }
 
     @After
@@ -123,8 +130,10 @@ public class PlayerOnPhoneTest {
         press(R.id.over_settings);
         SystemClock.sleep(400);
         take("settings on the side");
-        onMain(() -> { controls().sheet.details(); return null; });
+        onMain(() -> { controls().sheet.open(controls().sheet::details); return null; });
         take("details");
+        onMain(() -> { controls().sheet.open(controls().sheet::soundDelay); return null; });
+        take("sound delay");
         onMain(() -> { controls().sheet.close(); return null; });
 
         // The clip has black bars of its own
@@ -235,6 +244,48 @@ public class PlayerOnPhoneTest {
         assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
         // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
         until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
+    }
+
+    /** The language from the app's settings, also after the phone has turned. And what's said when something's wrong */
+    @Test
+    public void inPolish() throws Exception {
+        onMain(() -> PreferenceManager.getDefaultSharedPreferences(app).edit().putString(Settings.KEY_PREF_SELECTED_LANGUAGE, "pl").commit());
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        press(R.id.over_settings);
+        SystemClock.sleep(500);
+        take("po polsku upright");
+        onMain(() -> { controls().sheet.close(); return null; });
+        press(R.id.over_full);
+        until("it lies", this::lies);
+        SystemClock.sleep(1000);
+        press(R.id.over_settings);
+        assertEquals("Ustawienia", onMain(() -> ((android.widget.TextView) it().findViewById(R.id.over_sheet).findViewById(R.id.sheet_title)).getText().toString()));
+        onMain(() -> { controls().sheet.open(controls().sheet::details); return null; });
+        take("po polsku details");
+        onMain(() -> { controls().sheet.close(); controls().showHeat(new Heat.Reading(47, 0)); return null; });
+        take("too hot");
+        onMain(() -> {
+            controls().showHeat(new Heat.Reading(30, 0));
+            controls().say(it().getString(R.string.player_no_sound, "DTS"));
+            return null;
+        });
+        take("no decoder");
+        onMain(() -> { controls().say((String) null); return null; });
+        press(R.id.over_full);
+        until("upright", () -> !lies());
+        onMain(() -> { controls().say(it().getString(R.string.player_no_sound, "DTS")); return null; });
+        take("no decoder upright");
+    }
+
+    @Test
+    public void somethingThatIsNotThere() throws Exception {
+        play("/videos/Band - Gone.mp4", WIDE);
+        until("it says so", () -> it().hasProblem());
+        take("a problem");
+        assertEquals(View.VISIBLE, seen(R.id.player_problem_skip));
+        assertTrue(onMain(() -> it().findViewById(R.id.player_problem_skip).performClick()));
+        until("the next one plays", () -> it().player().isPlaying() && !it().hasProblem() && it().picture.isThere());
     }
 
     @Test
@@ -377,6 +428,8 @@ public class PlayerOnPhoneTest {
     }
 
     private void take(String name) {
+        // What was asked for just now has to be drawn first
+        SystemClock.sleep(300);
         Bitmap all = fingers.takeScreenshot();
         assertNotNull(all);
         float by = 900f / Math.max(all.getWidth(), all.getHeight());

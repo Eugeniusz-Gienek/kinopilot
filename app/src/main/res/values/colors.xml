@@ -414,7 +414,7 @@
     <color name="black_dim_26pct">#43000000</color>
 
     <!-- The phone's player, over a video: always light on dark -->
-    <color name="player_box">#F0101317</color>
+    <color name="player_box">#FA101317</color>
     <color name="player_text">#FFF2F5F7</color>
     <color name="player_text_dim">#FFA9B4BD</color>
     <color name="player_hardware">#FF7CDC8C</color>
