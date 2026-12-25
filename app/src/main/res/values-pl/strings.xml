@@ -732,22 +732,27 @@
     <string name="playlist_picture_remove">Usuń obrazek playlisty</string>
     <string name="playlist_delete">Usuń</string>
     <string name="playlist_delete_title">Usunąć playlistę „%1$s”?</string>
-    <string name="playlist_delete_message">Wideo zostają w bibliotece, znika tylko playlista.</string>
+    <string name="playlist_delete_message">Wideo zostają tam, gdzie są, znika tylko playlista.</string>
     <string name="playlist_choose_title">Playlisty dla „%1$s”</string>
     <string name="playlist_added">Dodano do: %1$s</string>
+    <string name="playlist_added_on_phone">Nie ma tego w bibliotece Kodi, więc Kinopilot zapamięta to w tym telefonie</string>
+    <string name="playlist_file_missing">Kodi nie może teraz znaleźć tego pliku</string>
+    <plurals name="playlist_add_many">
+        <item quantity="one">Dodaj %d wideo do…</item>
+        <item quantity="few">Dodaj %d wideo do…</item>
+        <item quantity="many">Dodaj %d wideo do…</item>
+        <item quantity="other">Dodaj %d wideo do…</item>
+    </plurals>
     <string name="playlist_removed">Usunięto z: %1$s</string>
     <string name="playlist_saved">Zapisano playlisty</string>
     <string name="playlist_error">Nie udało się pobrać playlist z Kodi</string>
-    <string name="playlist_unsupported">Kodi pozwala dodawać do playlist tylko teledyski i filmy</string>
-    <string name="playlist_not_in_library_title">Jeszcze nie ma w bibliotece Kodi</string>
-    <string name="playlist_not_in_library">Playlisty mogą zawierać tylko wideo z biblioteki Kodi. Dodać to teraz? Kodi zaktualizuje bibliotekę z jego folderu.</string>
     <string name="menu_add_to_playlist">Dodaj do playlisty…</string>
     <string name="menu_remove_from_playlist">Usuń z tej playlisty</string>
     <string name="menu_add_to_library">Dodaj do biblioteki Kodi</string>
     <string name="library_added">Dodano do biblioteki Kodi</string>
     <string name="library_not_added_title">Kodi tego nie dodał</string>
     <string name="library_not_added">Kodi dodaje wideo tylko ze źródeł, które mają ustawiony typ zawartości. Na telewizorze: Wideo → Pliki, przytrzymaj źródło, wybierz „Ustaw zawartość” i wskaż Teledyski albo Filmy. Potem spróbuj ponownie.</string>
-    <string name="library_not_added_no_info">Kodi dodaje wideo z tego folderu, ale o tym pliku nie znalazł żadnych informacji: nie ma obok niego pliku .nfo. Utwórz plik .nfo (robi to mvtag lub inny program do tagowania), a potem zaktualizuj bibliotekę jeszcze raz.</string>
+    <string name="library_not_added_no_info">Kodi dodaje wideo z tego folderu, ale o tym pliku nie znalazł żadnych informacji: nie ma obok niego pliku .nfo. Utwórz plik .nfo (robi to mvtag lub inny program do tagowania), a potem zaktualizuj bibliotekę jeszcze raz. Do playlisty możesz go dodać i bez tego.</string>
     <string name="library_not_added_seen">Folder jest w porządku, a plik ma swój .nfo. Kodi pewnie sprawdził go, zanim .nfo się pojawił, a folder pomija, dopóki któreś wideo się w nim nie zmieni. Zmień nazwę lub datę tego pliku i zaktualizuj bibliotekę jeszcze raz.</string>
     <!-- Pictures -->
     <string name="previews_own">Własny obrazek wideo, a gdy go nie ma – klatka</string>
@@ -767,6 +772,7 @@
     <string name="selection_all">Zaznacz wszystko</string>
     <string name="selection_none">Odznacz wszystko</string>
     <string name="selection_picture">Obraz…</string>
+    <string name="selection_more">Więcej dla zaznaczonych plików</string>
     <string name="selection_empty">Najpierw zaznacz pliki</string>
     <string name="list_picture_own_frame_each">Każdy z własną klatką</string>
     <string name="list_picture_own_cover_each">Każdy z własną okładką</string>
@@ -822,6 +828,12 @@
         <item quantity="few">%d filmy</item>
         <item quantity="many">%d filmów</item>
         <item quantity="other">%d filmu</item>
+    </plurals>
+    <plurals name="video_file_count">
+        <item quantity="one">%d plik wideo</item>
+        <item quantity="few">%d pliki wideo</item>
+        <item quantity="many">%d plików wideo</item>
+        <item quantity="other">%d pliku wideo</item>
     </plurals>
     <plurals name="pictures_refreshed">
         <item quantity="one">Odświeżono %d obrazek</item>

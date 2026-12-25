@@ -92,7 +92,8 @@ public final class SettingsBackup {
     private static final Pattern[] HOST_KEYS = {
             Pattern.compile("^(pref_remote_bar_items|pref_nav_drawer_items|bookmarked)(\\d+)()$"),
             Pattern.compile("^(name_)(\\d+)(_.*)$", Pattern.DOTALL),
-            Pattern.compile("^(pending_)(\\d+)()$"),
+            // Playlists: the empty ones, and the files on them that aren't in Kodi's library
+            Pattern.compile("^(pending_|files_)(\\d+)()$"),
             // Kodi's sound on the phone: lip sync per Kodi, and the videos waiting for their own audio offset back
             Pattern.compile("^(pref_phone_audio_(?:lip_trim|along_shift|ledger)_)(\\d+)()$"),
             // Live view added to a Kodi's side menu entries once

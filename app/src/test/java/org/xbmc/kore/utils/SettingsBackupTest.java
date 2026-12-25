@@ -49,6 +49,8 @@ public class SettingsBackupTest {
         assertEquals(2, SettingsBackup.hostIdOf("bookmarked2"));
         assertEquals(2, SettingsBackup.hostIdOf("name_2_plugin://plugin.video.youtube/"));
         assertEquals(5, SettingsBackup.hostIdOf("pending_5"));
+        assertEquals(5, SettingsBackup.hostIdOf("files_5"));
+        assertEquals("files_2", SettingsBackup.withHostId("files_5", 2));
         assertEquals(4, SettingsBackup.hostIdOf("pref_phone_audio_lip_trim_4"));
         assertEquals(7, SettingsBackup.hostIdOf("pref_phone_audio_ledger_7"));
         assertEquals("pref_phone_audio_along_shift_9", SettingsBackup.withHostId("pref_phone_audio_along_shift_2", 9));

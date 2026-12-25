@@ -35,9 +35,11 @@ import org.xbmc.kore.ui.sections.file.PreviewArt;
 
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -50,7 +52,7 @@ import java.util.Set;
  * <p>
  * Limits that come with it: only items in Kodi's library, music videos and films only (Kodi has no tags for songs
  * or episodes), no order of their own (they're sorted or shuffled), and a renamed or moved file is a new library
- * item without its tags.
+ * item without its tags. The other videos on a playlist, which can't carry a tag, are in {@link PlaylistFiles}.
  * <p>
  * Kodi only knows a tag once something carries it, so a new, still empty playlist is remembered here (per Kodi
  * host) until its first video is added.
@@ -72,6 +74,8 @@ public final class TagPlaylists {
         /** Kodi's ids of the tag among music videos / films, -1 if no item of that kind is on it */
         public int musicVideoTagId = -1, movieTagId = -1;
         public int musicVideos, movies;
+        /** Videos on it that aren't in Kodi's library (or can't be tagged there) */
+        public int files;
         /** Up to four pictures of its first items, for the icon */
         public final List<String> art = new ArrayList<>();
         /** Created in Kore, nothing on it yet */
@@ -114,7 +118,7 @@ public final class TagPlaylists {
         return ListType.ItemBase.TYPE_MOVIE.equals(libraryType) ? "movieid" : "musicvideoid";
     }
 
-    private static int hostId(Context context) {
+    static int hostId(Context context) {
         HostManager hm = HostManager.getInstance(context);
         return hm.getHostInfo() != null ? hm.getHostInfo().getId() : -1;
     }
@@ -167,6 +171,13 @@ public final class TagPlaylists {
             @Override
             public void run() {
                 if (--pending[0] > 0) return;
+                // The ones that (also) have files outside Kodi's library
+                for (String name : PlaylistFiles.names(app)) {
+                    if (byName.containsKey(name)) continue;
+                    Playlist p = new Playlist();
+                    p.name = name;
+                    byName.put(name, p);
+                }
                 // Then the counts and pictures of each tag playlist
                 final List<Playlist> tagLists = new ArrayList<>(byName.values());
                 final int[] left = {0};
@@ -176,6 +187,7 @@ public final class TagPlaylists {
                 }
                 for (Playlist p : kodiFiles) left[0]++;
                 final Runnable finish = () -> {
+                    for (Playlist p : byName.values()) addFiles(app, p, previews);
                     for (String name : pendingNames(app)) {
                         if (byName.containsKey(name)) {
                             removePending(app, name);
@@ -313,6 +325,18 @@ public final class TagPlaylists {
                 }, Main.HANDLER);
     }
 
+    /** Count and first pictures of a playlist's files that aren't in Kodi's library */
+    private static void addFiles(Context app, Playlist p, String previews) {
+        List<String> files = PlaylistFiles.of(app, p.name);
+        p.files = files.size();
+        for (String file : files) {
+            if (p.art.size() >= 4) return;
+            String picked = FolderArt.get(app, hostId(app), file);
+            String art = picked != null ? picked : PreviewArt.forVideo(file, "", previews);
+            if (art != null && !art.isEmpty()) p.art.add(art);
+        }
+    }
+
     private static void peekKodiFile(Context app, final Playlist p, final String previews, final Runnable done) {
         new GenericApiMethod("Files.GetDirectory").param("directory", p.kodiPath).param("media", p.kodiMedia)
                 .params("properties", "thumbnail", "file").param("limits", limits(4))
@@ -336,6 +360,7 @@ public final class TagPlaylists {
     public static void names(final Context context, final Done<List<String>> done) {
         final Context app = context.getApplicationContext();
         final Set<String> names = new HashSet<>(pendingNames(app));
+        names.addAll(PlaylistFiles.names(app));
         final int[] left = {2};
         for (String type : new String[] {ListType.ItemBase.TYPE_MUSIC_VIDEO, ListType.ItemBase.TYPE_MOVIE}) {
             new GenericApiMethod("VideoLibrary.GetTags").param("type", type)
@@ -410,6 +435,27 @@ public final class TagPlaylists {
         return tags;
     }
 
+    /** Puts one library item on more playlists; it stays on the ones it's on */
+    public static void addTo(final Context context, final String libraryType, final int id,
+                             final Collection<String> names, final Done<Void> done) {
+        itemTags(context, libraryType, id, (tags, error) -> {
+            if (tags == null) {
+                done.onDone(null, error);
+                return;
+            }
+            Set<String> on = playlistsIn(tags);
+            if (on.addAll(names)) setItemTags(context, libraryType, id, withPlaylists(tags, on), done);
+            else done.onDone(null, null);
+        });
+    }
+
+    /** The playlists among an item's tags */
+    static Set<String> playlistsIn(List<String> tags) {
+        Set<String> names = new LinkedHashSet<>();
+        for (String t : tags) if (isPlaylistTag(t)) names.add(nameOf(t));
+        return names;
+    }
+
     /** Takes one item off a playlist */
     public static void removeFrom(final Context context, final String libraryType, final int id, final String name,
                                   final Done<Void> done) {
@@ -426,17 +472,24 @@ public final class TagPlaylists {
 
     /**
      * Renames a playlist (newName != null) or deletes it (newName == null): changes the tag on every item carrying
-     * it, music videos and films
+     * it, music videos and films, and what's kept here for it
      */
     public static void renameOrDelete(final Context context, final Playlist playlist, @Nullable final String newName,
-                                      final Done<Void> done) {
+                                      final Done<Void> whenDone) {
         final Context app = context.getApplicationContext();
         if (playlist.pending) {
             removePending(app, playlist.name);
             if (newName != null) addPending(app, newName);
-            done.onDone(null, null);
+            whenDone.onDone(null, null);
             return;
         }
+        final Done<Void> done = (result, failed) -> {
+            if (failed == null) {
+                removePending(app, playlist.name);
+                PlaylistFiles.rename(app, playlist.name, newName);
+            }
+            whenDone.onDone(result, failed);
+        };
         final String oldTag = playlist.tag();
         final List<Object[]> items = new ArrayList<>();
         final int[] left = {2};

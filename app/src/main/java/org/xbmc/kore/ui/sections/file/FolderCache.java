@@ -173,6 +173,7 @@ public final class FolderCache {
             o.put("modified", f.modifiedFull);
             o.put("libType", f.libraryType);
             o.put("libId", f.libraryId);
+            if (f.missing) o.put("missing", true);
         }
         return array;
     }
@@ -192,6 +193,7 @@ public final class FolderCache {
             f.modifiedFull = text(o, "modified");
             f.libraryType = text(o, "libType");
             f.libraryId = o.path("libId").asInt(-1);
+            f.missing = o.path("missing").asBoolean(false);
             items.add(f);
         }
         return items;

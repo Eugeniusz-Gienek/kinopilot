@@ -186,7 +186,7 @@ final class CopyPictureBrowser {
                     }
 
                     @Override
-                    public void onError(String description) {
+                    public void onError(int errorCode, String description) {
                         // Gone, or above a source's top folder: back to the sources
                         if (myRequest == request) openSources(myRequest);
                     }

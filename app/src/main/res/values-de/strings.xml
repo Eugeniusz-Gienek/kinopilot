@@ -729,22 +729,25 @@
     <string name="playlist_picture_remove">Bild der Wiedergabeliste entfernen</string>
     <string name="playlist_delete">Löschen</string>
     <string name="playlist_delete_title">Wiedergabeliste „%1$s“ löschen?</string>
-    <string name="playlist_delete_message">Die Videos bleiben in der Bibliothek, nur die Wiedergabeliste verschwindet.</string>
+    <string name="playlist_delete_message">Die Videos bleiben, wo sie sind, nur die Wiedergabeliste verschwindet.</string>
     <string name="playlist_choose_title">Wiedergabelisten für „%1$s“</string>
     <string name="playlist_added">Zu %1$s hinzugefügt</string>
+    <string name="playlist_added_on_phone">Nicht in der Kodi-Bibliothek, deshalb merkt Kinopilot es sich auf diesem Telefon</string>
+    <string name="playlist_file_missing">Kodi findet diese Datei gerade nicht</string>
+    <plurals name="playlist_add_many">
+        <item quantity="one">%d Video hinzufügen zu…</item>
+        <item quantity="other">%d Videos hinzufügen zu…</item>
+    </plurals>
     <string name="playlist_removed">Aus %1$s entfernt</string>
     <string name="playlist_saved">Wiedergabelisten gespeichert</string>
     <string name="playlist_error">Wiedergabelisten von Kodi nicht abrufbar</string>
-    <string name="playlist_unsupported">Kodi kann nur Musikvideos und Filme auf Wiedergabelisten setzen</string>
-    <string name="playlist_not_in_library_title">Noch nicht in der Kodi-Bibliothek</string>
-    <string name="playlist_not_in_library">Wiedergabelisten können nur Videos aus der Kodi-Bibliothek enthalten. Jetzt hinzufügen? Kodi aktualisiert die Bibliothek aus dem Ordner.</string>
     <string name="menu_add_to_playlist">Zur Wiedergabeliste…</string>
     <string name="menu_remove_from_playlist">Aus dieser Wiedergabeliste entfernen</string>
     <string name="menu_add_to_library">Zur Kodi-Bibliothek hinzufügen</string>
     <string name="library_added">Zur Kodi-Bibliothek hinzugefügt</string>
     <string name="library_not_added_title">Kodi hat es nicht hinzugefügt</string>
     <string name="library_not_added">Kodi nimmt Videos nur aus Quellen mit festgelegtem Inhaltstyp auf. Am Fernseher: Videos → Dateien, Quelle gedrückt halten, „Inhalt festlegen“ wählen und Musikvideos oder Filme angeben. Dann noch einmal versuchen.</string>
-    <string name="library_not_added_no_info">Kodi nimmt Videos aus diesem Ordner auf, hat zu diesem aber keine Informationen gefunden: Daneben liegt keine .nfo-Datei. Lege eine an (mvtag oder ein anderer Tagger macht das) und aktualisiere die Bibliothek dann noch einmal.</string>
+    <string name="library_not_added_no_info">Kodi nimmt Videos aus diesem Ordner auf, hat zu diesem aber keine Informationen gefunden: Daneben liegt keine .nfo-Datei. Lege eine an (mvtag oder ein anderer Tagger macht das) und aktualisiere die Bibliothek dann noch einmal. Auf Wiedergabelisten passt es auch so.</string>
     <string name="library_not_added_seen">Der Ordner ist in Ordnung und die Datei hat ihre .nfo. Wahrscheinlich hat Kodi sie angesehen, bevor die .nfo da war, und es überspringt einen Ordner, bis sich eines seiner Videos ändert. Benenne das Video um oder ändere sein Datum und aktualisiere die Bibliothek dann noch einmal.</string>
     <!-- Pictures -->
     <string name="previews_own">Eigenes Bild des Videos, sonst ein Standbild</string>
@@ -764,6 +767,7 @@
     <string name="selection_all">Alle auswählen</string>
     <string name="selection_none">Keine auswählen</string>
     <string name="selection_picture">Bild…</string>
+    <string name="selection_more">Mehr für die ausgewählten Dateien</string>
     <string name="selection_empty">Zuerst Dateien auswählen</string>
     <string name="list_picture_own_frame_each">Jeweils ein eigenes Standbild</string>
     <string name="list_picture_own_cover_each">Jeweils das eigene Cover</string>
@@ -807,6 +811,10 @@
     <plurals name="movie_count">
         <item quantity="one">%d Film</item>
         <item quantity="other">%d Filme</item>
+    </plurals>
+    <plurals name="video_file_count">
+        <item quantity="one">%d Videodatei</item>
+        <item quantity="other">%d Videodateien</item>
     </plurals>
     <plurals name="pictures_refreshed">
         <item quantity="one">%d Bild neu geladen</item>

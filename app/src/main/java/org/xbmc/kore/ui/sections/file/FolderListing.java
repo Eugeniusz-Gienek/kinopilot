@@ -28,6 +28,7 @@ import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.jsonrpc.type.ListType;
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
+import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.utils.KodiImageUrl;
 
 import java.util.ArrayList;
@@ -47,13 +48,15 @@ final class FolderListing {
     interface Result {
         void onListed(List<FileLocation> items);
 
-        void onError(String description);
+        /** @param errorCode One of ApiException's: API_ERROR when Kodi itself refused, else it wasn't reached */
+        void onError(int errorCode, String description);
     }
 
     /** Kodi's virtual folders (library, playlists, UPnP), not real folders on a disk */
     static boolean isVirtualFolder(@Nullable String path) {
         return path == null || path.startsWith("videodb://") || path.startsWith("musicdb://") ||
-               path.startsWith("special://") || path.startsWith("upnp://") || path.startsWith("plugin://");
+               path.startsWith("special://") || path.startsWith("upnp://") || path.startsWith("plugin://") ||
+               PlaylistFiles.isPlace(path);
     }
 
     /**
@@ -113,7 +116,7 @@ final class FolderListing {
 
             @Override
             public void onError(int errorCode, String description) {
-                result.onError(description);
+                result.onError(errorCode, description);
             }
         }, handler);
     }
@@ -122,7 +125,7 @@ final class FolderListing {
      * Lists the folder's pictures (a quick listing, no artwork lookups) and gives each video the picture
      * made for it ("Video-thumb.jpg" and the like), if there is one; the others keep their frame
      */
-    private static void addOwnPictures(HostManager hostManager, FileLocation dir, final List<FileLocation> items,
+    static void addOwnPictures(HostManager hostManager, FileLocation dir, final List<FileLocation> items,
                                        Handler handler, final Runnable done) {
         new GenericApiMethod("Files.GetDirectory").param("directory", dir.file).param("media", Files.Media.PICTURES)
                 .params("properties", "file")

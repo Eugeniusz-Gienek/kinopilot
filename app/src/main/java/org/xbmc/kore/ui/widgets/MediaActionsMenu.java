@@ -34,6 +34,7 @@ import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.method.XBMC;
 import org.xbmc.kore.ui.generic.LibraryEditor;
 import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
+import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
 import org.xbmc.kore.ui.sections.remote.TechDetailsDialog;
 import org.xbmc.kore.utils.KodiImageUrl;
@@ -113,8 +114,8 @@ public final class MediaActionsMenu {
             // Carry on with it on the phone (the phone's player, at the same spot)
             menu.add(Menu.NONE, ID_TO_PHONE, 0, R.string.player_continue_on_phone);
             menu.add(Menu.NONE, ID_LIBRARY_EDIT, 4, R.string.menu_library_edit);
-            // Playlists are tags in Kodi's video library: music videos and films
-            if (isVideo) menu.add(Menu.NONE, ID_ADD_TO_PLAYLIST, 4, R.string.menu_add_to_playlist);
+            // Any video that can still be played from its path later, so not one that's being cast
+            if (isVideo && PlaylistFiles.canKeep(labels.get(FILE))) menu.add(Menu.NONE, ID_ADD_TO_PLAYLIST, 4, R.string.menu_add_to_playlist);
         }
         if (isVideo) {
             menu.add(Menu.NONE, ID_REPEAT, 5, R.string.repeat);
@@ -133,7 +134,7 @@ public final class MediaActionsMenu {
             } else if (id == ID_FAVOURITE && isFavourite != null) {
                 toggleFavourite(context, labels, isFavourite, isVideo);
             } else if (id == ID_ADD_TO_PLAYLIST) {
-                PlaylistChooser.forFile(context, labels.get(FILE), null, -1, labels.get(TITLE), null, null);
+                PlaylistChooser.forFile(context, labels.get(FILE), null, -1, labels.get(TITLE), null);
             } else if (id == ID_LIBRARY_EDIT) {
                 LibraryEditor.editFile(context, labels.get(FILE), isVideo ? "video" : "music");
             } else if (id == ID_REPEAT) {

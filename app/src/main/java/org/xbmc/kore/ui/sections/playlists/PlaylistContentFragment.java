@@ -34,7 +34,8 @@ import org.xbmc.kore.utils.TabsAdapter;
 /**
  * A playlist's videos, shown through Kodi's own library views of the tag (videodb://musicvideos/tags/N/),
  * so they get the Files list's play/queue choice, sorting, filter, A-Z strip and item menu. A tab per kind of item
- * on it (music videos, films); the tab strip is hidden when there's only one.
+ * on it (music videos, films); the tab strip is hidden when there's only one. Videos that Kodi's library doesn't have
+ * are listed together with the others, in the first tab.
  */
 public class PlaylistContentFragment extends AbstractTabsFragment implements OnBackPressedListener {
     private int tabCount;
@@ -52,25 +53,33 @@ public class PlaylistContentFragment extends AbstractTabsFragment implements OnB
         tabCount = 0;
         if (kodiPath != null) {
             String media = "music".equals(kodiMedia) ? Files.Media.MUSIC : Files.Media.VIDEO;
-            tabs.addTab(MediaFileListFragment.class, args(name, kodiPath, media, null), R.string.playlists, 1);
+            tabs.addTab(MediaFileListFragment.class, args(name, kodiPath, media, null, false), R.string.playlists, 1);
             tabCount++;
         }
         if (musicVideoTag > 0) {
             tabs.addTab(MediaFileListFragment.class,
-                        args(name, "videodb://musicvideos/tags/" + musicVideoTag + "/", Files.Media.VIDEO, name),
+                        args(name, "videodb://musicvideos/tags/" + musicVideoTag + "/", Files.Media.VIDEO, name, true),
                         R.string.section_music_videos, 2);
             tabCount++;
         }
         if (movieTag > 0) {
             tabs.addTab(MediaFileListFragment.class,
-                        args(name, "videodb://movies/tags/" + movieTag + "/", Files.Media.VIDEO, name),
+                        args(name, "videodb://movies/tags/" + movieTag + "/", Files.Media.VIDEO, name,
+                             tabCount == 0),
                         R.string.movies, 3);
+            tabCount++;
+        }
+        if (tabCount == 0) {
+            // Nothing from Kodi's library on it
+            tabs.addTab(MediaFileListFragment.class,
+                        args(name, PlaylistFiles.place(name), Files.Media.VIDEO, name, true), R.string.playlists, 4);
             tabCount++;
         }
         return tabs;
     }
 
-    private static Bundle args(String name, String path, String media, @Nullable String playlist) {
+    /** @param files Whether the list also shows the playlist's files that aren't in Kodi's library */
+    private static Bundle args(String name, String path, String media, @Nullable String playlist, boolean files) {
         Bundle args = new Bundle();
         args.putString(MediaFileListFragment.MEDIA_TYPE, media);
         args.putParcelable(MediaFileListFragment.SORT_METHOD,
@@ -79,6 +88,7 @@ public class PlaylistContentFragment extends AbstractTabsFragment implements OnB
         args.putParcelable(MediaFileListFragment.CURRENT_LOCATION, new FileLocation(name, path, true, null, true));
         // Lets the item menu offer "Remove from playlist"
         if (playlist != null) args.putString(MediaFileListFragment.TAG_PLAYLIST, playlist);
+        args.putBoolean(MediaFileListFragment.PLAYLIST_FILES, files);
         return args;
     }
 

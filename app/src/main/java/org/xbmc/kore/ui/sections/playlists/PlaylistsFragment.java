@@ -49,8 +49,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Playlists section. Kore's own playlists (tags in Kodi's library, editable) and the playlist
- * files Kodi already has (read-only), each with a picture.
+ * The Playlists section. Kore's own playlists (tags in Kodi's library, and files it doesn't have there; editable)
+ * and the playlist files Kodi already has (read-only), each with a picture.
  */
 public class PlaylistsFragment extends Fragment {
     private static final int MENU_NEW = 1;
@@ -277,6 +277,7 @@ public class PlaylistsFragment extends Fragment {
         List<String> parts = new ArrayList<>();
         if (p.musicVideos > 0) parts.add(getResources().getQuantityString(R.plurals.music_video_count, p.musicVideos, p.musicVideos));
         if (p.movies > 0) parts.add(getResources().getQuantityString(R.plurals.movie_count, p.movies, p.movies));
+        if (p.files > 0) parts.add(getResources().getQuantityString(R.plurals.video_file_count, p.files, p.files));
         return android.text.TextUtils.join(" · ", parts);
     }
 

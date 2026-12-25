@@ -789,22 +789,25 @@
     <string name="playlist_picture_remove">Remove playlist picture</string>
     <string name="playlist_delete">Delete</string>
     <string name="playlist_delete_title">Delete playlist “%1$s”?</string>
-    <string name="playlist_delete_message">The videos stay in your library, only the playlist goes.</string>
+    <string name="playlist_delete_message">The videos stay where they are, only the playlist goes.</string>
     <string name="playlist_choose_title">Playlists for “%1$s”</string>
     <string name="playlist_added">Added to %1$s</string>
+    <string name="playlist_added_on_phone">Not in Kodi’s library, so Kinopilot remembers it on this phone</string>
+    <string name="playlist_file_missing">Kodi can’t find this file right now</string>
+    <plurals name="playlist_add_many">
+        <item quantity="one">Add %d video to…</item>
+        <item quantity="other">Add %d videos to…</item>
+    </plurals>
     <string name="playlist_removed">Removed from %1$s</string>
     <string name="playlist_saved">Playlists saved</string>
     <string name="playlist_error">Couldn’t get the playlists from Kodi</string>
-    <string name="playlist_unsupported">Kodi can only put music videos and films on playlists</string>
-    <string name="playlist_not_in_library_title">Not in Kodi’s library yet</string>
-    <string name="playlist_not_in_library">Playlists can only hold videos from Kodi’s library. Add this one now? Kodi updates the library from its folder.</string>
     <string name="menu_add_to_playlist">Add to playlist…</string>
     <string name="menu_remove_from_playlist">Remove from this playlist</string>
     <string name="menu_add_to_library">Add to Kodi library</string>
     <string name="library_added">Added to Kodi’s library</string>
     <string name="library_not_added_title">Kodi didn’t add it</string>
     <string name="library_not_added">For videos, Kodi only adds files from sources that have a content type. On the TV: Videos → Files, hold the source, choose “Set content” and pick Music videos or Movies. Then try again.</string>
-    <string name="library_not_added_no_info">Kodi does add videos from this folder, but it found no information about this one: there\'s no .nfo file next to it. Give it an .nfo (mvtag or another tagger makes one), then update the library again.</string>
+    <string name="library_not_added_no_info">Kodi does add videos from this folder, but it found no information about this one: there\'s no .nfo file next to it. Give it an .nfo (mvtag or another tagger makes one), then update the library again. Playlists take it either way.</string>
     <string name="library_not_added_seen">The folder is fine and the file has its .nfo. Kodi probably looked at it before the .nfo was there, and it skips a folder until one of its videos changes. Rename the video or change its date, then update the library again.</string>
 
     <!-- Pictures -->
@@ -826,6 +829,7 @@
     <string name="selection_all">Select all</string>
     <string name="selection_none">Select none</string>
     <string name="selection_picture">Picture…</string>
+    <string name="selection_more">More for the selected files</string>
     <string name="selection_empty">Tick some files first</string>
     <string name="list_picture_own_frame_each">Each its own frame</string>
     <string name="list_picture_own_cover_each">Each its own cover</string>
@@ -869,6 +873,10 @@
     <plurals name="movie_count">
         <item quantity="one">%d film</item>
         <item quantity="other">%d films</item>
+    </plurals>
+    <plurals name="video_file_count">
+        <item quantity="one">%d video file</item>
+        <item quantity="other">%d video files</item>
     </plurals>
     <plurals name="pictures_refreshed">
         <item quantity="one">Refreshed %d picture</item>

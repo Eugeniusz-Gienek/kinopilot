@@ -48,12 +48,14 @@
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="?attr/colorOnSecondaryContainer"/>
 
-    <com.google.android.material.button.MaterialButton
+    <ImageButton
         android:id="@+id/selection_all"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        style="@style/Widget.Material3.Button.TextButton"/>
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_round_select_all_24"
+        app:tint="?attr/colorOnSecondaryContainer"
+        android:contentDescription="@string/selection_all"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/selection_picture"
@@ -63,4 +65,13 @@
         android:singleLine="true"
         android:text="@string/selection_picture"
         style="@style/Widget.Material3.Button"/>
+
+    <ImageButton
+        android:id="@+id/selection_more"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_round_more_vert_24"
+        app:tint="?attr/colorOnSecondaryContainer"
+        android:contentDescription="@string/selection_more"/>
 </LinearLayout>

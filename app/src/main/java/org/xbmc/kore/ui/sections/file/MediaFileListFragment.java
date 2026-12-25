@@ -43,6 +43,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -64,7 +65,7 @@ import org.xbmc.kore.ui.AbstractListFragment;
 import org.xbmc.kore.ui.generic.KodiImagePicker;
 import org.xbmc.kore.ui.generic.LibraryEditor;
 import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
-import org.xbmc.kore.ui.sections.playlists.TagPlaylists;
+import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
 import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
@@ -81,6 +82,7 @@ import org.xbmc.kore.utils.Utils;
 import org.xbmc.kore.ui.generic.PlayConfirm;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
@@ -98,6 +100,8 @@ public class MediaFileListFragment extends AbstractListFragment {
     public static final String DELAY_LOAD = "delayLoad";
     /** The Kore playlist this list shows, so the item menu can offer "Remove from playlist" */
     public static final String TAG_PLAYLIST = "tagPlaylist";
+    /** Whether the playlist's files that aren't in Kodi's library are listed here too */
+    public static final String PLAYLIST_FILES = "playlistFiles";
 
     private static final String ADDON_SOURCE = "addons:";
 
@@ -147,6 +151,7 @@ public class MediaFileListFragment extends AbstractListFragment {
     private View selectionBar;
     /** Set when this list is a Kore playlist (see TAG_PLAYLIST) */
     private String tagPlaylist;
+    private boolean playlistFiles;
     private final ActivityResultLauncher<String> pickFolderImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onFolderImagePicked);
     private LetterIndex letterIndex;
@@ -173,6 +178,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             currentLocation = args.getParcelable(CURRENT_LOCATION);
             delayLoad = args.getBoolean(DELAY_LOAD, false);
             tagPlaylist = args.getString(TAG_PLAYLIST);
+            playlistFiles = tagPlaylist != null && args.getBoolean(PLAYLIST_FILES, false);
         }
 
         if (savedInstanceState != null) {
@@ -389,8 +395,9 @@ public class MediaFileListFragment extends AbstractListFragment {
         if (selection != null && selectionBar != null) {
             ((TextView) selectionBar.findViewById(R.id.selection_count))
                     .setText(getString(R.string.selection_count, selection.size()));
-            ((TextView) selectionBar.findViewById(R.id.selection_all))
-                    .setText(allShownSelected() ? R.string.selection_none : R.string.selection_all);
+            View all = selectionBar.findViewById(R.id.selection_all);
+            all.setContentDescription(getString(allShownSelected() ? R.string.selection_none : R.string.selection_all));
+            TooltipCompat.setTooltipText(all, all.getContentDescription());
         }
         if (getAdapter() != null) getAdapter().notifyDataSetChanged();
     }
@@ -408,11 +415,82 @@ public class MediaFileListFragment extends AbstractListFragment {
             selectionBar.findViewById(R.id.selection_close).setOnClickListener(v -> endSelection());
             selectionBar.findViewById(R.id.selection_all).setOnClickListener(v -> toggleSelectAll());
             selectionBar.findViewById(R.id.selection_picture).setOnClickListener(v -> chooseSelectionPicture());
+            selectionBar.findViewById(R.id.selection_more).setOnClickListener(this::showSelectionMenu);
         }
         if (selectionBar != null) selectionBar.setVisibility(show ? View.VISIBLE : View.GONE);
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.swipeRefreshLayout.getLayoutParams();
         lp.topMargin = show ? getResources().getDimensionPixelSize(R.dimen.files_selection_bar_height) : 0;
         binding.swipeRefreshLayout.setLayoutParams(lp);
+    }
+
+    /** What else can be done with all the ticked files */
+    private void showSelectionMenu(View anchor) {
+        final List<FileLocation> files = selectedFiles();
+        if (files.isEmpty()) {
+            showToast(R.string.selection_empty);
+            return;
+        }
+        PopupMenu popup = new PopupMenu(requireContext(), anchor);
+        Menu menu = popup.getMenu();
+        menu.add(Menu.NONE, R.id.action_queue_item, 1, R.string.queue_file);
+        menu.add(Menu.NONE, R.id.action_play_item, 2, R.string.play_file);
+        if (Files.Media.VIDEO.equalsIgnoreCase(mediaType)) {
+            menu.add(Menu.NONE, R.id.action_add_to_tag_playlist, 3, R.string.menu_add_to_playlist);
+        }
+        if (tagPlaylist != null) {
+            menu.add(Menu.NONE, R.id.action_remove_from_playlist, 4, R.string.menu_remove_from_playlist);
+        }
+        popup.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_queue_item) {
+                endSelection();
+                queueFiles(files);
+            } else if (id == R.id.action_play_item) {
+                endSelection();
+                playFiles(files);
+            } else if (id == R.id.action_add_to_tag_playlist) {
+                if (files.size() == 1) {
+                    FileLocation loc = files.get(0);
+                    PlaylistChooser.forFile(requireContext(), loc.file, loc.libraryType, loc.libraryId,
+                                            loc.rawTitle != null ? loc.rawTitle : loc.title, this::playlistsChanged);
+                } else {
+                    PlaylistChooser.forFiles(requireContext(), playlistItems(files), this::showRefreshAnimation,
+                                             this::playlistsChanged);
+                }
+            } else if (id == R.id.action_remove_from_playlist) {
+                showRefreshAnimation();
+                PlaylistChooser.remove(requireContext(), playlistItems(files), tagPlaylist, this::playlistsChanged);
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    /** Done with the ticked files; a playlist's own list may look different now */
+    private void playlistsChanged() {
+        if (!isAdded() || getView() == null) return;
+        hideRefreshAnimation();
+        endSelection();
+        if (tagPlaylist != null) reloadAfterLibraryChange();
+    }
+
+    /** The ticked files, in the order they're shown (then the ones a filter hides) */
+    private List<FileLocation> selectedFiles() {
+        List<FileLocation> files = new ArrayList<>();
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        if (selection == null || adapter == null) return files;
+        java.util.Set<String> left = new java.util.HashSet<>(selection);
+        for (FileLocation f : adapter.getFileItemList()) if (isSelectable(f) && left.remove(f.file)) files.add(f);
+        if (adapter.allItems != null) {
+            for (FileLocation f : adapter.allItems) if (isSelectable(f) && left.remove(f.file)) files.add(f);
+        }
+        return files;
+    }
+
+    private static List<PlaylistChooser.Item> playlistItems(List<FileLocation> files) {
+        List<PlaylistChooser.Item> items = new ArrayList<>(files.size());
+        for (FileLocation f : files) items.add(new PlaylistChooser.Item(f.file, f.libraryType, f.libraryId));
+        return items;
     }
 
     /** One picture in lists for all the ticked files */
@@ -893,25 +971,24 @@ public class MediaFileListFragment extends AbstractListFragment {
     private void onPlayFolderTapped() {
         final List<FileLocation> files = new ArrayList<>();
         for (FileLocation fl : ((MediaFileListAdapter) getAdapter()).getFileItemList()) {
-            if (fl != null && fl.file != null && !fl.isDirectory) files.add(fl);
+            if (fl != null && fl.file != null && !fl.isDirectory && !fl.missing) files.add(fl);
         }
         if (files.isEmpty()) {
             showToast(R.string.no_files_in_folder);
             return;
         }
 
-        String folderName = currentLocation != null && currentLocation.file != null ?
+        String folderName = tagPlaylist != null ? tagPlaylist :
+                            currentLocation != null && currentLocation.file != null ?
                             getFilenameFromPath(currentLocation.file) : "";
-        String count = getResources().getQuantityString(R.plurals.folder_files, files.size(), files.size());
+        String count = getResources().getQuantityString(tagPlaylist != null ? R.plurals.video_file_count :
+                                                                    R.plurals.folder_files, files.size(), files.size());
         String title = TextUtils.isEmpty(folderName) ? count : folderName;
 
         PlayChoiceDialog dialog = PlayChoiceDialog.showForFolder(requireContext(), title, new PlayChoiceDialog.Listener() {
             @Override
             public void onQueue() {
-                mediaQueueFileLocation.clear();
-                mediaQueueFileLocation.addAll(files);
-                startPlaylistAfterQueueing = true;
-                callbackHandler.post(queueMediaQueueFileLocations);
+                queueFiles(files);
             }
 
             @Override
@@ -919,14 +996,27 @@ public class MediaFileListFragment extends AbstractListFragment {
 
             @Override
             public void onPlayNow() {
-                mediaQueueFileLocation.clear();
-                startPlaylistAfterQueueing = false;
-                for (int i = 1; i < files.size(); i++) mediaQueueFileLocation.add(files.get(i));
-                playMediaFile(files.get(0).file);
+                playFiles(files);
             }
         });
         if (!TextUtils.isEmpty(folderName)) dialog.setDetail(count);
         fillPlayChoiceDialogInfo(dialog);
+    }
+
+    /** Adds files to the end of Kodi's queue, and starts it if nothing plays */
+    private void queueFiles(List<FileLocation> files) {
+        mediaQueueFileLocation.clear();
+        mediaQueueFileLocation.addAll(files);
+        startPlaylistAfterQueueing = true;
+        callbackHandler.post(queueMediaQueueFileLocations);
+    }
+
+    /** Plays the first file now and queues the others after it */
+    private void playFiles(List<FileLocation> files) {
+        mediaQueueFileLocation.clear();
+        startPlaylistAfterQueueing = false;
+        for (int i = 1; i < files.size(); i++) mediaQueueFileLocation.add(files.get(i));
+        playMediaFile(files.get(0).file);
     }
 
     /**
@@ -1170,7 +1260,8 @@ public class MediaFileListFragment extends AbstractListFragment {
             if (!isAdded() || requestedLocation != dir) return;
             if (cached != null) {
                 showDirectory(dir, cached, true);
-                if (Settings.FOLDER_CACHE_MANUAL.equals(cacheMode)) {
+                // Not playlists: they change from here, and what was just added has to be there
+                if (Settings.FOLDER_CACHE_MANUAL.equals(cacheMode) && tagPlaylist == null) {
                     hideRefreshAnimation();
                     return;
                 }
@@ -1185,8 +1276,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      */
     private void fetchDirectory(final FileLocation dir, final String cacheKey, final String previews,
                                 final String cacheMode, @Nullable final List<FileLocation> shownFromCache) {
-        FolderListing.fetch(requireContext(), hostManager, dir, mediaType, sortMethod, previews, callbackHandler,
-                            new FolderListing.Result() {
+        final FolderListing.Result result = new FolderListing.Result() {
             @Override
             public void onListed(List<FileLocation> items) {
                 if (!isAdded() || requestedLocation != dir) return;
@@ -1195,7 +1285,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             }
 
             @Override
-            public void onError(String description) {
+            public void onError(int errorCode, String description) {
                 if (!isAdded() || requestedLocation != dir) return;
                 hideRefreshAnimation();
                 if (shownFromCache != null) {
@@ -1204,7 +1294,14 @@ public class MediaFileListFragment extends AbstractListFragment {
                     showStatusMessage(null, String.format(getString(R.string.error_getting_source_info), description));
                 }
             }
-        });
+        };
+        if (playlistFiles && dir.isRoot) {
+            PlaylistListing.fetch(requireContext(), hostManager, dir, tagPlaylist, sortMethod, previews,
+                                  callbackHandler, result);
+        } else {
+            FolderListing.fetch(requireContext(), hostManager, dir, mediaType, sortMethod, previews,
+                                callbackHandler, result);
+        }
     }
 
     /** Caches what Kodi sent for a folder and shows it, unless it's what the cache already showed */
@@ -1546,12 +1643,12 @@ public class MediaFileListFragment extends AbstractListFragment {
                                 // Tick this and more files, e.g. for one picture for all of them
                                 popupMenu.getMenu().add(Menu.NONE, R.id.action_select, 17, R.string.menu_select);
                             }
-                            // Playlists (tags in Kodi's library: music videos and films only)
+                            // Playlists take any video, in Kodi's library or not
                             boolean video = Files.Media.VIDEO.equalsIgnoreCase(mediaType);
-                            if (video && (loc.libraryType == null || TagPlaylists.supports(loc.libraryType))) {
+                            if (video && PlaylistFiles.canKeep(loc.file)) {
                                 popupMenu.getMenu().add(Menu.NONE, R.id.action_add_to_tag_playlist, 13, R.string.menu_add_to_playlist);
                             }
-                            if (tagPlaylist != null && TagPlaylists.supports(loc.libraryType)) {
+                            if (tagPlaylist != null) {
                                 popupMenu.getMenu().add(Menu.NONE, R.id.action_remove_from_playlist, 14, R.string.menu_remove_from_playlist);
                             }
                             if (loc.libraryType == null && LibraryUpdater.supports(mediaType) &&
@@ -1569,20 +1666,13 @@ public class MediaFileListFragment extends AbstractListFragment {
                                                             () -> { if (isAdded()) getAdapter().notifyDataSetChanged(); });
                                     return true;
                                 } else if (itemId == R.id.action_add_to_tag_playlist) {
-                                    String folder = currentLocation != null && !isVirtualFolder(currentLocation.file) ?
-                                                    currentLocation.file : null;
                                     PlaylistChooser.forFile(requireContext(), loc.file, loc.libraryType, loc.libraryId,
-                                                            loc.rawTitle != null ? loc.rawTitle : loc.title, folder,
+                                                            loc.rawTitle != null ? loc.rawTitle : loc.title,
                                                             MediaFileListFragment.this::reloadAfterLibraryChange);
                                     return true;
                                 } else if (itemId == R.id.action_remove_from_playlist) {
-                                    final android.content.Context app = requireContext().getApplicationContext();
-                                    TagPlaylists.removeFrom(requireContext(), loc.libraryType, loc.libraryId, tagPlaylist, (r, error) -> {
-                                        Toast.makeText(app, error != null ? app.getString(R.string.library_error, error) :
-                                                            app.getString(R.string.playlist_removed, tagPlaylist),
-                                                       Toast.LENGTH_SHORT).show();
-                                        reloadAfterLibraryChange();
-                                    });
+                                    PlaylistChooser.remove(requireContext(), playlistItems(Collections.singletonList(loc)),
+                                                           tagPlaylist, MediaFileListFragment.this::reloadAfterLibraryChange);
                                     return true;
                                 } else if (itemId == R.id.action_add_to_library) {
                                     PlaylistChooser.addToLibrary(requireContext(), loc.file, currentLocation.file, null,
@@ -1852,6 +1942,8 @@ public class MediaFileListFragment extends AbstractListFragment {
          *  there; null / -1 when it isn't in the library */
         public String libraryType;
         public int libraryId = -1;
+        /** On a playlist, but Kodi can't find it (right now) */
+        public boolean missing;
 
         public final String file;
         public final boolean isDirectory;
@@ -2008,6 +2100,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.modifiedFull = in.readString();
             this.libraryType = in.readString();
             this.libraryId = in.readInt();
+            this.missing = in.readInt() != 0;
 
             this.isRoot = (in.readInt() != 0);
             this.parentDirectory = in.readParcelable(getClass().getClassLoader());
@@ -2034,6 +2127,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             out.writeString(modifiedFull);
             out.writeString(libraryType);
             out.writeInt(libraryId);
+            out.writeInt(missing ? 1 : 0);
 
             out.writeInt(isRoot ? 1 : 0);
             out.writeParcelable(parentDirectory, flags);

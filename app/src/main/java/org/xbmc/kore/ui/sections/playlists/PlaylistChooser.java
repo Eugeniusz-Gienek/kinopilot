@@ -35,51 +35,78 @@ import com.google.android.material.textfield.TextInputLayout;
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.ApiCallback;
+import org.xbmc.kore.jsonrpc.ApiException;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.utils.LibraryUpdater;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /**
- * "Add to playlist": puts a music video or film on Kore playlists (or takes it off), offering to add the file to
- * Kodi's library first when it isn't there yet
+ * "Add to playlist": puts videos on Kore playlists (or takes them off). What Kodi's library has gets the playlist's
+ * tag there (see {@link TagPlaylists}), any other video is remembered here ({@link PlaylistFiles}); either way it's on
+ * the playlist, without a detour through the library.
  */
 public final class PlaylistChooser {
     private PlaylistChooser() { }
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
+    /** A video to put on playlists */
+    public static final class Item {
+        final String file;
+        /** What it is in Kodi's library when it can be tagged there, else null */
+        final String libraryType;
+        final int libraryId;
+
+        public Item(String file, @Nullable String libraryType, int libraryId) {
+            boolean taggable = TagPlaylists.supports(libraryType) && libraryId > 0;
+            this.file = file;
+            this.libraryType = taggable ? libraryType : null;
+            this.libraryId = taggable ? libraryId : -1;
+        }
+
+        boolean taggable() { return libraryType != null; }
+    }
+
     /**
      * From a file, wherever it's listed
      * @param libraryType What the listing said the file is in Kodi's library, or null if unknown / not in it
-     * @param folder The file's folder, to update the library from if needed (null: worked out from the path)
-     * @param onChanged Called after the file's playlists changed, or after it was added to the library
+     * @param onChanged Called after the file's playlists changed
      */
     public static void forFile(final Context context, final String file, @Nullable String libraryType, int libraryId,
-                               @Nullable String title, @Nullable String folder, @Nullable final Runnable onChanged) {
+                               @Nullable String title, @Nullable final Runnable onChanged) {
         final String name = !TextUtils.isEmpty(title) ? title : fileName(file);
         if (libraryType != null && libraryId > 0) {
-            forItem(context, libraryType, libraryId, name, onChanged);
+            choose(context, new Item(file, libraryType, libraryId), name, onChanged);
             return;
         }
-        final String scanFolder = folder != null ? folder : parentOf(file);
-        lookUp(context, file, (type, id) -> {
-            if (type != null && id > 0) {
-                forItem(context, type, id, name, onChanged);
-            } else {
-                offerLibraryAdd(context, file, name, scanFolder, onChanged);
+        lookUp(context, file, new Found() {
+            @Override
+            public void onFound(@Nullable String type, int id) {
+                choose(context, new Item(file, type, id), name, onChanged);
+            }
+
+            @Override
+            public void onUnreachable() {
+                Toast.makeText(context, R.string.playlist_error, Toast.LENGTH_LONG).show();
             }
         });
     }
 
     private interface Found {
         void onFound(@Nullable String libraryType, int id);
+
+        /** No answer from Kodi at all */
+        default void onUnreachable() { onFound(null, -1); }
     }
 
     /** Asks Kodi whether the file is in its video library */
@@ -96,24 +123,12 @@ public final class PlaylistChooser {
                     }
 
                     @Override
-                    public void onError(int errorCode, String description) { found.onFound(null, -1); }
+                    public void onError(int errorCode, String description) {
+                        // Kodi's own "no such file" is an answer too
+                        if (errorCode == ApiException.API_ERROR) found.onFound(null, -1);
+                        else found.onUnreachable();
+                    }
                 }, handler);
-    }
-
-    private static void offerLibraryAdd(final Context context, final String file, final String name,
-                                        @Nullable final String folder, @Nullable final Runnable onChanged) {
-        if (folder == null) {
-            explain(context, file, R.string.library_not_added);
-            return;
-        }
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.playlist_not_in_library_title)
-                .setMessage(R.string.playlist_not_in_library)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.menu_add_to_library, (d, w) ->
-                        addToLibrary(context, file, folder, () -> forFile(context, file, null, -1, name, folder, onChanged),
-                                     onChanged))
-                .show();
     }
 
     /**
@@ -229,13 +244,8 @@ public final class PlaylistChooser {
         }
     }
 
-    /** For an item already in the library */
-    public static void forItem(final Context context, final String libraryType, final int id, final String title,
+    private static void choose(final Context context, final Item item, final String title,
                                @Nullable final Runnable onChanged) {
-        if (!TagPlaylists.supports(libraryType)) {
-            Toast.makeText(context, R.string.playlist_unsupported, Toast.LENGTH_LONG).show();
-            return;
-        }
         final AtomicReference<List<String>> names = new AtomicReference<>();
         final AtomicReference<List<String>> tags = new AtomicReference<>();
         final int[] left = {2};
@@ -245,112 +255,203 @@ public final class PlaylistChooser {
                 Toast.makeText(context, R.string.playlist_error, Toast.LENGTH_LONG).show();
                 return;
             }
-            Set<String> current = new LinkedHashSet<>();
-            for (String t : tags.get()) if (TagPlaylists.isPlaylistTag(t)) current.add(TagPlaylists.nameOf(t));
-            List<String> all = new ArrayList<>(names.get() != null ? names.get() : new ArrayList<>());
+            final Set<String> current = TagPlaylists.playlistsIn(tags.get());
+            // Also what was put on before Kodi had it in its library
+            current.addAll(PlaylistFiles.playlistsOf(context, item.file));
+            final List<String> all = new ArrayList<>(names.get() != null ? names.get() : new ArrayList<>());
             for (String c : current) if (!all.contains(c)) all.add(c);
+            final String heading = context.getString(R.string.playlist_choose_title, title);
+            final Chosen save = selected -> save(context, item, tags.get(), current, selected, onChanged);
             if (all.isEmpty()) {
-                askName(context, null, newName ->
-                        show(context, libraryType, id, title, tags.get(), current, listOf(newName), newName, onChanged));
+                askName(context, null, newName -> {
+                    all.add(newName);
+                    show(context, heading, all, new LinkedHashSet<>(all), save);
+                });
             } else {
-                show(context, libraryType, id, title, tags.get(), current, all, null, onChanged);
+                show(context, heading, all, current, save);
             }
         };
         TagPlaylists.names(context, (result, error) -> {
             names.set(result);
             both.run();
         });
-        TagPlaylists.itemTags(context, libraryType, id, (result, error) -> {
-            tags.set(result);
+        if (item.taggable()) {
+            TagPlaylists.itemTags(context, item.libraryType, item.libraryId, (result, error) -> {
+                tags.set(result);
+                both.run();
+            });
+        } else {
+            tags.set(new ArrayList<>());
             both.run();
-        });
+        }
     }
 
-    private static List<String> listOf(String name) {
-        List<String> l = new ArrayList<>();
-        l.add(name);
-        return l;
+    private interface Chosen {
+        void onChosen(Set<String> playlists);
     }
 
-    /** The checklist of playlists, the item's current ones ticked */
-    private static void show(final Context context, final String libraryType, final int id, final String title,
-                             final List<String> itemTags, final Set<String> current, final List<String> names,
-                             @Nullable final String preChecked, @Nullable final Runnable onChanged) {
+    /** The checklist of playlists */
+    private static void show(final Context context, final String heading, final List<String> names,
+                             final Set<String> ticked, final Chosen save) {
         final String[] labels = names.toArray(new String[0]);
         final boolean[] checked = new boolean[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            checked[i] = current.contains(labels[i]) || labels[i].equals(preChecked);
-        }
+        for (int i = 0; i < labels.length; i++) checked[i] = ticked.contains(labels[i]);
+        final Supplier<Set<String>> selection = () -> {
+            Set<String> selected = new LinkedHashSet<>();
+            for (int i = 0; i < labels.length; i++) if (checked[i]) selected.add(labels[i]);
+            return selected;
+        };
         new MaterialAlertDialogBuilder(context)
-                .setTitle(context.getString(R.string.playlist_choose_title, title))
+                .setTitle(heading)
                 .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
                 .setNeutralButton(R.string.playlist_new, (d, w) ->
                         askName(context, names, newName -> {
                             List<String> more = new ArrayList<>(names);
-                            // Keep what was ticked so far
-                            Set<String> ticked = new LinkedHashSet<>();
-                            for (int i = 0; i < labels.length; i++) if (checked[i]) ticked.add(labels[i]);
                             if (!more.contains(newName)) more.add(newName);
-                            ticked.add(newName);
-                            showTicked(context, libraryType, id, title, itemTags, current, more, ticked, onChanged);
+                            // Keep what was ticked so far
+                            Set<String> now = selection.get();
+                            now.add(newName);
+                            show(context, heading, more, now, save);
                         }))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.edit_save, (d, w) -> {
-                    Set<String> selected = new LinkedHashSet<>();
-                    for (int i = 0; i < labels.length; i++) if (checked[i]) selected.add(labels[i]);
-                    save(context, libraryType, id, itemTags, current, selected, onChanged);
-                })
+                .setPositiveButton(R.string.edit_save, (d, w) -> save.onChosen(selection.get()))
                 .show();
     }
 
-    private static void showTicked(Context context, String libraryType, int id, String title, List<String> itemTags,
-                                   Set<String> current, List<String> names, Set<String> ticked,
-                                   @Nullable Runnable onChanged) {
-        // show() ticks the item's current playlists plus one more; here the user's ticks so far are the "current"
-        // for display, while the real current set is kept for working out what changed
-        final String[] labels = names.toArray(new String[0]);
-        final boolean[] checked = new boolean[labels.length];
-        for (int i = 0; i < labels.length; i++) checked[i] = ticked.contains(labels[i]);
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(context.getString(R.string.playlist_choose_title, title))
-                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.edit_save, (d, w) -> {
-                    Set<String> selected = new LinkedHashSet<>();
-                    for (int i = 0; i < labels.length; i++) if (checked[i]) selected.add(labels[i]);
-                    save(context, libraryType, id, itemTags, current, selected, onChanged);
-                })
-                .show();
-    }
-
-    private static void save(final Context context, String libraryType, int id, List<String> itemTags,
-                             Set<String> current, final Set<String> selected, @Nullable final Runnable onChanged) {
+    private static void save(final Context context, final Item item, List<String> itemTags,
+                             final Set<String> current, final Set<String> selected,
+                             @Nullable final Runnable onChanged) {
         if (selected.equals(current)) return;
         final Context app = context.getApplicationContext();
-        TagPlaylists.setItemTags(context, libraryType, id, TagPlaylists.withPlaylists(itemTags, selected),
-                                 (r, error) -> {
-                                     if (error != null) {
-                                         Toast.makeText(app, app.getString(R.string.library_error, error),
-                                                        Toast.LENGTH_LONG).show();
-                                         return;
-                                     }
-                                     // Kodi knows these names now
-                                     for (String name : selected) TagPlaylists.removePending(app, name);
-                                     Set<String> added = new LinkedHashSet<>(selected);
-                                     added.removeAll(current);
-                                     Set<String> removed = new LinkedHashSet<>(current);
-                                     removed.removeAll(selected);
-                                     String message;
-                                     if (added.size() == 1 && removed.isEmpty()) {
-                                         message = app.getString(R.string.playlist_added, added.iterator().next());
-                                     } else if (added.isEmpty() && removed.size() == 1) {
-                                         message = app.getString(R.string.playlist_removed, removed.iterator().next());
-                                     } else {
-                                         message = app.getString(R.string.playlist_saved);
-                                     }
-                                     Toast.makeText(app, message, Toast.LENGTH_SHORT).show();
-                                     if (onChanged != null) onChanged.run();
-                                 });
+        final Runnable saved = () -> {
+            Set<String> added = new LinkedHashSet<>(selected);
+            added.removeAll(current);
+            Set<String> removed = new LinkedHashSet<>(current);
+            removed.removeAll(selected);
+            for (String name : selected) TagPlaylists.removePending(app, name);
+            // One that's empty now is still a playlist (the list of playlists drops this note if it isn't empty)
+            for (String name : removed) TagPlaylists.addPending(app, name);
+            String message;
+            if (added.size() == 1 && removed.isEmpty()) {
+                message = addedMessage(app, added, !item.taggable());
+            } else if (added.isEmpty() && removed.size() == 1) {
+                message = app.getString(R.string.playlist_removed, removed.iterator().next());
+            } else {
+                message = app.getString(R.string.playlist_saved);
+            }
+            Toast.makeText(app, message, Toast.LENGTH_LONG).show();
+            if (onChanged != null) onChanged.run();
+        };
+        if (!item.taggable()) {
+            PlaylistFiles.set(app, item.file, selected);
+            saved.run();
+            return;
+        }
+        TagPlaylists.setItemTags(context, item.libraryType, item.libraryId,
+                                 TagPlaylists.withPlaylists(itemTags, selected), (r, error) -> {
+            if (error != null) {
+                Toast.makeText(app, app.getString(R.string.library_error, error), Toast.LENGTH_LONG).show();
+                return;
+            }
+            // Its tags say it all now
+            PlaylistFiles.remove(app, item.file, null);
+            saved.run();
+        });
+    }
+
+    /** @param onPhone Whether (some of) it is remembered here only, which is worth knowing */
+    private static String addedMessage(Context context, Set<String> playlists, boolean onPhone) {
+        String message = playlists.size() == 1 ?
+                         context.getString(R.string.playlist_added, playlists.iterator().next()) :
+                         context.getString(R.string.playlist_saved);
+        return onPhone ? message + "\n" + context.getString(R.string.playlist_added_on_phone) : message;
+    }
+
+    // ---- Many at once
+
+    /**
+     * Puts several videos on playlists; the ones they're on already stay as they are
+     * @param onStart Called once there's something to do, as Kodi can take a moment with many
+     * @param onDone Called when that's done
+     */
+    public static void forFiles(final Context context, final List<Item> items, final Runnable onStart,
+                                final Runnable onDone) {
+        if (items.isEmpty()) return;
+        final Chosen add = playlists -> {
+            if (playlists.isEmpty()) return;
+            onStart.run();
+            addAll(context.getApplicationContext(), items, playlists, onDone);
+        };
+        TagPlaylists.names(context, (names, error) -> {
+            if (names == null || names.isEmpty()) {
+                askName(context, null, newName -> add.onChosen(Collections.singleton(newName)));
+                return;
+            }
+            show(context, context.getResources().getQuantityString(R.plurals.playlist_add_many, items.size(), items.size()),
+                 names, Collections.emptySet(), add);
+        });
+    }
+
+    private static void addAll(final Context app, List<Item> items, final Set<String> playlists, final Runnable onDone) {
+        List<String> plain = new ArrayList<>();
+        final ArrayDeque<Item> tagged = new ArrayDeque<>();
+        for (Item item : items) {
+            if (item.taggable()) tagged.add(item);
+            else plain.add(item.file);
+        }
+        if (!plain.isEmpty()) PlaylistFiles.add(app, plain, playlists);
+        final boolean onPhone = !plain.isEmpty();
+        oneByOne(tagged, (item, next) -> TagPlaylists.addTo(app, item.libraryType, item.libraryId, playlists, next), error -> {
+            if (error == null) for (String name : playlists) TagPlaylists.removePending(app, name);
+            Toast.makeText(app, error != null ? app.getString(R.string.library_error, error) :
+                                addedMessage(app, playlists, onPhone), Toast.LENGTH_LONG).show();
+            onDone.run();
+        });
+    }
+
+    /** Takes videos off a playlist */
+    public static void remove(Context context, List<Item> items, final String playlist, final Runnable onDone) {
+        final Context app = context.getApplicationContext();
+        oneByOne(new ArrayDeque<>(items), (item, next) -> {
+            // Both places: it may have been put on before Kodi had it in its library
+            PlaylistFiles.remove(app, item.file, playlist);
+            if (item.taggable()) TagPlaylists.removeFrom(app, item.libraryType, item.libraryId, playlist, next);
+            else next.onDone(null, null);
+        }, error -> {
+            // An empty playlist is still a playlist
+            TagPlaylists.addPending(app, playlist);
+            Toast.makeText(app, error != null ? app.getString(R.string.library_error, error) :
+                                app.getString(R.string.playlist_removed, playlist), Toast.LENGTH_SHORT).show();
+            onDone.run();
+        });
+    }
+
+    private interface Step {
+        void run(Item item, TagPlaylists.Done<Void> next);
+    }
+
+    private interface AllDone {
+        void onDone(@Nullable String error);
+    }
+
+    /** One after the other, Kodi's database doesn't get any faster from being asked all at once */
+    private static void oneByOne(final ArrayDeque<Item> items, final Step step, final AllDone done) {
+        final String[] firstError = {null};
+        new Runnable() {
+            @Override
+            public void run() {
+                Item item = items.poll();
+                if (item == null) {
+                    done.onDone(firstError[0]);
+                    return;
+                }
+                step.run(item, (r, error) -> {
+                    if (error != null && firstError[0] == null) firstError[0] = error;
+                    // Posted, so that many files don't pile up on the stack
+                    handler.post(this);
+                });
+            }
+        }.run();
     }
 
     public interface NameCallback {
@@ -406,12 +507,5 @@ public final class PlaylistChooser {
         while (p.endsWith("/") || p.endsWith("\\")) p = p.substring(0, p.length() - 1);
         int cut = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
         return cut >= 0 ? p.substring(cut + 1) : p;
-    }
-
-    @Nullable
-    private static String parentOf(String path) {
-        if (path == null) return null;
-        int cut = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
-        return cut > 0 ? path.substring(0, cut + 1) : null;
     }
 }
