@@ -27,6 +27,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -102,9 +103,16 @@ public class VideoListsOnPhoneTest extends OnPhone {
         // By artist, and a song under each of them
         settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST).commit();
         closeAll();
+        shell("settings put system user_rotation 0");
         open(FileActivity.class);
+        until("it stands again", () -> !lies());
         tap("Duets");
-        until("by artist, lying", () -> pictures().size() > 1);
+        until("by artist", () -> pictures().size() > 0);
+        shell("settings put system user_rotation 1");
+        until("by artist, lying", () -> lies() && pictures().size() > 0);
+        // To the videos, below the folders
+        onMain(() -> { list().scrollToPosition(4); return null; });
+        until("Mara's three in one row", () -> inARow() == 3);
         SystemClock.sleep(1500);
         take("by artist lying");
         shell("settings put system user_rotation 0");
@@ -113,6 +121,8 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("normal again", () -> pictures().size() > 6 && pictures().get(0).getWidth() < 400);
         SystemClock.sleep(1000);
         take("by artist");
+        onMain(() -> { list().scrollToPosition(0); return null; });
+        SystemClock.sleep(500);
         List<String> titles = onMain(this::titles);
         // Mara's own, with Dora, and as Violet's guest; Dora's; Violet's two. The pepper stays with the salt
         assertEquals(2, java.util.Collections.frequency(titles, "Violet - Paradise (feat. Mara).mp4"));
@@ -136,6 +146,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         assertEquals("in the library", View.GONE, (int) onMain(() -> row("Until Silence").findViewById(R.id.not_in_library).getVisibility()));
         SystemClock.sleep(1000);
         take("music videos section");
+        int listed = onMain(() -> list().getAdapter().getItemCount());
         closeAll();
 
         // The Music section's list, from the phone's copy of the library
@@ -145,7 +156,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("the phone's", () -> text("Until Silence") != null);
         SystemClock.sleep(1500);
         take("music videos by artist");
-        assertEquals(2, java.util.Collections.frequency(onMain(this::titles), "Paradise (feat. Mara)"));
+        assertEquals("the same as Kodi's", listed, (int) onMain(() -> list().getAdapter().getItemCount()));
         menu(R.string.view_wide);
         until("wide, too", () -> pictures().get(0).getWidth() > 900);
         SystemClock.sleep(1500);
@@ -160,6 +171,10 @@ public class VideoListsOnPhoneTest extends OnPhone {
         tapDescribed("More options");
         tap(app.getString(R.string.action_video_view));
         tap(app.getString(what));
+    }
+
+    private RecyclerView list() {
+        return (RecyclerView) find(resumed().getWindow().getDecorView(), v -> v.getId() == R.id.list);
     }
 
     /** The videos' pictures in the list, from the top; not the folders' */
