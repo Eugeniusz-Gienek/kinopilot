@@ -99,7 +99,7 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
         super.onResume();
         // The wide view may have been switched in Files, or songs listed under every artist from now on
         if (shownWide != isWide()) viewChanged();
-        else if (shownEveryArtist != Settings.listUnderEveryArtist(requireContext())) restartLoader();
+        if (shownEveryArtist != Settings.listUnderEveryArtist(requireContext())) restartLoader();
     }
 
     private boolean shownWide, shownEveryArtist;

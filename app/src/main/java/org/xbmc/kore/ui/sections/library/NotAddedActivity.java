@@ -17,7 +17,10 @@ package org.xbmc.kore.ui.sections.library;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
+import android.view.MenuItem;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import org.xbmc.kore.R;
@@ -32,6 +35,22 @@ public class NotAddedActivity extends BaseMediaActivity {
     public static Intent intent(Context context, String file, String folder, int others) {
         return new Intent(context, NotAddedActivity.class).putExtra(NotAddedFragment.FILE, file)
                 .putExtra(NotAddedFragment.FOLDER, folder).putExtra(NotAddedFragment.OTHERS, others);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // One comes here from a list, and goes back there
+        if (savedInstanceState == null) updateActionBar(getActionBarTitle(), true);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

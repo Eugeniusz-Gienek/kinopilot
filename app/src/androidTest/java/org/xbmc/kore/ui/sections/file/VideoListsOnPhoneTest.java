@@ -75,7 +75,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         // As tall as the phones that have room for three
         shell("wm size 1080x2520");
         open(FileActivity.class);
-        tap("Duets");
+        tapRow("Duets");
         until("the duets", () -> row("Mara - Until Silence.mp4") != null);
         assertEquals("marked", View.VISIBLE, (int) onMain(() -> row("Mara - Until Silence.mp4").findViewById(R.id.mark).getVisibility()));
         SystemClock.sleep(1000);
@@ -106,7 +106,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         shell("settings put system user_rotation 0");
         open(FileActivity.class);
         until("it stands again", () -> !lies());
-        tap("Duets");
+        tapRow("Duets");
         until("by artist", () -> pictures().size() > 0);
         shell("settings put system user_rotation 1");
         until("by artist, lying", () -> lies() && pictures().size() > 0);
@@ -134,15 +134,50 @@ public class VideoListsOnPhoneTest extends OnPhone {
     public void everyArtistRightAway() throws Exception {
         settings().edit().putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST).putString(Settings.KEY_PREF_FOLDER_CACHE, Settings.FOLDER_CACHE_MANUAL).commit();
         open(FileActivity.class);
-        tap("Duets");
+        tapRow("Duets");
         until("by artist", () -> row("Mara - Until Silence.mp4") != null);
         int before = onMain(() -> list().getAdapter().getItemCount());
-        app.startActivity(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        until("the settings", () -> resumed() instanceof SettingsActivity);
-        settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
-        onMain(() -> { resumed().finish(); return null; });
+        inTheSettings(() -> settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit());
         until("back", () -> resumed() instanceof FileActivity);
         until("more of them", () -> list().getAdapter().getItemCount() == before + 2);
+        closeAll();
+
+        // The Music section has a list of its own
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/singles/\"}");
+        settings().edit().putString("pref_music_sort_music_videos", "artist").putBoolean(Settings.KEY_PREF_EVERY_ARTIST, false).commit();
+        musicVideos();
+        int fewer = onMain(() -> list().getAdapter().getItemCount());
+        inTheSettings(() -> settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit());
+        until("back in Music", () -> resumed() instanceof MusicActivity);
+        until("more of those, too", () -> list().getAdapter().getItemCount() > fewer);
+        inTheSettings(() -> settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, false).commit());
+        until("as before", () -> resumed() instanceof MusicActivity && list().getAdapter().getItemCount() == fewer);
+    }
+
+    private void inTheSettings(Runnable change) throws Exception {
+        app.startActivity(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("the settings", () -> resumed() instanceof SettingsActivity);
+        change.run();
+        onMain(() -> { resumed().finish(); return null; });
+    }
+
+    /** The Music section's list, from the phone's copy of the library */
+    private void musicVideos() throws Exception {
+        open(MusicActivity.class);
+        app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true));
+        onMain(() -> { ((ViewPager2) find(resumed().getWindow().getDecorView(), v -> v instanceof ViewPager2)).setCurrentItem(4, false); return null; });
+        until("the phone's", () -> text("Until Silence") != null);
+        SystemClock.sleep(1500);
+    }
+
+    /** Taps a row, wherever in the list */
+    private void tapRow(String title) throws Exception {
+        until("the list", () -> list() != null && list().getAdapter() != null && list().getAdapter().getItemCount() > 0);
+        for (int i = 0; i < 30 && onMain(() -> row(title) == null); i++) {
+            onMain(() -> { list().scrollBy(0, 300); return null; });
+            SystemClock.sleep(100);
+        }
+        tap(title);
     }
 
     @Test
@@ -160,12 +195,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         int listed = onMain(() -> list().getAdapter().getItemCount());
         closeAll();
 
-        // The Music section's list, from the phone's copy of the library
-        open(MusicActivity.class);
-        app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true));
-        onMain(() -> { ((ViewPager2) find(resumed().getWindow().getDecorView(), v -> v instanceof ViewPager2)).setCurrentItem(4, false); return null; });
-        until("the phone's", () -> text("Until Silence") != null);
-        SystemClock.sleep(1500);
+        musicVideos();
         take("music videos by artist");
         assertEquals("the same as Kodi's", listed, (int) onMain(() -> list().getAdapter().getItemCount()));
         menu(R.string.view_wide);
