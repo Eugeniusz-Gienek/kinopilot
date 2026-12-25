@@ -18,8 +18,10 @@ package org.xbmc.kore.utils;
 import androidx.annotation.Nullable;
 
 import java.text.Normalizer;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -77,12 +79,31 @@ public final class BandName {
      */
     public static String key(@Nullable String band) {
         if (band == null) return "";
+        synchronized (KEYS) {
+            String known = KEYS.get(band);
+            if (known != null) return known;
+        }
         String lower = band.toLowerCase(Locale.ROOT).replace('ł', 'l').replace('ß', 's');
-        String plain = Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-        String letters = plain.replaceAll("[^\\p{L}\\p{N}]+", "");
+        String plain = ACCENTS.matcher(Normalizer.normalize(lower, Normalizer.Form.NFD)).replaceAll("");
+        String letters = NEITHER_LETTERS_NOR_DIGITS.matcher(plain).replaceAll("");
         // A name of symbols only (there are such bands) keeps its symbols
-        return letters.isEmpty() ? plain.trim() : letters;
+        String key = letters.isEmpty() ? plain.trim() : letters;
+        synchronized (KEYS) {
+            KEYS.put(band, key);
+        }
+        return key;
     }
+
+    private static final Pattern ACCENTS = Pattern.compile("\\p{M}+"), NEITHER_LETTERS_NOR_DIGITS = Pattern.compile("[^\\p{L}\\p{N}]+");
+
+    /** Lists ask about the same few hundred bands again and again, and working a key out takes its time */
+    private static final int MOST_KEYS = 4000;
+    private static final Map<String, String> KEYS = new LinkedHashMap<String, String>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+            return size() > MOST_KEYS;
+        }
+    };
 
     /**
      * Group names for a list already sorted by band: next to each other, the same band (see {@link #key}) is one

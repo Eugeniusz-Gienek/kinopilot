@@ -71,6 +71,11 @@ public final class FolderCache {
         return hostId + "|" + mediaType + "|" + variant + "|" + path;
     }
 
+    /** Whether the folder was listed since the app started: not something kept from days ago */
+    static boolean isInMemory(String key) {
+        return memory.get(key) != null;
+    }
+
     /** Looks the folder up (memory, then disk off the main thread) and calls back on the main thread */
     public static void get(final Context context, final String key, final FileLocation parent, final Result result) {
         List<FileLocation> cached = memory.get(key);

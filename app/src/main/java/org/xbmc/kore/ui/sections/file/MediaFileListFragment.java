@@ -146,6 +146,9 @@ public class MediaFileListFragment extends AbstractListFragment {
     private String pendingFolderArtPath;
     // Picking one picture from the phone for the selected files (they survive the activity being recreated)
     private static final String PENDING_PICTURE_PATHS = "pending_picture_paths";
+    /** Made again (the phone was turned): what was shown then wasn't being refreshed any more */
+    private static final String UP_TO_DATE = "up_to_date";
+    private boolean wasUpToDate;
     private ArrayList<String> pendingPicturePaths;
 
     /** Selection mode: the ticked files' paths; null when not selecting */
@@ -190,11 +193,14 @@ public class MediaFileListFragment extends AbstractListFragment {
             currentLocation = savedInstanceState.getParcelable(CURRENT_LOCATION);
             pendingFolderArtPath = savedInstanceState.getString(PENDING_FOLDER_ART);
             pendingPicturePaths = savedInstanceState.getStringArrayList(PENDING_PICTURE_PATHS);
+            wasUpToDate = savedInstanceState.getBoolean(UP_TO_DATE, false);
         }
 
         letterIndex = LetterIndex.attach(view, binding.list);
         bandHeaders = new BandHeaderDecoration(binding.list);
         MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        // The letters and the band names are new, and have to be told what's shown
+        adapter.madeFor = null;
         bandHeaders.setRows(position -> isWide() && FileListView.isParent(adapter.getItem(position)),
                             position -> isWide() && position > 0 && !adapter.getItem(position).isDirectory
                                         && adapter.getItem(position - 1).isDirectory
@@ -266,6 +272,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         outState.putParcelable(CURRENT_LOCATION, currentLocation);
         outState.putString(PENDING_FOLDER_ART, pendingFolderArtPath);
         outState.putStringArrayList(PENDING_PICTURE_PATHS, pendingPicturePaths);
+        outState.putBoolean(UP_TO_DATE, binding != null && !binding.swipeRefreshLayout.isRefreshing());
     }
 
     @Override
@@ -1323,12 +1330,15 @@ public class MediaFileListFragment extends AbstractListFragment {
             fetchDirectory(dir, cacheKey, previews, cacheMode, null);
             return;
         }
+        // Turning the phone is no reason to ask Kodi for all of it again
+        final boolean upToDate = wasUpToDate && FolderCache.isInMemory(cacheKey);
+        wasUpToDate = false;
         FolderCache.get(requireContext(), cacheKey, dir, (cached, old) -> {
             if (!isAdded() || requestedLocation != dir) return;
             if (cached != null) {
                 showDirectory(dir, cached, true);
                 // Not playlists: they change from here, and what was just added has to be there
-                if (Settings.FOLDER_CACHE_MANUAL.equals(cacheMode) && tagPlaylist == null && !old) {
+                if ((upToDate || Settings.FOLDER_CACHE_MANUAL.equals(cacheMode)) && tagPlaylist == null && !old) {
                     hideRefreshAnimation();
                     return;
                 }
@@ -1673,8 +1683,17 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         /** Re-applies sort/filter/style to what Kodi listed */
         void applyView() {
-            if (allItems != null) setFilelistItems(allItems);
+            if (allItems != null && !view().equals(madeFor)) setFilelistItems(allItems);
             else notifyDataSetChanged();
+        }
+
+        /** What the shown list was made for: sorting hundreds of files again takes a while, and mostly it's the same */
+        @Nullable
+        String madeFor;
+
+        private String view() {
+            return sortMode + sortDescending + listStyle + (currentLocation == null) + isWide() + Settings.foldersAmongFiles(ctx, mediaType)
+                   + Settings.listUnderEveryArtist(ctx) + Settings.showBandNames(ctx) + Settings.showLetterIndex(ctx, mediaType) + filterQuery;
         }
 
         int artWidth;
@@ -1821,6 +1840,7 @@ public class MediaFileListFragment extends AbstractListFragment {
                                                         filterQuery, listStyle,
                                                         !Settings.foldersAmongFiles(ctx, mediaType),
                                                         Settings.listUnderEveryArtist(ctx));
+            madeFor = view();
             onShownItemsChanged(this.fileLocationItems);
             notifyDataSetChanged();
         }

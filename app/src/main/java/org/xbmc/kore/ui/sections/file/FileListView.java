@@ -15,11 +15,14 @@
  */
 package org.xbmc.kore.ui.sections.file;
 
+import androidx.annotation.Nullable;
+
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
 import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.utils.Artists;
 import org.xbmc.kore.utils.BandName;
 
+import java.text.CollationKey;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -231,45 +234,24 @@ public final class FileListView {
         if (sortItems) {
             final Collator collator = Collator.getInstance();
             collator.setStrength(Collator.PRIMARY);
-            Comparator<FileLocation> byText = (a, b) -> {
-                int c = collator.compare(sortKey(a, sort), sortKey(b, sort));
-                if (c == 0) c = collator.compare(fileName(a), fileName(b));
-                return c;
-            };
-            Comparator<FileLocation> comparator;
-            if (SORT_DATE.equals(sort)) {
-                comparator = (a, b) -> {
-                    String da = a.modifiedFull == null ? "" : a.modifiedFull;
-                    String db = b.modifiedFull == null ? "" : b.modifiedFull;
-                    int c = da.compareTo(db);
-                    return c != 0 ? c : byText.compare(a, b);
-                };
-            } else if (SORT_SIZE.equals(sort)) {
-                comparator = (a, b) -> {
-                    int c = Long.compare(a.sizeBytes, b.sizeBytes);
-                    return c != 0 ? c : byText.compare(a, b);
-                };
-            } else if (SORT_ARTIST.equals(sort)) {
-                comparator = byBand(collator);
-            } else {
-                comparator = byText;
-            }
-            final Comparator<FileLocation> dirComparator = (a, b) -> collator.compare(a.title == null ? "" : a.title,
-                                                                                      b.title == null ? "" : b.title);
-            Collections.sort(dirs, descending ? Collections.reverseOrder(dirComparator) : dirComparator);
+            sort(dirs, collator, descending, null, f -> new String[] {f.title});
             if (SORT_ARTIST.equals(sort)) {
                 // Files with no band at all (no artist tag, no "Band - Song" name) go last, whichever the
                 // direction, by file name
-                List<FileLocation> untagged = new ArrayList<>();
-                for (int i = files.size() - 1; i >= 0; i--) {
-                    if (!files.get(i).isDirectory && band(files.get(i)) == null) untagged.add(0, files.remove(i));
-                }
-                Comparator<FileLocation> byName = (a, b) -> collator.compare(fileName(a), fileName(b));
-                Collections.sort(files, descending ? Collections.reverseOrder(comparator) : comparator);
-                Collections.sort(untagged, descending ? Collections.reverseOrder(byName) : byName);
+                List<FileLocation> banded = new ArrayList<>(files.size()), untagged = new ArrayList<>();
+                for (FileLocation f : files) (f.isDirectory || band(f) != null ? banded : untagged).add(f);
+                // By band, the same band together however it's spelled (see BandName.key), then by title. Folders
+                // (sorted among the files) go by their name
+                sort(banded, collator, descending, null, f -> new String[] {bandKey(f), effectiveTitle(f), fileName(f)});
+                sort(untagged, collator, descending, null, f -> new String[] {fileName(f)});
+                files = banded;
                 files.addAll(untagged);
             } else {
-                Collections.sort(files, descending ? Collections.reverseOrder(comparator) : comparator);
+                Comparator<FileLocation> before =
+                        SORT_DATE.equals(sort) ? (a, b) -> (a.modifiedFull == null ? "" : a.modifiedFull)
+                                .compareTo(b.modifiedFull == null ? "" : b.modifiedFull) :
+                        SORT_SIZE.equals(sort) ? (a, b) -> Long.compare(a.sizeBytes, b.sizeBytes) : null;
+                sort(files, collator, descending, before, f -> new String[] {sortKey(f, sort), fileName(f)});
             }
         }
 
@@ -325,17 +307,42 @@ public final class FileListView {
         return once;
     }
 
-    /**
-     * By band, the same band together however it's spelled (see BandName.key), then by title. Folders (sorted
-     * among the files) go by their name.
-     */
-    private static Comparator<FileLocation> byBand(final Collator collator) {
-        return (a, b) -> {
-            int c = collator.compare(bandKey(a), bandKey(b));
-            if (c == 0) c = collator.compare(effectiveTitle(a), effectiveTitle(b));
-            if (c == 0) c = collator.compare(fileName(a), fileName(b));
+    /** What a file is sorted by: the first text, and if that's the same, the next one */
+    private interface Texts {
+        String[] of(FileLocation f);
+    }
+
+    /** A file with what it's sorted by, worked out once: a few hundred files are compared thousands of times */
+    private static final class Row {
+        final FileLocation file;
+        private final String[] texts;
+        private final CollationKey[] keys;
+
+        Row(FileLocation file, String[] texts) {
+            this.file = file;
+            this.texts = texts;
+            keys = new CollationKey[texts.length];
+        }
+
+        CollationKey key(int i, Collator collator) {
+            if (keys[i] == null) keys[i] = collator.getCollationKey(texts[i] == null ? "" : texts[i]);
+            return keys[i];
+        }
+    }
+
+    /** @param before What counts more than the texts, null for nothing */
+    private static void sort(List<FileLocation> files, Collator collator, boolean descending,
+                             @Nullable Comparator<FileLocation> before, Texts texts) {
+        List<Row> rows = new ArrayList<>(files.size());
+        for (FileLocation f : files) rows.add(new Row(f, texts.of(f)));
+        Comparator<Row> comparator = (a, b) -> {
+            int c = before == null ? 0 : before.compare(a.file, b.file);
+            for (int i = 0; c == 0 && i < a.keys.length; i++) c = a.key(i, collator).compareTo(b.key(i, collator));
             return c;
         };
+        Collections.sort(rows, descending ? Collections.reverseOrder(comparator) : comparator);
+        files.clear();
+        for (Row row : rows) files.add(row.file);
     }
 
     private static String bandKey(FileLocation f) {

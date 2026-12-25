@@ -175,6 +175,8 @@ public final class LetterIndex {
     public static String normalize(@Nullable String s) {
         if (s == null || s.isEmpty()) return "";
         String lower = s.toLowerCase(Locale.ROOT).replace('ł', 'l').replace('ß', 's');
-        return Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return ACCENTS.matcher(Normalizer.normalize(lower, Normalizer.Form.NFD)).replaceAll("");
     }
+
+    private static final java.util.regex.Pattern ACCENTS = java.util.regex.Pattern.compile("\\p{M}+");
 }

@@ -65,9 +65,14 @@ public final class WideView {
         return three || tablet ? 3 : 2;
     }
 
-    /** How wide to load the pictures, in pixels */
+    /**
+     * How wide to load the pictures, in pixels: as for a standing phone. The same when it lies, so that turning it finds
+     * them loaded already
+     */
     public static int pictureWidth(Context context) {
-        return Math.min(MAX_PICTURE, context.getResources().getDisplayMetrics().widthPixels / columns(context));
+        int shortDp = context.getResources().getConfiguration().smallestScreenWidthDp;
+        float density = context.getResources().getDisplayMetrics().density;
+        return Math.min(MAX_PICTURE, Math.round(shortDp * density) / columns(shortDp, shortDp + 1, false));
     }
 
     public static int pictureHeight(Context context) {
