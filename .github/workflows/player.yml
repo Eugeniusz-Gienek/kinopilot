@@ -10,6 +10,7 @@ on:
       - 'app/src/main/res/layout/*player*'
       - 'app/src/androidTest/java/org/xbmc/kore/player/**'
       - '.github/player/**'
+      - 'native/**'
       - '.github/workflows/player.yml'
   workflow_dispatch:
 
@@ -30,6 +31,16 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/cache@v5
+        id: native
+        with:
+          path: app/src/main/jniLibs
+          key: native-${{ hashFiles('native/**') }}
+
+      - name: Build the player's decoders
+        if: steps.native.outputs.cache-hit != 'true'
+        run: native/build.sh
 
       - name: Build
         run: |

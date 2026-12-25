@@ -89,4 +89,6 @@
     <string name="player_settings">Instellingen</string>
     <string name="player_back">Terug</string>
     <string name="player_position">Plek in de video</string>
+    <string name="player_decode_own">In plaats daarvan met software decoderen</string>
+    <string name="player_decode_own_about">Alleen deze video, voor als het beeld er verkeerd uitziet</string>
 </resources>

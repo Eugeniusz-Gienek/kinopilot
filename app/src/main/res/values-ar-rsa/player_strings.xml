@@ -89,4 +89,6 @@
     <string name="player_settings">الإعدادات</string>
     <string name="player_back">رجوع</string>
     <string name="player_position">الموضع في الفيديو</string>
+    <string name="player_decode_own">فك ترميزه بالبرمجيات</string>
+    <string name="player_decode_own_about">هذا الفيديو فقط، إن بدت صورته خاطئة</string>
 </resources>

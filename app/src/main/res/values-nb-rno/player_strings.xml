@@ -89,4 +89,6 @@
     <string name="player_settings">Innstillinger</string>
     <string name="player_back">Tilbake</string>
     <string name="player_position">Sted i videoen</string>
+    <string name="player_decode_own">Dekod med programvare i stedet</string>
+    <string name="player_decode_own_about">Bare denne videoen, i tilfelle bildet ser feil ut</string>
 </resources>

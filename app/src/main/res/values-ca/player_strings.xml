@@ -89,4 +89,6 @@
     <string name="player_settings">Configuració</string>
     <string name="player_back">Enrere</string>
     <string name="player_position">Posició al vídeo</string>
+    <string name="player_decode_own">Descodifica\'l per programari</string>
+    <string name="player_decode_own_about">Només aquest vídeo, per si la imatge es veu malament</string>
 </resources>

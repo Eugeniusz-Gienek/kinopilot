@@ -89,4 +89,6 @@
     <string name="player_settings">Definições</string>
     <string name="player_back">Voltar</string>
     <string name="player_position">Posição no vídeo</string>
+    <string name="player_decode_own">Descodificar por software</string>
+    <string name="player_decode_own_about">Só este vídeo, caso a imagem pareça errada</string>
 </resources>

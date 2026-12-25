@@ -16,6 +16,11 @@
 local.properties
 app/keystore.properties
 
+# FFmpeg and what native/build.sh makes of it
+native/ffmpeg/
+native/build/
+app/src/main/jniLibs/
+
 # Keystores and signing keys
 *.keystore
 *.jks

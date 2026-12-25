@@ -89,4 +89,6 @@
     <string name="player_settings">Nastavitve</string>
     <string name="player_back">Nazaj</string>
     <string name="player_position">Mesto v videoposnetku</string>
+    <string name="player_decode_own">Dekodiraj programsko</string>
+    <string name="player_decode_own_about">Samo ta videoposnetek, če je njegova slika videti napačna</string>
 </resources>

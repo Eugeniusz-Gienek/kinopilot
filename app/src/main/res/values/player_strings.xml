@@ -97,6 +97,8 @@
     <string name="player_back">Back</string>
     <string name="player_time_of" translatable="false">%1$s / %2$s</string>
     <string name="player_position">Position in the video</string>
+    <string name="player_decode_own">Decode it in software instead</string>
+    <string name="player_decode_own_about">Only this video, in case its picture looks wrong</string>
     <string name="player_4k_setting">4K videos in real 4K</string>
     <string name="player_4k_setting_about">Switches the phone\'s screen to 4K while such a video is in full screen</string>
     <string name="player_cut_bars_setting_about">Bars that are a part of the video itself. Two fingers bring them back</string>

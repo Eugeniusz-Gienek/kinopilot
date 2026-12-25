@@ -89,4 +89,6 @@
     <string name="player_settings">Asetukset</string>
     <string name="player_back">Takaisin</string>
     <string name="player_position">Kohta videossa</string>
+    <string name="player_decode_own">Pura ohjelmallisesti</string>
+    <string name="player_decode_own_about">Vain tämä video, jos sen kuva näyttää väärältä</string>
 </resources>

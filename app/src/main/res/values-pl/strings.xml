@@ -882,7 +882,8 @@
     <string name="weather_status_change">Zmień</string>
     <string name="about_desc"><![CDATA[
         \u00A9 2026 Eugeniusz-Gienek<br>
-        Na podstawie Kore, \u00A9 XBMC Foundation<br><br>
+        Na podstawie Kore, \u00A9 XBMC Foundation<br>
+        Zawiera części <a href="https://ffmpeg.org">FFmpeg</a> na licencji LGPL 2.1 lub nowszej<br><br>
         Kod źródłowy, zgłoszenia błędów i pomysły: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
         Kodi\u00AE jest zastrzeżonym znakiem towarowym XBMC Foundation. Kinopilot nie jest powiązany z XBMC Foundation ani przez nią wspierany.
     ]]></string>

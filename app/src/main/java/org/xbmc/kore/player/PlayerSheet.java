@@ -374,6 +374,14 @@ final class PlayerSheet {
         t.setTextIsSelectable(true);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         rows.addView(t);
+        Now is = Now.INSTANCE;
+        String mime = is.videoFormat == null ? null : is.videoFormat.sampleMimeType;
+        boolean own = PlayerService.decodesOwn(mime);
+        if (own || (Soft.decoder(mime) != null && is.videoDecoder != null && !is.videoDecoder.startsWith(Soft.NAME)))
+            row(text(R.string.player_decode_own), text(R.string.player_decode_own_about), own, () -> {
+                PlayerService.decodeOwn(mime, !own);
+                close();
+            });
     }
 
     @NonNull
@@ -387,7 +395,7 @@ final class PlayerSheet {
         Boolean hardware = Decoders.hardware(is.videoDecoder);
         if (hardware != null) {
             lines.add(text(R.string.player_info_decoder, text(hardware ? R.string.player_decoder_hardware : R.string.player_decoder_software), is.videoDecoder));
-            if (!hardware && is.videoFormat != null && is.videoFormat.sampleMimeType != null)
+            if (!hardware && !PlayerService.decodesOwn(is.videoFormat == null ? null : is.videoFormat.sampleMimeType) && is.videoFormat != null && is.videoFormat.sampleMimeType != null)
                 lines.add(text(Decoders.hasHardware(is.videoFormat.sampleMimeType) ? R.string.player_info_software_refused : R.string.player_info_software_no_hardware));
         }
         Bars cut = picture.bars.now();
@@ -403,7 +411,8 @@ final class PlayerSheet {
         lines.add(said == null ? text(OnTime.silent ? R.string.player_info_timing_silent : R.string.player_info_timing_not_yet)
                   : said.soonerMs == 0 ? text(R.string.player_info_timing, Math.round(said.lateMs))
                   : text(R.string.player_info_timing_corrected, Math.round(said.lateMs), Math.round(said.soonerMs)));
-        lines.add(text(R.string.player_info_sound, is.audioFormat == null ? unknown : PlayerTech.audio(is.audioFormat)));
+        lines.add(text(R.string.player_info_sound, (is.audioFormat == null ? unknown : PlayerTech.audio(is.audioFormat))
+                                                     + (is.audioDecoder != null && is.audioDecoder.startsWith(Soft.NAME) ? " · " + is.audioDecoder : "")));
         lines.add(text(R.string.player_info_output, name(SoundDelay.output(screen)),
                        SoundDelay.now() == 0 ? text(R.string.player_delay_none_inside) : delay(SoundDelay.now())));
         return lines;

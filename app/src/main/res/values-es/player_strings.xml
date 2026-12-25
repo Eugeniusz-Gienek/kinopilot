@@ -89,4 +89,6 @@
     <string name="player_settings">Ajustes</string>
     <string name="player_back">Atrás</string>
     <string name="player_position">Posición en el vídeo</string>
+    <string name="player_decode_own">Decodificarlo por software</string>
+    <string name="player_decode_own_about">Solo este vídeo, por si su imagen se ve mal</string>
 </resources>

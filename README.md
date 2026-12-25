@@ -64,6 +64,8 @@ Or on a computer: `apksigner verify --print-certs kinopilot-*.apk` should show t
 1. Install the Android SDK; the SDK and build tools versions are in `app/build.gradle`
 2. `./gradlew assembleDebug`
 
+That's without the player's own decoders, it uses the phone's then. `native/build.sh` builds them first (Linux, needs the Android NDK), and the app takes them along.
+
 Tests: `./gradlew testDebugUnitTest`. Release builds are signed when the `KINOPILOT_*` signing variables are set (see `app/build.gradle`).
 
 ## Bugs and ideas
@@ -76,8 +78,8 @@ Nothing is collected or sent anywhere, the app talks only to your Kodi. Details 
 
 ## Credits and license
 
-Kinopilot is a modified version of [Kore](https://github.com/xbmc/Kore) by the XBMC Foundation and the Kore contributors. Both are licensed under the [Apache License 2.0](LICENSE.txt); see [NOTICE](NOTICE).
+Kinopilot is a modified version of [Kore](https://github.com/xbmc/Kore) by the XBMC Foundation and the Kore contributors. Both are licensed under the [Apache License 2.0](LICENSE.txt); see [NOTICE](NOTICE). The player's software decoders contain parts of [FFmpeg](https://ffmpeg.org) under the [LGPL 2.1 or later](native/LICENSE-FFmpeg.txt).
 
-Libraries used: [Jackson](https://github.com/FasterXML/jackson), [Picasso](https://square.github.io/picasso/), [OkHttp](https://square.github.io/okhttp/), [EventBus](https://github.com/greenrobot/EventBus), [JmDNS](https://github.com/jmdns/jmdns), [ExpandableTextView](https://github.com/Blogcat/Android-ExpandableTextView).
+Libraries used: [Media3](https://github.com/androidx/media), [Jackson](https://github.com/FasterXML/jackson), [Picasso](https://square.github.io/picasso/), [OkHttp](https://square.github.io/okhttp/), [EventBus](https://github.com/greenrobot/EventBus), [JmDNS](https://github.com/jmdns/jmdns), [ExpandableTextView](https://github.com/Blogcat/Android-ExpandableTextView).
 
 Kodi® is a registered trademark of the XBMC Foundation. Kinopilot is not affiliated with or endorsed by the XBMC Foundation.

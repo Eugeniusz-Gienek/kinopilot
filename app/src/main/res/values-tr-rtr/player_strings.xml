@@ -89,4 +89,6 @@
     <string name="player_settings">Ayarlar</string>
     <string name="player_back">Geri</string>
     <string name="player_position">Videodaki yer</string>
+    <string name="player_decode_own">Bunun yerine yazılımla çöz</string>
+    <string name="player_decode_own_about">Yalnızca bu video, görüntüsü yanlış görünüyorsa</string>
 </resources>

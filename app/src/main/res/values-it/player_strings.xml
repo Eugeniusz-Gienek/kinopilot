@@ -89,4 +89,6 @@
     <string name="player_settings">Impostazioni</string>
     <string name="player_back">Indietro</string>
     <string name="player_position">Posizione nel video</string>
+    <string name="player_decode_own">Decodificalo via software</string>
+    <string name="player_decode_own_about">Solo questo video, nel caso l\'immagine sia sbagliata</string>
 </resources>

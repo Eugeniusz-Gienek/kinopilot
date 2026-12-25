@@ -89,4 +89,6 @@
     <string name="player_settings">Ρυθμίσεις</string>
     <string name="player_back">Πίσω</string>
     <string name="player_position">Θέση στο βίντεο</string>
+    <string name="player_decode_own">Αποκωδικοποίηση με λογισμικό</string>
+    <string name="player_decode_own_about">Μόνο αυτό το βίντεο, αν η εικόνα του φαίνεται λάθος</string>
 </resources>

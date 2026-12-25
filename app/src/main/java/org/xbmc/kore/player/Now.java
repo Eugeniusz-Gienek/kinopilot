@@ -41,7 +41,7 @@ final class Now implements AnalyticsListener {
 
     private Now() { }
 
-    @Nullable String videoDecoder;
+    @Nullable String videoDecoder, audioDecoder;
     @Nullable Format videoFormat, audioFormat;
     int dropped;
 
@@ -68,6 +68,17 @@ final class Now implements AnalyticsListener {
     @Override
     public void onVideoDecoderReleased(@NonNull EventTime t, @NonNull String name) {
         if (name.equals(videoDecoder)) videoDecoder = null;
+    }
+
+    @Override
+    public void onAudioDecoderInitialized(@NonNull EventTime t, @NonNull String name, long at, long took) {
+        audioDecoder = name;
+        note("sound decoder " + name + ", ready in " + took + " ms");
+    }
+
+    @Override
+    public void onAudioDecoderReleased(@NonNull EventTime t, @NonNull String name) {
+        if (name.equals(audioDecoder)) audioDecoder = null;
     }
 
     @Override

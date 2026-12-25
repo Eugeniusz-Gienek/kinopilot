@@ -89,4 +89,6 @@
     <string name="player_settings">設定</string>
     <string name="player_back">戻る</string>
     <string name="player_position">動画の位置</string>
+    <string name="player_decode_own">ソフトウェアでデコードする</string>
+    <string name="player_decode_own_about">この動画だけ。映像がおかしいときに</string>
 </resources>

@@ -34,6 +34,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DataSourceBitmapLoader;
+import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.CacheBitmapLoader;
@@ -58,6 +59,7 @@ import java.util.concurrent.Executors;
 public class PlayerService extends MediaSessionService {
     private static final long NOTE_EVERY_MS = 5000;
 
+    private Renderers renderers;
     private ExoPlayer player;
     private MediaSession session;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -69,7 +71,7 @@ public class PlayerService extends MediaSessionService {
     @Override
     public void onCreate() {
         super.onCreate();
-        player = new ExoPlayer.Builder(this, new Renderers(this))
+        player = new ExoPlayer.Builder(this, renderers = new Renderers(this))
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(this)
                                                .setDataSourceFactory(KodiStream.dataSources(this)))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
@@ -94,9 +96,30 @@ public class PlayerService extends MediaSessionService {
                         KodiStream.dataSources(this))))
                 .build();
 
+        running = this;
         SoundDelay.refresh(this);
         AudioManager audio = getSystemService(AudioManager.class);
         if (audio != null) audio.registerAudioDeviceCallback(outputs, main);
+    }
+
+    /** For what a controller can't ask for. The player's screen runs in the same process */
+    @Nullable private static PlayerService running;
+
+    /** The player's own decoder for this kind of picture instead of the phone's, or the other way round: this video only */
+    static void decodeOwn(String mime, boolean on) {
+        if (running == null) return;
+        running.renderers.own(mime, on);
+        running.chooseAgain();
+    }
+
+    static boolean decodesOwn(@Nullable String mime) {
+        return running != null && running.renderers.isOwn(mime);
+    }
+
+    /** The same place, but who decodes it is chosen again */
+    private void chooseAgain() {
+        player.stop();
+        player.prepare();
     }
 
     /** Headphones came or went: they may have a delay of their own */
@@ -138,6 +161,7 @@ public class PlayerService extends MediaSessionService {
 
     @Override
     public void onDestroy() {
+        running = null;
         main.removeCallbacksAndMessages(null);
         AudioManager audio = getSystemService(AudioManager.class);
         if (audio != null) audio.unregisterAudioDeviceCallback(outputs);
@@ -183,14 +207,26 @@ public class PlayerService extends MediaSessionService {
     private final Player.Listener listener = new Player.Listener() {
         private long takenAway = -10_000;
 
-        /** Another app needed the video decoder more, or Android's own part of it has started over: once more */
+        /** Not the end yet, if there's something else to try */
         @Override
         public void onPlayerError(@NonNull PlaybackException e) {
-            if (e.errorCode != PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED) return;
-            // Not again and again, though
-            if (SystemClock.elapsedRealtime() - takenAway < 10_000) return;
-            takenAway = SystemClock.elapsedRealtime();
-            player.prepare();
+            switch (e.errorCode) {
+                case PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED:
+                    // Another app needed the decoder more, or Android's own part of it has started over. Not again and
+                    // again, though
+                    if (SystemClock.elapsedRealtime() - takenAway < 10_000) return;
+                    takenAway = SystemClock.elapsedRealtime();
+                    player.prepare();
+                    return;
+                case PlaybackException.ERROR_CODE_DECODER_INIT_FAILED:
+                case PlaybackException.ERROR_CODE_DECODING_FAILED:
+                case PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES:
+                case PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED:
+                    // The phone's decoder said it could, and then it couldn't: on from there with the player's own
+                    if (e instanceof ExoPlaybackException && renderers.failed(((ExoPlaybackException) e).rendererFormat)) player.prepare();
+                    return;
+                default:
+            }
         }
 
         @Override
@@ -209,6 +245,13 @@ public class PlayerService extends MediaSessionService {
             PlayItem item = PlayItem.of(mediaItem);
             SoundDelay.hasPicture(item != null && item.video);
             Now.INSTANCE.newItem();
+            if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && renderers.newItem()
+                && reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
+                // The next one in the queue is loaded ahead, so its decoder was chosen like the one before
+                main.post(() -> {
+                    if (player != null) chooseAgain();
+                });
+            }
             if (noted != null && noted != mediaItem) {
                 // Played to its end, or left for another one
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) save(noted, notedDuration, notedDuration);

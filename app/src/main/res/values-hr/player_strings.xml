@@ -89,4 +89,6 @@
     <string name="player_settings">Postavke</string>
     <string name="player_back">Natrag</string>
     <string name="player_position">Mjesto u videozapisu</string>
+    <string name="player_decode_own">Dekodiraj softverski</string>
+    <string name="player_decode_own_about">Samo ovaj videozapis, ako mu slika izgleda krivo</string>
 </resources>

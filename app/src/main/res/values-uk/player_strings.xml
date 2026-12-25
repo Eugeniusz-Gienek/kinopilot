@@ -89,6 +89,8 @@
     <string name="player_settings">Налаштування</string>
     <string name="player_back">Назад</string>
     <string name="player_position">Місце у відео</string>
+    <string name="player_decode_own">Декодувати програмно</string>
+    <string name="player_decode_own_about">Лише це відео, якщо зображення має дивний вигляд</string>
     <string name="player_4k_setting">Відео 4K у справжньому 4K</string>
     <string name="player_4k_setting_about">Перемикає екран телефона в режим 4K, поки таке відео на повному екрані</string>
     <string name="player_cut_bars_setting_about">Смуги, які є частиною самого відео. Два пальці повертають їх</string>

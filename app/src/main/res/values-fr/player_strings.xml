@@ -89,4 +89,6 @@
     <string name="player_settings">Réglages</string>
     <string name="player_back">Retour</string>
     <string name="player_position">Position dans la vidéo</string>
+    <string name="player_decode_own">La décoder par logiciel</string>
+    <string name="player_decode_own_about">Seulement cette vidéo, au cas où son image serait mauvaise</string>
 </resources>

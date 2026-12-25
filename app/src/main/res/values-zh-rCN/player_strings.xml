@@ -89,4 +89,6 @@
     <string name="player_settings">设置</string>
     <string name="player_back">返回</string>
     <string name="player_position">视频中的位置</string>
+    <string name="player_decode_own">改用软件解码</string>
+    <string name="player_decode_own_about">仅限此视频，适用于画面显示异常时</string>
 </resources>

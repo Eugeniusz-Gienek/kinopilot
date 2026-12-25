@@ -89,4 +89,6 @@
     <string name="player_settings">Beállítások</string>
     <string name="player_back">Vissza</string>
     <string name="player_position">Hely a videóban</string>
+    <string name="player_decode_own">Dekódolás szoftverrel</string>
+    <string name="player_decode_own_about">Csak ez a videó, ha a képe rosszul néz ki</string>
 </resources>

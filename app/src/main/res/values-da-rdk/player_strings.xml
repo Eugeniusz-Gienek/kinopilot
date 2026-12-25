@@ -89,4 +89,6 @@
     <string name="player_settings">Indstillinger</string>
     <string name="player_back">Tilbage</string>
     <string name="player_position">Sted i videoen</string>
+    <string name="player_decode_own">Afkod med software i stedet</string>
+    <string name="player_decode_own_about">Kun denne video, hvis billedet ser forkert ud</string>
 </resources>

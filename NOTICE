@@ -9,5 +9,11 @@ The files that came from Kore and were changed for Kinopilot are listed in the
 git history of this repository, from the commit after "refactor: playlist
 position tracking using player properties (#1054)" onwards.
 
+The software decoders of the phone's player contain parts of FFmpeg
+(https://ffmpeg.org), Copyright (c) 2000-2026 the FFmpeg developers, under the
+GNU Lesser General Public License 2.1 or later: see native/LICENSE-FFmpeg.txt.
+native/build.sh says which version, fetches its source code and builds the
+library from it, so it can be changed and built again.
+
 Kodi® is a registered trademark of the XBMC Foundation. Kinopilot is not
 affiliated with or endorsed by the XBMC Foundation.

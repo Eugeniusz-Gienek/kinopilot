@@ -89,4 +89,6 @@
     <string name="player_settings">Setelan</string>
     <string name="player_back">Kembali</string>
     <string name="player_position">Posisi dalam video</string>
+    <string name="player_decode_own">Dekode dengan perangkat lunak</string>
+    <string name="player_decode_own_about">Hanya video ini, kalau gambarnya terlihat salah</string>
 </resources>

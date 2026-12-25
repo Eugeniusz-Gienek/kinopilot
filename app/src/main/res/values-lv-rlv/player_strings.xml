@@ -89,4 +89,6 @@
     <string name="player_settings">Iestatījumi</string>
     <string name="player_back">Atpakaļ</string>
     <string name="player_position">Vieta video</string>
+    <string name="player_decode_own">Dekodēt ar programmatūru</string>
+    <string name="player_decode_own_about">Tikai šo video, ja tā attēls izskatās nepareizs</string>
 </resources>

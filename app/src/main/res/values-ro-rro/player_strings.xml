@@ -89,4 +89,6 @@
     <string name="player_settings">Setări</string>
     <string name="player_back">Înapoi</string>
     <string name="player_position">Poziția în videoclip</string>
+    <string name="player_decode_own">Decodează prin software</string>
+    <string name="player_decode_own_about">Doar acest videoclip, dacă imaginea lui arată greșit</string>
 </resources>

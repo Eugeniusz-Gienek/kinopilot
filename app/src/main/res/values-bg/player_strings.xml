@@ -89,4 +89,6 @@
     <string name="player_settings">Настройки</string>
     <string name="player_back">Назад</string>
     <string name="player_position">Място във видеото</string>
+    <string name="player_decode_own">Софтуерно декодиране</string>
+    <string name="player_decode_own_about">Само това видео, ако картината му изглежда грешно</string>
 </resources>

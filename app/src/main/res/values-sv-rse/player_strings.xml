@@ -89,4 +89,6 @@
     <string name="player_settings">Inställningar</string>
     <string name="player_back">Tillbaka</string>
     <string name="player_position">Plats i videon</string>
+    <string name="player_decode_own">Avkoda med programvara i stället</string>
+    <string name="player_decode_own_about">Bara den här videon, om bilden ser fel ut</string>
 </resources>

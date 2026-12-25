@@ -44,6 +44,7 @@ final class Decoders {
     @Nullable
     static Boolean hardware(@Nullable String name) {
         if (name == null) return null;
+        if (name.startsWith(Soft.NAME)) return false;
         if (name.equals(askedFor)) return answer;
         answer = null;
         askedFor = name;

@@ -305,6 +305,39 @@ public class PlayerOnPhoneTest {
         until("the next one plays", () -> it().player().isPlaying() && !it().hasProblem() && it().picture.isThere());
     }
 
+    /** What the emulated phone has no decoder for, with the player's own. One after the other, as in a queue */
+    @Test
+    public void itsOwnDecoders() throws Exception {
+        assertTrue("built in", Soft.THERE);
+        play("/videos/Band - 444.mkv", "/videos/Band - DTS.mkv", "/videos/Band - Old.mkv", WIDE);
+        until("a picture in 4:4:4", () -> it().player() != null && it().player().isPlaying() && it().player().getCurrentPosition() > 2000);
+        assertEquals("FFmpeg h264", onMain(() -> Now.INSTANCE.videoDecoder));
+        press(R.id.over_full);
+        until("it lies", this::lies);
+        SystemClock.sleep(1000);
+        onMain(() -> { controls().sheet.open(controls().sheet::details); return null; });
+        take("in software");
+        onMain(() -> { controls().sheet.close(); it().player().seekToNextMediaItem(); return null; });
+
+        until("DTS", () -> it().player().getCurrentMediaItemIndex() == 1 && it().player().isPlaying() && it().player().getCurrentPosition() > 2000);
+        assertEquals("FFmpeg dca", onMain(() -> Now.INSTANCE.audioDecoder));
+        assertFalse("nothing to complain about", onMain(() -> it().findViewById(R.id.over_banner).isShown()));
+        assertFalse("the phone's decoder", onMain(() -> Now.INSTANCE.videoDecoder.startsWith(Soft.NAME)));
+        // Only this video in software, because somebody wants it
+        onMain(() -> { PlayerService.decodeOwn("video/avc", true); return null; });
+        until("the other decoder", () -> "FFmpeg h264".equals(Now.INSTANCE.videoDecoder) && it().player().isPlaying());
+        onMain(() -> { controls().sheet.open(controls().sheet::details); return null; });
+        take("DTS and in software on demand");
+        onMain(() -> { controls().sheet.close(); it().player().seekToNextMediaItem(); return null; });
+
+        until("MPEG-2 and AC-3", () -> it().player().getCurrentMediaItemIndex() == 2 && it().player().isPlaying() && it().player().getCurrentPosition() > 2000);
+        take("MPEG-2");
+        assertFalse(onMain(() -> PlayerService.decodesOwn("video/avc")));
+        onMain(() -> { it().player().seekToNextMediaItem(); return null; });
+        until("the phone's own again", () -> it().player().getCurrentMediaItemIndex() == 3 && it().player().isPlaying()
+                                             && Now.INSTANCE.videoDecoder != null && !Now.INSTANCE.videoDecoder.startsWith(Soft.NAME));
+    }
+
     @Test
     public void musicHasItsOwnButtons() throws Exception {
         play(SONG, WIDE);

@@ -44,6 +44,7 @@ import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
+import org.xbmc.kore.player.SoundRenderers;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.jsonrpc.type.FilesType;
 
@@ -149,7 +150,7 @@ final class PlayAlong {
                 headers.put("Authorization", "Basic " + token);
                 http.setDefaultRequestProperties(headers);
             }
-            exo = new ExoPlayer.Builder(context)
+            exo = new ExoPlayer.Builder(context, new SoundRenderers(context))
                     .setLooper(thread.getLooper())
                     .setMediaSourceFactory(new DefaultMediaSourceFactory(context).setDataSourceFactory(http))
                     .setAudioAttributes(new AudioAttributes.Builder()

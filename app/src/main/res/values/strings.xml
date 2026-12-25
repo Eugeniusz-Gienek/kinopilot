@@ -443,7 +443,8 @@
     <string name="about">About</string>
     <string name="about_desc"><![CDATA[
         \u00A9 2026 Eugeniusz-Gienek<br>
-        Based on Kore, \u00A9 XBMC Foundation<br><br>
+        Based on Kore, \u00A9 XBMC Foundation<br>
+        Contains parts of <a href="https://ffmpeg.org">FFmpeg</a> under the LGPL 2.1 or later<br><br>
         Source code, issues and ideas: <a href="https://github.com/Eugeniusz-Gienek/kinopilot">github.com/Eugeniusz-Gienek/kinopilot</a><br><br>
         Kodi\u00AE is a registered trademark of the XBMC Foundation. Kinopilot is not affiliated with or endorsed by the XBMC Foundation.
     ]]></string>

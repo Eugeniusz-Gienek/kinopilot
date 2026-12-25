@@ -89,4 +89,6 @@
     <string name="player_settings">सेटिंग</string>
     <string name="player_back">वापस</string>
     <string name="player_position">वीडियो में जगह</string>
+    <string name="player_decode_own">इसके बजाय सॉफ़्टवेयर से डिकोड करें</string>
+    <string name="player_decode_own_about">सिर्फ़ यह वीडियो, अगर इसकी तस्वीर ग़लत दिखे</string>
 </resources>

@@ -89,6 +89,8 @@
     <string name="player_settings">Einstellungen</string>
     <string name="player_back">Zurück</string>
     <string name="player_position">Stelle im Video</string>
+    <string name="player_decode_own">Stattdessen per Software dekodieren</string>
+    <string name="player_decode_own_about">Nur dieses Video, falls sein Bild falsch aussieht</string>
     <string name="player_4k_setting">4K-Videos in echtem 4K</string>
     <string name="player_4k_setting_about">Schaltet den Bildschirm auf 4K um, solange so ein Video im Vollbild läuft</string>
     <string name="player_cut_bars_setting_about">Balken, die zum Video selbst gehören. Zwei Finger holen sie zurück</string>

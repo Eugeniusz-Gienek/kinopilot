@@ -89,4 +89,6 @@
     <string name="player_settings">Nustatymai</string>
     <string name="player_back">Atgal</string>
     <string name="player_position">Vieta vaizdo įraše</string>
+    <string name="player_decode_own">Dekoduoti programiškai</string>
+    <string name="player_decode_own_about">Tik šį vaizdo įrašą, jei jo vaizdas atrodo netinkamai</string>
 </resources>

@@ -89,4 +89,6 @@
     <string name="player_settings">Podešavanja</string>
     <string name="player_back">Nazad</string>
     <string name="player_position">Mesto u videu</string>
+    <string name="player_decode_own">Dekodiraj softverski</string>
+    <string name="player_decode_own_about">Samo ovaj video, ako mu slika izgleda pogrešno</string>
 </resources>

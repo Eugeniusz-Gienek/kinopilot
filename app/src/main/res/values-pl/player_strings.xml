@@ -89,6 +89,8 @@
     <string name="player_settings">Ustawienia</string>
     <string name="player_back">Wstecz</string>
     <string name="player_position">Miejsce w filmie</string>
+    <string name="player_decode_own">Dekoduj programowo</string>
+    <string name="player_decode_own_about">Tylko ten film, gdyby obraz wyglądał źle</string>
     <string name="player_4k_setting">Filmy 4K w prawdziwym 4K</string>
     <string name="player_4k_setting_about">Na czas takiego filmu na pełnym ekranie przełącza ekran telefonu w tryb 4K</string>
     <string name="player_cut_bars_setting_about">Pasy, które są częścią samego filmu. Dwa palce je przywracają</string>

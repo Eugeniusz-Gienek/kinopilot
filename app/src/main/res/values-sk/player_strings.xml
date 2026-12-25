@@ -89,4 +89,6 @@
     <string name="player_settings">Nastavenia</string>
     <string name="player_back">Späť</string>
     <string name="player_position">Miesto vo videu</string>
+    <string name="player_decode_own">Dekódovať softvérovo</string>
+    <string name="player_decode_own_about">Len toto video, keby jeho obraz vyzeral zle</string>
 </resources>

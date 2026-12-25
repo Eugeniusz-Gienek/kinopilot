@@ -89,4 +89,6 @@
     <string name="player_settings">Cài đặt</string>
     <string name="player_back">Quay lại</string>
     <string name="player_position">Vị trí trong video</string>
+    <string name="player_decode_own">Giải mã bằng phần mềm</string>
+    <string name="player_decode_own_about">Chỉ video này, phòng khi hình trông sai</string>
 </resources>

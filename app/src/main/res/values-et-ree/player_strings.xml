@@ -89,4 +89,6 @@
     <string name="player_settings">Seaded</string>
     <string name="player_back">Tagasi</string>
     <string name="player_position">Koht videos</string>
+    <string name="player_decode_own">Dekodeeri hoopis tarkvaraga</string>
+    <string name="player_decode_own_about">Ainult see video, kui selle pilt paistab vale</string>
 </resources>

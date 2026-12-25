@@ -89,4 +89,6 @@
     <string name="player_settings">설정</string>
     <string name="player_back">뒤로</string>
     <string name="player_position">동영상 위치</string>
+    <string name="player_decode_own">소프트웨어로 디코딩</string>
+    <string name="player_decode_own_about">이 동영상만, 영상이 이상하게 보일 때</string>
 </resources>
