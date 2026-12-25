@@ -58,6 +58,11 @@ public class NotAddedActivity extends BaseMediaActivity {
         return getString(R.string.way_bar_title);
     }
 
+    /** Kodi did, in the end */
+    void added() {
+        updateActionBar(getString(R.string.way_done_title), true);
+    }
+
     @Override
     protected Fragment createFragment() {
         NotAddedFragment fragment = new NotAddedFragment();

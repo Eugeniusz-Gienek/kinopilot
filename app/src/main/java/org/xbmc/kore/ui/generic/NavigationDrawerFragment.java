@@ -261,7 +261,7 @@ public class NavigationDrawerFragment extends Fragment {
         }
 
         // Defer code dependent on restoration of previous instance state.
-        mDrawerLayout.post(() -> mDrawerToggle.syncState());
+        mDrawerLayout.post(this::syncDrawerToggle);
 
         // Not using mDrawerToggle as the listener to not confuse the drawer icon.
         // The icon will be used exclusively for navigation, not for indicating whether the drawer layout is opened or closed.
@@ -294,11 +294,21 @@ public class NavigationDrawerFragment extends Fragment {
         selectedItemId = getItemIdFromActivity();
     }
 
+    /** Whether the icon is an arrow, back to where one came from */
+    private boolean isArrow;
+
+    /** syncState makes it a hamburger, whatever it was: also an arrow drawn just before, when nothing is animated */
+    private void syncDrawerToggle() {
+        mDrawerToggle.syncState();
+        if (isArrow) mDrawerToggle.onDrawerSlide(mDrawerLayout, 1f);
+    }
+
     /**
      * Animates the drawerToggle from the hamburger to an arrow or vice versa
      * @param toArrow True, hamburger to arrow, false arrow to hamburger
      */
     public void animateDrawerToggle(final boolean toArrow) {
+        isArrow = toArrow;
         float start = toArrow ? 0.0f : 1.0f,
                 end = 1.0f - start;
 
@@ -335,7 +345,7 @@ public class NavigationDrawerFragment extends Fragment {
             sp.edit().putBoolean(PREF_USER_LEARNED_DRAWER, true).apply();
 
             // Sync the drawer toggle on the first run
-            mDrawerLayout.post(() -> mDrawerToggle.syncState());
+            mDrawerLayout.post(this::syncDrawerToggle);
         }
     }
 

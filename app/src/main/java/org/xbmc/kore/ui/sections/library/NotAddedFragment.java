@@ -157,7 +157,7 @@ public class NotAddedFragment extends Fragment {
         shown = "";
         artist = title = year = null;
         if (done) {
-            text(page, R.string.way_done_title, com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall);
+            ((NotAddedActivity) requireActivity()).added();
             say(page, getString(R.string.way_done_text, NfoText.base(file)));
             button(page, R.string.way_done, true, () -> requireActivity().finish());
             return;
