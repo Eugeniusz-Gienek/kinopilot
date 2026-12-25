@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Crne trake odrezane</string>
+    <string name="player_bubble_bars">S crnim trakama</string>
+    <string name="player_bubble_whole">Cijela slika</string>
+    <string name="player_bubble_fills">Ispunjava zaslon</string>
+    <string name="player_bubble_fills_lost">Ispunjava zaslon, odrezano je %d%% slike</string>
+    <string name="player_no_picture">Slika ovog videozapisa (%s) ne može se reproducirati na ovom telefonu.</string>
+    <string name="player_no_sound">Zvuk ovog videozapisa (%s) ne može se reproducirati na ovom telefonu.</string>
+    <string name="player_unknown_kind">nepoznate vrste</string>
+    <string name="player_unknown">nepoznato</string>
+    <string name="player_subtitles">Titlovi</string>
+    <string name="player_sound_track">Zvučni zapis</string>
+    <string name="player_sound_delay">Kašnjenje zvuka</string>
+    <string name="player_speed">Brzina</string>
+    <string name="player_normal_speed">Obična</string>
+    <string name="player_cut_bars">Odreži crne trake</string>
+    <string name="player_details">Tehničke pojedinosti</string>
+    <string name="player_on">Uključeno</string>
+    <string name="player_off">Isključeno</string>
+    <string name="player_none">Ništa</string>
+    <string name="player_track_number">Zapis %d</string>
+    <string name="player_track_unplayable">%s (ovaj ga telefon ne može reproducirati)</string>
+    <string name="player_delay_none">Bez kašnjenja</string>
+    <string name="player_delay_none_inside">bez kašnjenja</string>
+    <string name="player_delay_for_this">Samo za: %s</string>
+    <string name="player_delay_for_all">Isključeno: vrijednost vrijedi za sve Bluetooth uređaje bez vlastite</string>
+    <string name="player_delay_about">Ako sve čujete prekasno, povećajte: slika čeka zvuk. Ako čujete prerano, smanjite. Djeluje odmah, pa isprobavajte dok netko govori.</string>
+    <string name="player_delay_reset">Poništi</string>
+    <string name="player_delay_full_size">Uračunato za 4K: %s</string>
+    <string name="player_delay_full_size_none">Uračunato za 4K: ništa</string>
+    <string name="player_output_now">Zvuk ide na: %s</string>
+    <string name="player_output_wired">slušalice s kabelom</string>
+    <string name="player_output_phone">ovaj telefon</string>
+    <string name="player_heat_stays">Temperatura ostaje na zaslonu</string>
+    <string name="player_heat_goes">Temperatura nestaje zajedno s gumbima</string>
+    <string name="player_heat_alert">Došao je do %s. Dajte mu predah: pauzirajte nekoliko minuta, iskopčajte punjač i maknite ga sa sunca ili iz maske.</string>
+    <string name="player_heat_alert_title">Telefon je prevruć</string>
+    <string name="player_heat_software">Ovaj se videozapis dekodira softverski, a to je telefonu težak posao.</string>
+    <string name="player_heat_warning">Telefon se zagrijava: %s</string>
+    <string name="player_heat_dismiss">Zatvori</string>
+    <string name="player_heat_battery">Baterija</string>
+    <string name="player_heat_hot">Vruć</string>
+    <string name="player_heat_warm">Topao</string>
+    <string name="player_heat_fine">Hladan</string>
+    <string name="player_pause">Pauziraj</string>
+    <string name="player_play">Reproduciraj</string>
+    <string name="player_play_again">Reproduciraj ponovno</string>
+    <string name="player_fill_screen">Ispuni zaslon</string>
+    <string name="player_whole_picture">Prikaži cijelu sliku</string>
+    <string name="player_turn_video">Okreni videozapis</string>
+    <string name="player_pill_4k_off">4K isklj.</string>
+    <string name="player_pill_4k_about">4K način zaslona, dodirnite za promjenu</string>
+    <string name="player_decoder_hardware">Hardver</string>
+    <string name="player_decoder_software">Softver</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekoder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Hardverski dekoder telefona ne prihvaća ovaj videozapis.</string>
+    <string name="player_info_software_no_hardware">Ovaj telefon nema hardverski dekoder za takav videozapis.</string>
+    <string name="player_info_shown">Prikazano u: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Crne trake odrezane, sama slika ima %1$d×%2$d</string>
+    <string name="player_info_bars_move">Crne trake: pojavljuju se i nestaju, pa se ništa ne reže</string>
+    <string name="player_info_panel">Zaslon: %s</string>
+    <string name="player_info_panel_full">Zaslon: %s, puna razlučivost</string>
+    <string name="player_info_panel_enough">Zaslon: %s, dovoljno za ovaj videozapis</string>
+    <string name="player_info_dropped">Preskočene slike: %d</string>
+    <string name="player_info_timing">Vrijeme slika: %+d ms</string>
+    <string name="player_info_timing_corrected">Vrijeme slika: %1$+d ms, zato se šalju %2$d ms ranije</string>
+    <string name="player_info_timing_silent">Vrijeme slika: ovaj telefon ne kaže</string>
+    <string name="player_info_timing_not_yet">Vrijeme slika: još nije izmjereno</string>
+    <string name="player_info_sound">Zvuk: %s</string>
+    <string name="player_info_output">Zvuk ide na: %1$s, %2$s</string>
+    <string name="player_settings">Postavke</string>
+    <string name="player_back">Natrag</string>
+    <string name="player_position">Mjesto u videozapisu</string>
+</resources>

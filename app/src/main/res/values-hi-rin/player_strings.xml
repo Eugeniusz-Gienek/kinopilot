@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">काली पट्टियाँ काटी गईं</string>
+    <string name="player_bubble_bars">काली पट्टियों के साथ</string>
+    <string name="player_bubble_whole">पूरी तस्वीर</string>
+    <string name="player_bubble_fills">स्क्रीन भरी हुई</string>
+    <string name="player_bubble_fills_lost">स्क्रीन भरी हुई, तस्वीर का %d%% कट गया</string>
+    <string name="player_no_picture">इस वीडियो की तस्वीर (%s) इस फ़ोन पर नहीं चल सकती।</string>
+    <string name="player_no_sound">इस वीडियो की आवाज़ (%s) इस फ़ोन पर नहीं चल सकती।</string>
+    <string name="player_unknown_kind">अनजान तरह का</string>
+    <string name="player_unknown">पता नहीं</string>
+    <string name="player_subtitles">सबटाइटल</string>
+    <string name="player_sound_track">ऑडियो ट्रैक</string>
+    <string name="player_sound_delay">आवाज़ की देरी</string>
+    <string name="player_speed">गति</string>
+    <string name="player_normal_speed">सामान्य</string>
+    <string name="player_cut_bars">काली पट्टियाँ काटें</string>
+    <string name="player_details">तकनीकी जानकारी</string>
+    <string name="player_on">चालू</string>
+    <string name="player_off">बंद</string>
+    <string name="player_none">कोई नहीं</string>
+    <string name="player_track_number">ट्रैक %d</string>
+    <string name="player_track_unplayable">%s (यह फ़ोन इसे नहीं चला सकता)</string>
+    <string name="player_delay_none">कोई देरी नहीं</string>
+    <string name="player_delay_none_inside">कोई देरी नहीं</string>
+    <string name="player_delay_for_this">सिर्फ़ %s के लिए</string>
+    <string name="player_delay_for_all">बंद: यह मान उन सभी Bluetooth डिवाइस के लिए है जिनका अपना मान नहीं है</string>
+    <string name="player_delay_about">अगर आवाज़ देर से आती है, तो बढ़ाएँ: तस्वीर आवाज़ का इंतज़ार करेगी। अगर आवाज़ पहले आती है, तो घटाएँ। असर तुरंत होता है, इसलिए किसी के बोलते समय आज़माएँ।</string>
+    <string name="player_delay_reset">रीसेट करें</string>
+    <string name="player_delay_full_size">4K के लिए शामिल: %s</string>
+    <string name="player_delay_full_size_none">4K के लिए शामिल: कुछ नहीं</string>
+    <string name="player_output_now">आवाज़ यहाँ जाती है: %s</string>
+    <string name="player_output_wired">तार वाले हेडफ़ोन</string>
+    <string name="player_output_phone">यह फ़ोन</string>
+    <string name="player_heat_stays">तापमान स्क्रीन पर बना रहेगा</string>
+    <string name="player_heat_goes">तापमान बटनों के साथ हट जाएगा</string>
+    <string name="player_heat_alert">यह %s पर है। इसे आराम दें: कुछ मिनट के लिए रोकें, चार्जर हटाएँ और इसे धूप से दूर रखें या कवर निकालें।</string>
+    <string name="player_heat_alert_title">फ़ोन बहुत गर्म है</string>
+    <string name="player_heat_software">यह वीडियो सॉफ़्टवेयर से डिकोड हो रहा है, और यह फ़ोन के लिए भारी काम है।</string>
+    <string name="player_heat_warning">फ़ोन गर्म हो रहा है: %s</string>
+    <string name="player_heat_dismiss">बंद करें</string>
+    <string name="player_heat_battery">बैटरी</string>
+    <string name="player_heat_hot">बहुत गर्म</string>
+    <string name="player_heat_warm">हल्का गर्म</string>
+    <string name="player_heat_fine">ठंडा</string>
+    <string name="player_pause">रोकें</string>
+    <string name="player_play">चलाएँ</string>
+    <string name="player_play_again">फिर से चलाएँ</string>
+    <string name="player_fill_screen">स्क्रीन भरें</string>
+    <string name="player_whole_picture">पूरी तस्वीर दिखाएँ</string>
+    <string name="player_turn_video">वीडियो घुमाएँ</string>
+    <string name="player_pill_4k_off">4K बंद</string>
+    <string name="player_pill_4k_about">4K स्क्रीन मोड, बदलने के लिए टैप करें</string>
+    <string name="player_decoder_hardware">हार्डवेयर</string>
+    <string name="player_decoder_software">सॉफ़्टवेयर</string>
+    <string name="player_info_video">वीडियो: %s</string>
+    <string name="player_info_decoder">डिकोडर: %1$s · %2$s</string>
+    <string name="player_info_software_refused">फ़ोन का हार्डवेयर डिकोडर इसे नहीं लेता।</string>
+    <string name="player_info_software_no_hardware">इस तरह के वीडियो के लिए इस फ़ोन में हार्डवेयर डिकोडर नहीं है।</string>
+    <string name="player_info_shown">दिखाया गया: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">काली पट्टियाँ काटी गईं, तस्वीर ख़ुद %1$d×%2$d है</string>
+    <string name="player_info_bars_move">काली पट्टियाँ: वे आती-जाती हैं, इसलिए कुछ नहीं काटा जाता</string>
+    <string name="player_info_panel">स्क्रीन: %s</string>
+    <string name="player_info_panel_full">स्क्रीन: %s, इसका पूरा रिज़ॉल्यूशन</string>
+    <string name="player_info_panel_enough">स्क्रीन: %s, इस वीडियो के लिए काफ़ी</string>
+    <string name="player_info_dropped">छोड़ी गई तस्वीरें: %d</string>
+    <string name="player_info_timing">तस्वीरों का समय: %+d ms</string>
+    <string name="player_info_timing_corrected">तस्वीरों का समय: %1$+d ms, इसलिए %2$d ms पहले भेजी गईं</string>
+    <string name="player_info_timing_silent">तस्वीरों का समय: यह फ़ोन नहीं बताता</string>
+    <string name="player_info_timing_not_yet">तस्वीरों का समय: अभी मापा नहीं गया</string>
+    <string name="player_info_sound">आवाज़: %s</string>
+    <string name="player_info_output">आवाज़ यहाँ जाती है: %1$s, %2$s</string>
+    <string name="player_settings">सेटिंग</string>
+    <string name="player_back">वापस</string>
+    <string name="player_position">वीडियो में जगह</string>
+</resources>

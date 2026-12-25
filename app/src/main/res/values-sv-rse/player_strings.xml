@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Svarta fält bortskurna</string>
+    <string name="player_bubble_bars">Med de svarta fälten</string>
+    <string name="player_bubble_whole">Hela bilden</string>
+    <string name="player_bubble_fills">Fyller skärmen</string>
+    <string name="player_bubble_fills_lost">Fyller skärmen, %d%% av bilden skärs bort</string>
+    <string name="player_no_picture">Videons bild (%s) kan inte spelas på den här telefonen.</string>
+    <string name="player_no_sound">Videons ljud (%s) kan inte spelas på den här telefonen.</string>
+    <string name="player_unknown_kind">av okänd sort</string>
+    <string name="player_unknown">okänt</string>
+    <string name="player_subtitles">Undertexter</string>
+    <string name="player_sound_track">Ljudspår</string>
+    <string name="player_sound_delay">Ljudfördröjning</string>
+    <string name="player_speed">Hastighet</string>
+    <string name="player_normal_speed">Normal</string>
+    <string name="player_cut_bars">Skär bort svarta fält</string>
+    <string name="player_details">Tekniska detaljer</string>
+    <string name="player_on">På</string>
+    <string name="player_off">Av</string>
+    <string name="player_none">Inga</string>
+    <string name="player_track_number">Spår %d</string>
+    <string name="player_track_unplayable">%s (telefonen kan inte spela det)</string>
+    <string name="player_delay_none">Ingen fördröjning</string>
+    <string name="player_delay_none_inside">ingen fördröjning</string>
+    <string name="player_delay_for_this">Bara för %s</string>
+    <string name="player_delay_for_all">Av: värdet gäller alla Bluetooth-enheter utan ett eget</string>
+    <string name="player_delay_about">Hör du allt för sent, gå uppåt: bilden väntar på ljudet. Hör du det för tidigt, gå nedåt. Det verkar direkt, så prova medan någon pratar.</string>
+    <string name="player_delay_reset">Återställ</string>
+    <string name="player_delay_full_size">Inräknat för 4K: %s</string>
+    <string name="player_delay_full_size_none">Inräknat för 4K: inget</string>
+    <string name="player_output_now">Ljudet går till: %s</string>
+    <string name="player_output_wired">hörlurar med sladd</string>
+    <string name="player_output_phone">den här telefonen</string>
+    <string name="player_heat_stays">Temperaturen stannar på skärmen</string>
+    <string name="player_heat_goes">Temperaturen försvinner med knapparna</string>
+    <string name="player_heat_alert">Den är %s. Låt den vila: pausa några minuter, dra ur laddaren och ta bort den från solen eller ur skalet.</string>
+    <string name="player_heat_alert_title">Telefonen är för het</string>
+    <string name="player_heat_software">Den här videon avkodas med programvara, och det är hårt arbete för telefonen.</string>
+    <string name="player_heat_warning">Telefonen blir varm: %s</string>
+    <string name="player_heat_dismiss">Stäng</string>
+    <string name="player_heat_battery">Batteri</string>
+    <string name="player_heat_hot">Het</string>
+    <string name="player_heat_warm">Varm</string>
+    <string name="player_heat_fine">Sval</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_play">Spela</string>
+    <string name="player_play_again">Spela igen</string>
+    <string name="player_fill_screen">Fyll skärmen</string>
+    <string name="player_whole_picture">Visa hela bilden</string>
+    <string name="player_turn_video">Vänd videon</string>
+    <string name="player_pill_4k_off">4K av</string>
+    <string name="player_pill_4k_about">4K-skärmläge, tryck för att växla</string>
+    <string name="player_decoder_hardware">Hårdvara</string>
+    <string name="player_decoder_software">Programvara</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Avkodare: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Telefonens hårdvaruavkodare tar inte emot den här.</string>
+    <string name="player_info_software_no_hardware">Telefonen har ingen hårdvaruavkodare för den här sortens video.</string>
+    <string name="player_info_shown">Visas i: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Svarta fält bortskurna, själva bilden är %1$d×%2$d</string>
+    <string name="player_info_bars_move">Svarta fält: de kommer och går, så inget skärs bort</string>
+    <string name="player_info_panel">Skärm: %s</string>
+    <string name="player_info_panel_full">Skärm: %s, full upplösning</string>
+    <string name="player_info_panel_enough">Skärm: %s, räcker för den här videon</string>
+    <string name="player_info_dropped">Överhoppade bilder: %d</string>
+    <string name="player_info_timing">Bildernas tidpunkt: %+d ms</string>
+    <string name="player_info_timing_corrected">Bildernas tidpunkt: %1$+d ms, skickas därför %2$d ms tidigare</string>
+    <string name="player_info_timing_silent">Bildernas tidpunkt: det säger inte telefonen</string>
+    <string name="player_info_timing_not_yet">Bildernas tidpunkt: inte uppmätt än</string>
+    <string name="player_info_sound">Ljud: %s</string>
+    <string name="player_info_output">Ljudet går till: %1$s, %2$s</string>
+    <string name="player_settings">Inställningar</string>
+    <string name="player_back">Tillbaka</string>
+    <string name="player_position">Plats i videon</string>
+</resources>

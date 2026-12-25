@@ -1,0 +1,392 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.xbmc.kore.player;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.app.UiAutomation;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.View;
+
+import androidx.media3.common.Player;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.xbmc.kore.R;
+import org.xbmc.kore.host.HostConnection;
+import org.xbmc.kore.host.HostInfo;
+import org.xbmc.kore.host.HostManager;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * The phone's player with real videos, from something that answers like Kodi's web server (.github/player). It leaves
+ * pictures of what it looked like. Run by .github/workflows/player.yml
+ */
+@RunWith(AndroidJUnit4.class)
+public class PlayerOnPhoneTest {
+    private static final String WIDE = "/videos/Band - Wide.mp4", TALL = "/videos/Band - Tall.mp4", SONG = "/music/Band - Song.mp3";
+    private static final int LONG_MS = 40_000;
+
+    private final Instrumentation phone = InstrumentationRegistry.getInstrumentation();
+    private final UiAutomation fingers = phone.getUiAutomation();
+    private final Context app = phone.getTargetContext();
+    private static int pictures;
+
+    @Before
+    public void aKodi() throws Exception {
+        onMain(() -> {
+            HostManager hosts = HostManager.getInstance(app);
+            if (hosts.getHostInfo() == null)
+                hosts.switchHost(hosts.addHost(new HostInfo("Kodi", "10.0.2.2", HostConnection.PROTOCOL_HTTP, 8080, 9090, null, null,
+                                                            false, 9777, false, false)));
+            return null;
+        });
+        shell("settings put system accelerometer_rotation 0");
+    }
+
+    @After
+    public void asItWas() throws Exception {
+        shell("wm size reset");
+        shell("wm density reset");
+        onMain(() -> {
+            for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED, Stage.STOPPED})
+                for (Activity a : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))) a.finish();
+            return null;
+        });
+        SystemClock.sleep(1000);
+    }
+
+    // ---- What it should do
+
+    @Test
+    public void aVideoUprightAndInFullScreen() throws Exception {
+        play(WIDE, TALL);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        assertFalse("music's buttons", onMain(() -> view().getUseController()));
+        assertEquals(View.VISIBLE, seen(R.id.over_controls));
+        SystemClock.sleep(1500);
+        take("upright");
+
+        press(R.id.over_settings);
+        SystemClock.sleep(800);
+        take("upright settings");
+        onMain(() -> { controls().sheet.close(); return null; });
+
+        press(R.id.over_full);
+        until("it lies", () -> lies() && it().picture.isThere());
+        SystemClock.sleep(1000);
+        onMain(() -> { controls().show(true); return null; });
+        take("full screen");
+        assertEquals(View.VISIBLE, seen(R.id.over_fill));
+        assertEquals(View.VISIBLE, seen(R.id.over_turn));
+
+        press(R.id.over_settings);
+        SystemClock.sleep(400);
+        take("settings on the side");
+        onMain(() -> { controls().sheet.details(); return null; });
+        take("details");
+        onMain(() -> { controls().sheet.close(); return null; });
+
+        // The clip has black bars of its own
+        until("the bars are cut off", () -> it().picture.bars.now().any());
+        onMain(() -> { controls().show(false); return null; });
+        SystemClock.sleep(1500);
+        take("without its black bars");
+
+        // Two fingers: out to fill the screen, on to a free zoom, and back with the button
+        pinch(300, 700);
+        assertEquals(Zoom.Step.FILLS, onMain(() -> it().picture.zoom.step()));
+        pinch(300, 800);
+        assertEquals(Zoom.Step.FREE, onMain(() -> it().picture.zoom.step()));
+        take("zoomed");
+        onMain(() -> { it().picture.go(Zoom.Step.WHOLE); return null; });
+
+        // A double tap on the right half, and holding
+        long at = onMain(() -> it().player().getCurrentPosition());
+        int[] size = size();
+        tap(size[0] * 0.8f, size[1] * 0.5f);
+        SystemClock.sleep(80);
+        tap(size[0] * 0.8f, size[1] * 0.5f);
+        until("it jumped ahead", () -> it().player().getCurrentPosition() > at + 10_000);
+        long down = touch(MotionEvent.ACTION_DOWN, 0, size[0] * 0.5f, size[1] * 0.5f);
+        until("twice as fast", () -> it().player().getPlaybackParameters().speed == 2);
+        touch(MotionEvent.ACTION_UP, down, size[0] * 0.5f, size[1] * 0.5f);
+        until("normal again", () -> it().player().getPlaybackParameters().speed == 1);
+
+        // The next one is a tall one: it stands
+        onMain(() -> { it().player().seekToNext(); return null; });
+        until("the tall one stands", () -> !lies() && it().picture.isThere() && !it().picture.isWide() && it().player().isPlaying());
+        SystemClock.sleep(1000);
+        onMain(() -> { controls().show(true); return null; });
+        take("a tall one");
+        press(R.id.over_full);
+        until("the details are back", () -> it().findViewById(R.id.player_details).isShown());
+        SystemClock.sleep(500);
+        take("a tall one with details");
+    }
+
+    @Test
+    public void leavingFullScreenStandsUp() throws Exception {
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        press(R.id.over_full);
+        until("it lies", this::lies);
+        SystemClock.sleep(800);
+        press(R.id.over_turn);
+        until("it stands in full screen", () -> !lies() && !it().findViewById(R.id.player_details).isShown());
+        SystemClock.sleep(800);
+        onMain(() -> { controls().show(true); return null; });
+        take("a wide one standing");
+        press(R.id.over_turn);
+        until("it lies again", this::lies);
+        press(R.id.over_full);
+        until("upright with details", () -> !lies() && it().findViewById(R.id.player_details).isShown());
+        assertTrue(onMain(() -> it().player().isPlaying()));
+    }
+
+    @Test
+    public void theSmallWindow() throws Exception {
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        PlayerActivity a = onMain(this::it);
+        press(R.id.over_full);
+        until("it lies", this::lies);
+        SystemClock.sleep(1000);
+        // Dragged down, as a finger does it
+        int[] size = size();
+        long down = touch(MotionEvent.ACTION_DOWN, 0, size[0] * 0.5f, size[1] * 0.3f);
+        for (int n = 1; n <= 10; n++) {
+            SystemClock.sleep(16);
+            touch(MotionEvent.ACTION_MOVE, down, size[0] * 0.5f, size[1] * (0.3f + n * 0.05f));
+        }
+        touch(MotionEvent.ACTION_UP, down, size[0] * 0.5f, size[1] * 0.8f);
+        until("the small window", a::isInPictureInPictureMode);
+        SystemClock.sleep(2000);
+        take("small window");
+        assertTrue("it plays on", onMain(() -> a.player().isPlaying()));
+        assertEquals(View.GONE, (int) onMain(() -> a.findViewById(R.id.player_over).getVisibility()));
+        app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        until("it's back", () -> !a.isInPictureInPictureMode() && a.findViewById(R.id.player_over).isShown());
+        SystemClock.sleep(1500);
+        onMain(() -> { controls().show(true); return null; });
+        take("back from the small window");
+        assertTrue(onMain(() -> a.player().isPlaying()));
+    }
+
+    /** As the screen's switch to 4K does it: twice as many pixels, and everything twice as big */
+    @Test
+    public void moreAndSmallerPixels() throws Exception {
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        press(R.id.over_full);
+        until("it lies", this::lies);
+        SystemClock.sleep(1000);
+        onMain(() -> { controls().show(true); return null; });
+        take("before more pixels");
+        int density = onMain(() -> it().getResources().getConfiguration().densityDpi);
+        Player before = onMain(() -> it().player());
+        int[] size = size();
+        shell("wm size " + Math.min(size[0], size[1]) * 2 + "x" + Math.max(size[0], size[1]) * 2);
+        shell("wm density " + density * 2);
+        until("made of more pixels", () -> it().getResources().getConfiguration().densityDpi == density * 2 && view().getWidth() >= size[0] * 2 * 0.9f);
+        SystemClock.sleep(600);
+        onMain(() -> { controls().show(true); return null; });
+        take("with more pixels");
+        assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
+        // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
+        until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
+    }
+
+    @Test
+    public void musicHasItsOwnButtons() throws Exception {
+        play(SONG, WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying());
+        SystemClock.sleep(1000);
+        assertTrue(onMain(() -> view().getUseController()));
+        assertFalse(onMain(() -> it().findViewById(R.id.player_over).isShown()));
+        take("music");
+        onMain(() -> { it().player().seekToNext(); return null; });
+        until("a video after it", () -> it().findViewById(R.id.player_over).isShown() && !view().getUseController() && it().picture.isThere());
+        assertEquals(View.GONE, seen(R.id.player_top_bar));
+        onMain(() -> { it().player().seekToPrevious(); it().player().seekToPreviousMediaItem(); return null; });
+        until("music again", () -> view().getUseController() && !it().findViewById(R.id.player_over).isShown());
+    }
+
+    // ---- Helpers
+
+    private void play(String... files) {
+        ArrayList<Bundle> list = new ArrayList<>();
+        for (String f : files) list.add(new PlayItem(f, f.replaceAll(".* - |\\.[^.]*$", ""), !f.endsWith(".mp3")).subtitle("Band").toBundle());
+        app.startActivity(new Intent(app, PlayerActivity.class).putParcelableArrayListExtra(PlayerActivity.EXTRA_ITEMS, list)
+                                  .putExtra(PlayerActivity.EXTRA_START, 0).putExtra(PlayerActivity.EXTRA_POSITION, 0L)
+                                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        until("the player's screen", () -> it() != null);
+    }
+
+    private PlayerActivity it() {
+        for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED})
+            for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))
+                if (a instanceof PlayerActivity) return (PlayerActivity) a;
+        return null;
+    }
+
+    private androidx.media3.ui.PlayerView view() {
+        return it().findViewById(R.id.player_view);
+    }
+
+    private VideoControls controls() {
+        return it().controls;
+    }
+
+    private boolean lies() {
+        return it().getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    private int seen(int id) throws Exception {
+        return onMain(() -> it().findViewById(id).getVisibility());
+    }
+
+    private void press(int id) throws Exception {
+        assertTrue(onMain(() -> {
+            controls().show(true);
+            return it().findViewById(id).performClick();
+        }));
+    }
+
+    private int[] size() throws Exception {
+        return onMain(() -> new int[]{view().getWidth(), view().getHeight()});
+    }
+
+    private void tap(float x, float y) {
+        touch(MotionEvent.ACTION_UP, touch(MotionEvent.ACTION_DOWN, 0, x, y), x, y);
+    }
+
+    private long touch(int action, long down, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        MotionEvent e = MotionEvent.obtain(down == 0 ? now : down, now, action, x, y, 0);
+        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        fingers.injectInputEvent(e, true);
+        return down == 0 ? now : down;
+    }
+
+    /** Two fingers next to each other, moving apart */
+    private void pinch(float from, float to) throws Exception {
+        int[] size = size();
+        long down = SystemClock.uptimeMillis();
+        int steps = 20;
+        for (int n = -2; n <= steps + 2; n++) {
+            float apart = from + (to - from) * Math.max(0, Math.min(steps, n)) / steps;
+            boolean two = n > -2 && n < steps + 2;
+            int action = n == -2 ? MotionEvent.ACTION_DOWN : n == -1 ? MotionEvent.ACTION_POINTER_DOWN | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT
+                         : n == steps + 1 ? MotionEvent.ACTION_POINTER_UP | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT
+                         : n == steps + 2 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+            MotionEvent.PointerProperties[] who = {new MotionEvent.PointerProperties(), new MotionEvent.PointerProperties()};
+            MotionEvent.PointerCoords[] where = {new MotionEvent.PointerCoords(), new MotionEvent.PointerCoords()};
+            for (int f = 0; f < 2; f++) {
+                who[f].id = f;
+                who[f].toolType = MotionEvent.TOOL_TYPE_FINGER;
+                where[f].x = size[0] / 2f + (f == 0 ? -apart : apart) / 2;
+                where[f].y = size[1] / 2f;
+                where[f].pressure = where[f].size = 1;
+            }
+            MotionEvent e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, two ? 2 : 1, who, where, 0, 0, 1, 1, 0, 0,
+                                               InputDevice.SOURCE_TOUCHSCREEN, 0);
+            fingers.injectInputEvent(e, true);
+            SystemClock.sleep(16);
+        }
+        SystemClock.sleep(400);
+    }
+
+    private <T> T onMain(Callable<T> what) throws Exception {
+        AtomicReference<T> is = new AtomicReference<>();
+        AtomicReference<Exception> failed = new AtomicReference<>();
+        phone.runOnMainSync(() -> {
+            try {
+                is.set(what.call());
+            } catch (Exception e) {
+                failed.set(e);
+            }
+        });
+        if (failed.get() != null) throw failed.get();
+        return is.get();
+    }
+
+    private void until(String what, Callable<Boolean> is) {
+        long end = SystemClock.uptimeMillis() + LONG_MS;
+        while (true) {
+            try {
+                if (onMain(is)) return;
+            } catch (Exception ignored) {
+                // Not there yet, or being made again
+            }
+            if (SystemClock.uptimeMillis() > end) {
+                take("NOT " + what);
+                throw new AssertionError("Not within " + LONG_MS / 1000 + " s: " + what);
+            }
+            SystemClock.sleep(100);
+        }
+    }
+
+    private void shell(String command) throws IOException {
+        ParcelFileDescriptor out = fingers.executeShellCommand(command);
+        try (FileInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(out)) {
+            while (in.read(new byte[1024]) >= 0) {
+                // Until it's done
+            }
+        }
+    }
+
+    private void take(String name) {
+        Bitmap all = fingers.takeScreenshot();
+        assertNotNull(all);
+        float by = 900f / Math.max(all.getWidth(), all.getHeight());
+        Bitmap b = Bitmap.createScaledBitmap(all, Math.round(all.getWidth() * by), Math.round(all.getHeight() * by), true);
+        File dir = new File(app.getExternalFilesDir(null), "pictures");
+        dir.mkdirs();
+        try (FileOutputStream o = new FileOutputStream(new File(dir, String.format("%02d %s.jpg", ++pictures, name)))) {
+            b.compress(Bitmap.CompressFormat.JPEG, 70, o);
+        } catch (IOException e) {
+            Log.e("PlayerOnPhoneTest", "no picture", e);
+        }
+    }
+}

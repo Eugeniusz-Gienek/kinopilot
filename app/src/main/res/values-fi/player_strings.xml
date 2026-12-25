@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Mustat palkit rajattu pois</string>
+    <string name="player_bubble_bars">Mustien palkkien kanssa</string>
+    <string name="player_bubble_whole">Koko kuva</string>
+    <string name="player_bubble_fills">Täyttää näytön</string>
+    <string name="player_bubble_fills_lost">Täyttää näytön, kuvasta leikkautuu %d%%</string>
+    <string name="player_no_picture">Tämän videon kuvaa (%s) ei voi toistaa tässä puhelimessa.</string>
+    <string name="player_no_sound">Tämän videon ääntä (%s) ei voi toistaa tässä puhelimessa.</string>
+    <string name="player_unknown_kind">tuntematonta lajia</string>
+    <string name="player_unknown">ei tiedossa</string>
+    <string name="player_subtitles">Tekstitykset</string>
+    <string name="player_sound_track">Ääniraita</string>
+    <string name="player_sound_delay">Äänen viive</string>
+    <string name="player_speed">Nopeus</string>
+    <string name="player_normal_speed">Tavallinen</string>
+    <string name="player_cut_bars">Rajaa mustat palkit pois</string>
+    <string name="player_details">Tekniset tiedot</string>
+    <string name="player_on">Päällä</string>
+    <string name="player_off">Pois</string>
+    <string name="player_none">Ei mitään</string>
+    <string name="player_track_number">Raita %d</string>
+    <string name="player_track_unplayable">%s (tämä puhelin ei voi toistaa sitä)</string>
+    <string name="player_delay_none">Ei viivettä</string>
+    <string name="player_delay_none_inside">ei viivettä</string>
+    <string name="player_delay_for_this">Vain: %s</string>
+    <string name="player_delay_for_all">Pois: arvo koskee kaikkia Bluetooth-laitteita, joilla ei ole omaa</string>
+    <string name="player_delay_about">Jos kuulet kaiken liian myöhään, nosta arvoa: kuva odottaa ääntä. Jos kuulet liian aikaisin, laske sitä. Se vaikuttaa heti, joten kokeile, kun joku puhuu.</string>
+    <string name="player_delay_reset">Nollaa</string>
+    <string name="player_delay_full_size">Mukana 4K:n vuoksi: %s</string>
+    <string name="player_delay_full_size_none">Mukana 4K:n vuoksi: ei mitään</string>
+    <string name="player_output_now">Ääni menee: %s</string>
+    <string name="player_output_wired">johdolliset kuulokkeet</string>
+    <string name="player_output_phone">tämä puhelin</string>
+    <string name="player_heat_stays">Lämpötila pysyy näytöllä</string>
+    <string name="player_heat_goes">Lämpötila katoaa painikkeiden mukana</string>
+    <string name="player_heat_alert">Lämpötila on %s. Anna sen levätä: keskeytä muutamaksi minuutiksi, irrota laturi ja ota puhelin pois auringosta tai kotelosta.</string>
+    <string name="player_heat_alert_title">Puhelin on liian kuuma</string>
+    <string name="player_heat_software">Tämä video puretaan ohjelmallisesti, ja se on puhelimelle raskasta työtä.</string>
+    <string name="player_heat_warning">Puhelin lämpenee: %s</string>
+    <string name="player_heat_dismiss">Sulje</string>
+    <string name="player_heat_battery">Akku</string>
+    <string name="player_heat_hot">Kuuma</string>
+    <string name="player_heat_warm">Lämmin</string>
+    <string name="player_heat_fine">Viileä</string>
+    <string name="player_pause">Keskeytä</string>
+    <string name="player_play">Toista</string>
+    <string name="player_play_again">Toista uudelleen</string>
+    <string name="player_fill_screen">Täytä näyttö</string>
+    <string name="player_whole_picture">Näytä koko kuva</string>
+    <string name="player_turn_video">Käännä video</string>
+    <string name="player_pill_4k_off">4K pois</string>
+    <string name="player_pill_4k_about">4K-näyttötila, vaihda napauttamalla</string>
+    <string name="player_decoder_hardware">Laitteisto</string>
+    <string name="player_decoder_software">Ohjelmisto</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Purkaja: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Puhelimen laitteistopurkaja ei hyväksy tätä videota.</string>
+    <string name="player_info_software_no_hardware">Tässä puhelimessa ei ole laitteistopurkajaa tällaiselle videolle.</string>
+    <string name="player_info_shown">Näytetään: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Mustat palkit rajattu pois, itse kuva on %1$d×%2$d</string>
+    <string name="player_info_bars_move">Mustat palkit: ne tulevat ja menevät, joten mitään ei rajata</string>
+    <string name="player_info_panel">Näyttö: %s</string>
+    <string name="player_info_panel_full">Näyttö: %s, täysi tarkkuus</string>
+    <string name="player_info_panel_enough">Näyttö: %s, riittää tälle videolle</string>
+    <string name="player_info_dropped">Ohitettuja kuvia: %d</string>
+    <string name="player_info_timing">Kuvien ajoitus: %+d ms</string>
+    <string name="player_info_timing_corrected">Kuvien ajoitus: %1$+d ms, siksi lähetetään %2$d ms aiemmin</string>
+    <string name="player_info_timing_silent">Kuvien ajoitus: puhelin ei kerro sitä</string>
+    <string name="player_info_timing_not_yet">Kuvien ajoitus: ei vielä mitattu</string>
+    <string name="player_info_sound">Ääni: %s</string>
+    <string name="player_info_output">Ääni menee: %1$s, %2$s</string>
+    <string name="player_settings">Asetukset</string>
+    <string name="player_back">Takaisin</string>
+    <string name="player_position">Kohta videossa</string>
+</resources>

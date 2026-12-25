@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Benzile negre au fost tăiate</string>
+    <string name="player_bubble_bars">Cu benzile negre</string>
+    <string name="player_bubble_whole">Toată imaginea</string>
+    <string name="player_bubble_fills">Umple ecranul</string>
+    <string name="player_bubble_fills_lost">Umple ecranul, %d%% din imagine e tăiat</string>
+    <string name="player_no_picture">Imaginea acestui videoclip (%s) nu poate fi redată pe acest telefon.</string>
+    <string name="player_no_sound">Sunetul acestui videoclip (%s) nu poate fi redat pe acest telefon.</string>
+    <string name="player_unknown_kind">de un fel necunoscut</string>
+    <string name="player_unknown">necunoscut</string>
+    <string name="player_subtitles">Subtitrări</string>
+    <string name="player_sound_track">Pistă audio</string>
+    <string name="player_sound_delay">Întârzierea sunetului</string>
+    <string name="player_speed">Viteză</string>
+    <string name="player_normal_speed">Normală</string>
+    <string name="player_cut_bars">Taie benzile negre</string>
+    <string name="player_details">Detalii tehnice</string>
+    <string name="player_on">Pornit</string>
+    <string name="player_off">Oprit</string>
+    <string name="player_none">Niciuna</string>
+    <string name="player_track_number">Pista %d</string>
+    <string name="player_track_unplayable">%s (acest telefon nu o poate reda)</string>
+    <string name="player_delay_none">Fără întârziere</string>
+    <string name="player_delay_none_inside">fără întârziere</string>
+    <string name="player_delay_for_this">Doar pentru %s</string>
+    <string name="player_delay_for_all">Oprit: valoarea e valabilă pentru toate dispozitivele Bluetooth fără una proprie</string>
+    <string name="player_delay_about">Dacă auzi totul prea târziu, mărește: imaginea așteaptă sunetul. Dacă auzi prea devreme, micșorează. Are efect imediat, așa că încearcă în timp ce vorbește cineva.</string>
+    <string name="player_delay_reset">Resetează</string>
+    <string name="player_delay_full_size">Inclus pentru 4K: %s</string>
+    <string name="player_delay_full_size_none">Inclus pentru 4K: nimic</string>
+    <string name="player_output_now">Sunetul merge la: %s</string>
+    <string name="player_output_wired">căști cu fir</string>
+    <string name="player_output_phone">acest telefon</string>
+    <string name="player_heat_stays">Temperatura rămâne pe ecran</string>
+    <string name="player_heat_goes">Temperatura dispare odată cu butoanele</string>
+    <string name="player_heat_alert">A ajuns la %s. Lasă-l să se odihnească: pune pauză câteva minute, scoate-l de la încărcat și ia-l din soare sau scoate-l din husă.</string>
+    <string name="player_heat_alert_title">Telefonul e prea fierbinte</string>
+    <string name="player_heat_software">Acest videoclip e decodat prin software, iar asta e muncă grea pentru telefon.</string>
+    <string name="player_heat_warning">Telefonul se încălzește: %s</string>
+    <string name="player_heat_dismiss">Închide</string>
+    <string name="player_heat_battery">Baterie</string>
+    <string name="player_heat_hot">Fierbinte</string>
+    <string name="player_heat_warm">Cald</string>
+    <string name="player_heat_fine">Rece</string>
+    <string name="player_pause">Pauză</string>
+    <string name="player_play">Redă</string>
+    <string name="player_play_again">Redă din nou</string>
+    <string name="player_fill_screen">Umple ecranul</string>
+    <string name="player_whole_picture">Arată toată imaginea</string>
+    <string name="player_turn_video">Rotește videoclipul</string>
+    <string name="player_pill_4k_off">4K oprit</string>
+    <string name="player_pill_4k_about">Mod de ecran 4K, atinge ca să comuți</string>
+    <string name="player_decoder_hardware">Hardware</string>
+    <string name="player_decoder_software">Software</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Decodor: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Decodorul hardware al telefonului nu îl acceptă pe acesta.</string>
+    <string name="player_info_software_no_hardware">Acest telefon nu are un decodor hardware pentru acest fel de videoclip.</string>
+    <string name="player_info_shown">Afișat la: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Benzile negre au fost tăiate, imaginea propriu-zisă are %1$d×%2$d</string>
+    <string name="player_info_bars_move">Benzi negre: apar și dispar, așa că nu se taie nimic</string>
+    <string name="player_info_panel">Ecran: %s</string>
+    <string name="player_info_panel_full">Ecran: %s, rezoluția lui completă</string>
+    <string name="player_info_panel_enough">Ecran: %s, destul pentru acest videoclip</string>
+    <string name="player_info_dropped">Imagini sărite: %d</string>
+    <string name="player_info_timing">Sincronizarea imaginilor: %+d ms</string>
+    <string name="player_info_timing_corrected">Sincronizarea imaginilor: %1$+d ms, de aceea trimise cu %2$d ms mai devreme</string>
+    <string name="player_info_timing_silent">Sincronizarea imaginilor: acest telefon nu spune</string>
+    <string name="player_info_timing_not_yet">Sincronizarea imaginilor: încă nemăsurată</string>
+    <string name="player_info_sound">Sunet: %s</string>
+    <string name="player_info_output">Sunetul merge la: %1$s, %2$s</string>
+    <string name="player_settings">Setări</string>
+    <string name="player_back">Înapoi</string>
+    <string name="player_position">Poziția în videoclip</string>
+</resources>

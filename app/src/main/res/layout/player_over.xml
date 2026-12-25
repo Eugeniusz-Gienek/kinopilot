@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- Over a video in the phone's player: its buttons, and what's said now and then. Made again when the screen switches
+     between its normal size and 4K -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <!-- Back is on the left and ahead on the right in every language, like the double taps -->
+    <FrameLayout
+        android:id="@+id/over_controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layoutDirection="ltr">
+
+        <LinearLayout
+            android:id="@+id/over_top"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="@drawable/player_top_shade"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/over_close"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_close"
+                android:src="@drawable/ic_round_close_24" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/over_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/over_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/over_heat"
+                style="@style/PlayerPill"
+                android:layout_marginEnd="4dp"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/over_pip"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_pip"
+                android:src="@drawable/ic_round_picture_in_picture_24"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/over_to_kodi"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_to_kodi"
+                android:src="@drawable/ic_round_tv_24"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/over_queue"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_queue"
+                android:src="@drawable/ic_round_queue_24"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/over_middle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/over_previous"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_previous"
+                android:src="@drawable/ic_round_skip_previous_24"
+                android:background="@drawable/player_round_button" />
+
+            <ImageButton
+                android:id="@+id/over_back"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_skip_back"
+                android:src="@drawable/player_ic_back_10"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/player_round_button" />
+
+            <ImageButton
+                android:id="@+id/over_play"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/player_round_button"
+                android:contentDescription="@string/player_play"
+                android:padding="14dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_round_play_arrow_24" />
+
+            <ImageButton
+                android:id="@+id/over_ahead"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_skip_ahead"
+                android:src="@drawable/player_ic_ahead_30"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/player_round_button" />
+
+            <ImageButton
+                android:id="@+id/over_next"
+                style="@style/PlayerButton"
+                android:contentDescription="@string/player_next"
+                android:src="@drawable/ic_round_skip_next_24"
+                android:background="@drawable/player_round_button" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/over_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/player_bottom_shade"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/over_time"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="4dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    app:autoSizeMaxTextSize="14sp"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeTextType="uniform" />
+
+                <TextView
+                    android:id="@+id/over_4k"
+                    style="@style/PlayerPill"
+                    android:contentDescription="@string/player_pill_4k_about"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/over_decoder"
+                    style="@style/PlayerPill"
+                    android:layout_marginEnd="4dp"
+                    android:visibility="gone" />
+
+                <ImageButton
+                    android:id="@+id/over_fill"
+                    style="@style/PlayerButton"
+                    android:contentDescription="@string/player_fill_screen"
+                    android:src="@drawable/player_ic_fill" />
+
+                <ImageButton
+                    android:id="@+id/over_turn"
+                    style="@style/PlayerButton"
+                    android:contentDescription="@string/player_turn_video"
+                    android:src="@drawable/player_ic_turn" />
+
+                <ImageButton
+                    android:id="@+id/over_subtitles"
+                    style="@style/PlayerButton"
+                    android:contentDescription="@string/player_subtitles"
+                    android:src="@drawable/ic_round_subtitles_24" />
+
+                <ImageButton
+                    android:id="@+id/over_settings"
+                    style="@style/PlayerButton"
+                    android:contentDescription="@string/player_settings"
+                    android:src="@drawable/ic_round_settings_24" />
+
+                <ImageButton
+                    android:id="@+id/over_full"
+                    style="@style/PlayerButton"
+                    android:contentDescription="@string/player_full_screen"
+                    android:src="@drawable/ic_round_fullscreen_24" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/over_bar"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:contentDescription="@string/player_position"
+                android:progressBackgroundTint="#66FFFFFF"
+                android:progressTint="?attr/colorPrimary"
+                android:secondaryProgressTint="#99FFFFFF"
+                android:thumbTint="?attr/colorPrimary" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Stays when the buttons go, if somebody wants that -->
+    <TextView
+        android:id="@+id/over_heat_pinned"
+        style="@style/PlayerPill"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/player_bubble"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/over_busy"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@android:color/white"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/over_bubble"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="56dp"
+        android:layout_marginEnd="32dp"
+        android:alpha="0"
+        android:background="@drawable/player_bubble"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- A part of the video can't be played -->
+    <LinearLayout
+        android:id="@+id/over_banner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/player_box"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/over_banner_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:maxWidth="440dp"
+            android:textColor="@color/player_text"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/over_banner_elsewhere"
+                style="@style/PlayerTextAction"
+                android:text="@string/player_open_elsewhere" />
+
+            <TextView
+                android:id="@+id/over_banner_close"
+                style="@style/PlayerTextAction"
+                android:text="@string/player_close" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- The phone is too hot -->
+    <LinearLayout
+        android:id="@+id/over_alert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/player_box_danger"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:text="@string/player_heat_alert_title"
+            android:textColor="@color/player_danger"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/over_alert_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="12dp"
+            android:maxWidth="440dp"
+            android:textColor="@color/player_text"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/over_alert_pause"
+                style="@style/PlayerTextAction"
+                android:text="@string/player_pause" />
+
+            <TextView
+                android:id="@+id/over_alert_dismiss"
+                style="@style/PlayerTextAction"
+                android:text="@string/player_heat_dismiss" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Settings, tracks, details: on the side while the video has the whole screen (else they come from below) -->
+    <include
+        android:id="@+id/over_sheet"
+        layout="@layout/player_sheet"
+        android:layout_width="360dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|bottom"
+        android:layout_margin="12dp"
+        android:visibility="gone" />
+</merge>

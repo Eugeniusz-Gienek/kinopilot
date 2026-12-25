@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Zwarte balken afgesneden</string>
+    <string name="player_bubble_bars">Met de zwarte balken</string>
+    <string name="player_bubble_whole">Het hele beeld</string>
+    <string name="player_bubble_fills">Vult het scherm</string>
+    <string name="player_bubble_fills_lost">Vult het scherm, %d%% van het beeld valt weg</string>
+    <string name="player_no_picture">Het beeld van deze video (%s) kan op deze telefoon niet worden afgespeeld.</string>
+    <string name="player_no_sound">Het geluid van deze video (%s) kan op deze telefoon niet worden afgespeeld.</string>
+    <string name="player_unknown_kind">van een onbekend soort</string>
+    <string name="player_unknown">onbekend</string>
+    <string name="player_subtitles">Ondertitels</string>
+    <string name="player_sound_track">Geluidsspoor</string>
+    <string name="player_sound_delay">Geluidsvertraging</string>
+    <string name="player_speed">Snelheid</string>
+    <string name="player_normal_speed">Normaal</string>
+    <string name="player_cut_bars">Zwarte balken afsnijden</string>
+    <string name="player_details">Technische details</string>
+    <string name="player_on">Aan</string>
+    <string name="player_off">Uit</string>
+    <string name="player_none">Geen</string>
+    <string name="player_track_number">Spoor %d</string>
+    <string name="player_track_unplayable">%s (kan deze telefoon niet afspelen)</string>
+    <string name="player_delay_none">Geen vertraging</string>
+    <string name="player_delay_none_inside">geen vertraging</string>
+    <string name="player_delay_for_this">Alleen voor %s</string>
+    <string name="player_delay_for_all">Uit: de waarde geldt voor alle Bluetooth-apparaten zonder eigen waarde</string>
+    <string name="player_delay_about">Hoor je alles te laat, ga dan omhoog: het beeld wacht op het geluid. Hoor je het te vroeg, ga dan omlaag. Het werkt meteen, dus probeer het terwijl iemand praat.</string>
+    <string name="player_delay_reset">Resetten</string>
+    <string name="player_delay_full_size">Inbegrepen voor 4K: %s</string>
+    <string name="player_delay_full_size_none">Inbegrepen voor 4K: niets</string>
+    <string name="player_output_now">Geluid gaat naar: %s</string>
+    <string name="player_output_wired">koptelefoon met kabel</string>
+    <string name="player_output_phone">deze telefoon</string>
+    <string name="player_heat_stays">De temperatuur blijft in beeld</string>
+    <string name="player_heat_goes">De temperatuur verdwijnt met de knoppen</string>
+    <string name="player_heat_alert">Hij is %s. Gun hem rust: pauzeer een paar minuten, haal hem van de lader en uit de zon of uit zijn hoesje.</string>
+    <string name="player_heat_alert_title">De telefoon is te heet</string>
+    <string name="player_heat_software">Deze video wordt met software gedecodeerd, en dat is zwaar werk voor de telefoon.</string>
+    <string name="player_heat_warning">De telefoon wordt warm: %s</string>
+    <string name="player_heat_dismiss">Sluiten</string>
+    <string name="player_heat_battery">Batterij</string>
+    <string name="player_heat_hot">Heet</string>
+    <string name="player_heat_warm">Warm</string>
+    <string name="player_heat_fine">Koel</string>
+    <string name="player_pause">Pauzeren</string>
+    <string name="player_play">Afspelen</string>
+    <string name="player_play_again">Opnieuw afspelen</string>
+    <string name="player_fill_screen">Scherm vullen</string>
+    <string name="player_whole_picture">Hele beeld tonen</string>
+    <string name="player_turn_video">Video draaien</string>
+    <string name="player_pill_4k_off">4K uit</string>
+    <string name="player_pill_4k_about">4K-schermstand, tik om te wisselen</string>
+    <string name="player_decoder_hardware">Hardware</string>
+    <string name="player_decoder_software">Software</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Decoder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">De hardwaredecoder van de telefoon neemt deze niet aan.</string>
+    <string name="player_info_software_no_hardware">Deze telefoon heeft geen hardwaredecoder voor dit soort video.</string>
+    <string name="player_info_shown">Getoond op: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Zwarte balken afgesneden, het beeld zelf is %1$d×%2$d</string>
+    <string name="player_info_bars_move">Zwarte balken: ze komen en gaan, dus wordt er niets afgesneden</string>
+    <string name="player_info_panel">Scherm: %s</string>
+    <string name="player_info_panel_full">Scherm: %s, de volledige resolutie</string>
+    <string name="player_info_panel_enough">Scherm: %s, genoeg voor deze video</string>
+    <string name="player_info_dropped">Overgeslagen beelden: %d</string>
+    <string name="player_info_timing">Timing van beelden: %+d ms</string>
+    <string name="player_info_timing_corrected">Timing van beelden: %1$+d ms, daarom %2$d ms eerder verstuurd</string>
+    <string name="player_info_timing_silent">Timing van beelden: dat zegt deze telefoon niet</string>
+    <string name="player_info_timing_not_yet">Timing van beelden: nog niet gemeten</string>
+    <string name="player_info_sound">Geluid: %s</string>
+    <string name="player_info_output">Geluid gaat naar: %1$s, %2$s</string>
+    <string name="player_settings">Instellingen</string>
+    <string name="player_back">Terug</string>
+    <string name="player_position">Plek in de video</string>
+</resources>

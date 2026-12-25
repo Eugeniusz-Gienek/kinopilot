@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Juodos juostos nukirptos</string>
+    <string name="player_bubble_bars">Su juodomis juostomis</string>
+    <string name="player_bubble_whole">Visas vaizdas</string>
+    <string name="player_bubble_fills">Užpildo ekraną</string>
+    <string name="player_bubble_fills_lost">Užpildo ekraną, nukerpama %d%% vaizdo</string>
+    <string name="player_no_picture">Šio vaizdo įrašo vaizdo (%s) šiame telefone rodyti negalima.</string>
+    <string name="player_no_sound">Šio vaizdo įrašo garso (%s) šiame telefone leisti negalima.</string>
+    <string name="player_unknown_kind">nežinomos rūšies</string>
+    <string name="player_unknown">nežinoma</string>
+    <string name="player_subtitles">Subtitrai</string>
+    <string name="player_sound_track">Garso takelis</string>
+    <string name="player_sound_delay">Garso vėlinimas</string>
+    <string name="player_speed">Greitis</string>
+    <string name="player_normal_speed">Įprastas</string>
+    <string name="player_cut_bars">Nukirpti juodas juostas</string>
+    <string name="player_details">Techninė informacija</string>
+    <string name="player_on">Įjungta</string>
+    <string name="player_off">Išjungta</string>
+    <string name="player_none">Nėra</string>
+    <string name="player_track_number">Takelis %d</string>
+    <string name="player_track_unplayable">%s (šis telefonas negali jo leisti)</string>
+    <string name="player_delay_none">Be vėlinimo</string>
+    <string name="player_delay_none_inside">be vėlinimo</string>
+    <string name="player_delay_for_this">Tik: %s</string>
+    <string name="player_delay_for_all">Išjungta: reikšmė galioja visiems Bluetooth įrenginiams, neturintiems savos</string>
+    <string name="player_delay_about">Jei viską girdite per vėlai, didinkite: vaizdas palauks garso. Jei per anksti, mažinkite. Veikia iškart, todėl bandykite, kol kas nors kalba.</string>
+    <string name="player_delay_reset">Atstatyti</string>
+    <string name="player_delay_full_size">Įskaičiuota dėl 4K: %s</string>
+    <string name="player_delay_full_size_none">Įskaičiuota dėl 4K: nieko</string>
+    <string name="player_output_now">Garsas eina į: %s</string>
+    <string name="player_output_wired">laidinės ausinės</string>
+    <string name="player_output_phone">šis telefonas</string>
+    <string name="player_heat_stays">Temperatūra lieka ekrane</string>
+    <string name="player_heat_goes">Temperatūra dingsta kartu su mygtukais</string>
+    <string name="player_heat_alert">Jau %s. Leiskite jam pailsėti: kelioms minutėms pristabdykite, atjunkite įkroviklį ir patraukite nuo saulės arba išimkite iš dėklo.</string>
+    <string name="player_heat_alert_title">Telefonas per karštas</string>
+    <string name="player_heat_software">Šis vaizdo įrašas dekoduojamas programiškai, o telefonui tai sunkus darbas.</string>
+    <string name="player_heat_warning">Telefonas šyla: %s</string>
+    <string name="player_heat_dismiss">Užverti</string>
+    <string name="player_heat_battery">Baterija</string>
+    <string name="player_heat_hot">Karštas</string>
+    <string name="player_heat_warm">Šiltas</string>
+    <string name="player_heat_fine">Vėsus</string>
+    <string name="player_pause">Pristabdyti</string>
+    <string name="player_play">Leisti</string>
+    <string name="player_play_again">Leisti dar kartą</string>
+    <string name="player_fill_screen">Užpildyti ekraną</string>
+    <string name="player_whole_picture">Rodyti visą vaizdą</string>
+    <string name="player_turn_video">Pasukti vaizdo įrašą</string>
+    <string name="player_pill_4k_off">4K išj.</string>
+    <string name="player_pill_4k_about">4K ekrano režimas, palieskite, kad perjungtumėte</string>
+    <string name="player_decoder_hardware">Aparatinis</string>
+    <string name="player_decoder_software">Programinis</string>
+    <string name="player_info_video">Vaizdas: %s</string>
+    <string name="player_info_decoder">Dekoderis: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Telefono aparatinis dekoderis šio nepriima.</string>
+    <string name="player_info_software_no_hardware">Šis telefonas neturi aparatinio dekoderio tokiam vaizdo įrašui.</string>
+    <string name="player_info_shown">Rodoma: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Juodos juostos nukirptos, pats vaizdas yra %1$d×%2$d</string>
+    <string name="player_info_bars_move">Juodos juostos: jos atsiranda ir dingsta, todėl niekas nenukerpama</string>
+    <string name="player_info_panel">Ekranas: %s</string>
+    <string name="player_info_panel_full">Ekranas: %s, visa raiška</string>
+    <string name="player_info_panel_enough">Ekranas: %s, šiam vaizdo įrašui pakanka</string>
+    <string name="player_info_dropped">Praleista kadrų: %d</string>
+    <string name="player_info_timing">Kadrų laikas: %+d ms</string>
+    <string name="player_info_timing_corrected">Kadrų laikas: %1$+d ms, todėl siunčiami %2$d ms anksčiau</string>
+    <string name="player_info_timing_silent">Kadrų laikas: šis telefonas nesako</string>
+    <string name="player_info_timing_not_yet">Kadrų laikas: dar neišmatuota</string>
+    <string name="player_info_sound">Garsas: %s</string>
+    <string name="player_info_output">Garsas eina į: %1$s, %2$s</string>
+    <string name="player_settings">Nustatymai</string>
+    <string name="player_back">Atgal</string>
+    <string name="player_position">Vieta vaizdo įraše</string>
+</resources>

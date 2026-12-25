@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Čierne pruhy orezané</string>
+    <string name="player_bubble_bars">S čiernymi pruhmi</string>
+    <string name="player_bubble_whole">Celý obraz</string>
+    <string name="player_bubble_fills">Vypĺňa obrazovku</string>
+    <string name="player_bubble_fills_lost">Vypĺňa obrazovku, odrezané %d%% obrazu</string>
+    <string name="player_no_picture">Obraz tohto videa (%s) tento telefón neprehrá.</string>
+    <string name="player_no_sound">Zvuk tohto videa (%s) tento telefón neprehrá.</string>
+    <string name="player_unknown_kind">neznámeho druhu</string>
+    <string name="player_unknown">neznáme</string>
+    <string name="player_subtitles">Titulky</string>
+    <string name="player_sound_track">Zvuková stopa</string>
+    <string name="player_sound_delay">Oneskorenie zvuku</string>
+    <string name="player_speed">Rýchlosť</string>
+    <string name="player_normal_speed">Bežná</string>
+    <string name="player_cut_bars">Orezať čierne pruhy</string>
+    <string name="player_details">Technické podrobnosti</string>
+    <string name="player_on">Zapnuté</string>
+    <string name="player_off">Vypnuté</string>
+    <string name="player_none">Žiadne</string>
+    <string name="player_track_number">Stopa %d</string>
+    <string name="player_track_unplayable">%s (tento telefón ju neprehrá)</string>
+    <string name="player_delay_none">Bez oneskorenia</string>
+    <string name="player_delay_none_inside">bez oneskorenia</string>
+    <string name="player_delay_for_this">Len pre: %s</string>
+    <string name="player_delay_for_all">Vypnuté: hodnota platí pre všetky zariadenia Bluetooth bez vlastnej</string>
+    <string name="player_delay_about">Ak všetko počujete neskoro, hodnotu zvýšte: obraz počká na zvuk. Ak všetko počujete priskoro, znížte ju. Pôsobí to hneď, takže to skúšajte, keď niekto hovorí.</string>
+    <string name="player_delay_reset">Vynulovať</string>
+    <string name="player_delay_full_size">Započítané pre 4K: %s</string>
+    <string name="player_delay_full_size_none">Započítané pre 4K: nič</string>
+    <string name="player_output_now">Zvuk ide do: %s</string>
+    <string name="player_output_wired">slúchadlá s káblom</string>
+    <string name="player_output_phone">tento telefón</string>
+    <string name="player_heat_stays">Teplota zostane na obrazovke</string>
+    <string name="player_heat_goes">Teplota zmizne spolu s tlačidlami</string>
+    <string name="player_heat_alert">Má %s. Doprajte mu oddych: na pár minút pozastavte, odpojte nabíjačku a vezmite ho zo slnka alebo z obalu.</string>
+    <string name="player_heat_alert_title">Telefón je príliš horúci</string>
+    <string name="player_heat_software">Toto video sa dekóduje softvérovo, a to je pre telefón ťažká práca.</string>
+    <string name="player_heat_warning">Telefón sa zahrieva: %s</string>
+    <string name="player_heat_dismiss">Zavrieť</string>
+    <string name="player_heat_battery">Batéria</string>
+    <string name="player_heat_hot">Horúci</string>
+    <string name="player_heat_warm">Teplý</string>
+    <string name="player_heat_fine">Chladný</string>
+    <string name="player_pause">Pozastaviť</string>
+    <string name="player_play">Prehrať</string>
+    <string name="player_play_again">Prehrať znova</string>
+    <string name="player_fill_screen">Vyplniť obrazovku</string>
+    <string name="player_whole_picture">Ukázať celý obraz</string>
+    <string name="player_turn_video">Otočiť video</string>
+    <string name="player_pill_4k_off">4K vyp.</string>
+    <string name="player_pill_4k_about">Režim obrazovky 4K, klepnutím prepnete</string>
+    <string name="player_decoder_hardware">Hardvér</string>
+    <string name="player_decoder_software">Softvér</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekodér: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Hardvérový dekodér telefónu toto video neprijíma.</string>
+    <string name="player_info_software_no_hardware">Tento telefón nemá pre také video hardvérový dekodér.</string>
+    <string name="player_info_shown">Zobrazené v: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Čierne pruhy orezané, samotný obraz má %1$d×%2$d</string>
+    <string name="player_info_bars_move">Čierne pruhy: objavujú sa a miznú, preto sa nič neorezáva</string>
+    <string name="player_info_panel">Obrazovka: %s</string>
+    <string name="player_info_panel_full">Obrazovka: %s, plné rozlíšenie</string>
+    <string name="player_info_panel_enough">Obrazovka: %s, pre toto video stačí</string>
+    <string name="player_info_dropped">Vynechané snímky: %d</string>
+    <string name="player_info_timing">Časovanie snímok: %+d ms</string>
+    <string name="player_info_timing_corrected">Časovanie snímok: %1$+d ms, preto odosielané o %2$d ms skôr</string>
+    <string name="player_info_timing_silent">Časovanie snímok: tento telefón to nehovorí</string>
+    <string name="player_info_timing_not_yet">Časovanie snímok: zatiaľ nezmerané</string>
+    <string name="player_info_sound">Zvuk: %s</string>
+    <string name="player_info_output">Zvuk ide do: %1$s, %2$s</string>
+    <string name="player_settings">Nastavenia</string>
+    <string name="player_back">Späť</string>
+    <string name="player_position">Miesto vo videu</string>
+</resources>

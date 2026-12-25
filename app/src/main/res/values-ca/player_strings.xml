@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Franges negres retallades</string>
+    <string name="player_bubble_bars">Amb les franges negres</string>
+    <string name="player_bubble_whole">Tota la imatge</string>
+    <string name="player_bubble_fills">Omple la pantalla</string>
+    <string name="player_bubble_fills_lost">Omple la pantalla, es retalla un %d%% de la imatge</string>
+    <string name="player_no_picture">La imatge d\'aquest vídeo (%s) no es pot reproduir en aquest telèfon.</string>
+    <string name="player_no_sound">El so d\'aquest vídeo (%s) no es pot reproduir en aquest telèfon.</string>
+    <string name="player_unknown_kind">d\'una mena desconeguda</string>
+    <string name="player_unknown">desconegut</string>
+    <string name="player_subtitles">Subtítols</string>
+    <string name="player_sound_track">Pista de so</string>
+    <string name="player_sound_delay">Retard del so</string>
+    <string name="player_speed">Velocitat</string>
+    <string name="player_normal_speed">Normal</string>
+    <string name="player_cut_bars">Retalla les franges negres</string>
+    <string name="player_details">Detalls tècnics</string>
+    <string name="player_on">Activat</string>
+    <string name="player_off">Desactivat</string>
+    <string name="player_none">Cap</string>
+    <string name="player_track_number">Pista %d</string>
+    <string name="player_track_unplayable">%s (aquest telèfon no la pot reproduir)</string>
+    <string name="player_delay_none">Sense retard</string>
+    <string name="player_delay_none_inside">sense retard</string>
+    <string name="player_delay_for_this">Només per a %s</string>
+    <string name="player_delay_for_all">Desactivat: el valor val per a tots els dispositius Bluetooth sense un de propi</string>
+    <string name="player_delay_about">Si ho sents tot massa tard, apuja: la imatge espera el so. Si ho sents massa aviat, abaixa. Funciona de seguida, o sigui que prova-ho mentre algú parla.</string>
+    <string name="player_delay_reset">Restableix</string>
+    <string name="player_delay_full_size">Inclòs per al 4K: %s</string>
+    <string name="player_delay_full_size_none">Inclòs per al 4K: res</string>
+    <string name="player_output_now">El so va a: %s</string>
+    <string name="player_output_wired">auriculars amb cable</string>
+    <string name="player_output_phone">aquest telèfon</string>
+    <string name="player_heat_stays">La temperatura es queda a la pantalla</string>
+    <string name="player_heat_goes">La temperatura se\'n va amb els botons</string>
+    <string name="player_heat_alert">És a %s. Dona-li un respir: fes una pausa d\'uns minuts, desendolla\'l i treu-lo del sol o de la funda.</string>
+    <string name="player_heat_alert_title">El telèfon està massa calent</string>
+    <string name="player_heat_software">Aquest vídeo es descodifica per programari, i això és molta feina per al telèfon.</string>
+    <string name="player_heat_warning">El telèfon s\'escalfa: %s</string>
+    <string name="player_heat_dismiss">Tanca</string>
+    <string name="player_heat_battery">Bateria</string>
+    <string name="player_heat_hot">Calent</string>
+    <string name="player_heat_warm">Tebi</string>
+    <string name="player_heat_fine">Fresc</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_play">Reprodueix</string>
+    <string name="player_play_again">Torna a reproduir</string>
+    <string name="player_fill_screen">Omple la pantalla</string>
+    <string name="player_whole_picture">Mostra tota la imatge</string>
+    <string name="player_turn_video">Gira el vídeo</string>
+    <string name="player_pill_4k_off">4K no</string>
+    <string name="player_pill_4k_about">Mode de pantalla 4K, toca per canviar-lo</string>
+    <string name="player_decoder_hardware">Maquinari</string>
+    <string name="player_decoder_software">Programari</string>
+    <string name="player_info_video">Vídeo: %s</string>
+    <string name="player_info_decoder">Descodificador: %1$s · %2$s</string>
+    <string name="player_info_software_refused">El descodificador de maquinari del telèfon no accepta aquest.</string>
+    <string name="player_info_software_no_hardware">Aquest telèfon no té descodificador de maquinari per a aquesta mena de vídeo.</string>
+    <string name="player_info_shown">Mostrat a: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Franges negres retallades, la imatge en si té %1$d×%2$d</string>
+    <string name="player_info_bars_move">Franges negres: van i venen, per això no es retalla res</string>
+    <string name="player_info_panel">Pantalla: %s</string>
+    <string name="player_info_panel_full">Pantalla: %s, la seva resolució completa</string>
+    <string name="player_info_panel_enough">Pantalla: %s, prou per a aquest vídeo</string>
+    <string name="player_info_dropped">Imatges saltades: %d</string>
+    <string name="player_info_timing">Moment de les imatges: %+d ms</string>
+    <string name="player_info_timing_corrected">Moment de les imatges: %1$+d ms, per això s\'envien %2$d ms abans</string>
+    <string name="player_info_timing_silent">Moment de les imatges: aquest telèfon no ho diu</string>
+    <string name="player_info_timing_not_yet">Moment de les imatges: encara no mesurat</string>
+    <string name="player_info_sound">So: %s</string>
+    <string name="player_info_output">El so va a: %1$s, %2$s</string>
+    <string name="player_settings">Configuració</string>
+    <string name="player_back">Enrere</string>
+    <string name="player_position">Posició al vídeo</string>
+</resources>

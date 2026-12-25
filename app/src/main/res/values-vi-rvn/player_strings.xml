@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Đã cắt dải đen</string>
+    <string name="player_bubble_bars">Kèm dải đen</string>
+    <string name="player_bubble_whole">Toàn bộ hình</string>
+    <string name="player_bubble_fills">Lấp đầy màn hình</string>
+    <string name="player_bubble_fills_lost">Lấp đầy màn hình, %d%% hình bị cắt</string>
+    <string name="player_no_picture">Không phát được hình của video này (%s) trên điện thoại này.</string>
+    <string name="player_no_sound">Không phát được âm thanh của video này (%s) trên điện thoại này.</string>
+    <string name="player_unknown_kind">loại không rõ</string>
+    <string name="player_unknown">không rõ</string>
+    <string name="player_subtitles">Phụ đề</string>
+    <string name="player_sound_track">Bản âm thanh</string>
+    <string name="player_sound_delay">Độ trễ âm thanh</string>
+    <string name="player_speed">Tốc độ</string>
+    <string name="player_normal_speed">Bình thường</string>
+    <string name="player_cut_bars">Cắt dải đen</string>
+    <string name="player_details">Chi tiết kỹ thuật</string>
+    <string name="player_on">Bật</string>
+    <string name="player_off">Tắt</string>
+    <string name="player_none">Không có</string>
+    <string name="player_track_number">Bản %d</string>
+    <string name="player_track_unplayable">%s (điện thoại này không phát được)</string>
+    <string name="player_delay_none">Không trễ</string>
+    <string name="player_delay_none_inside">không trễ</string>
+    <string name="player_delay_for_this">Chỉ cho %s</string>
+    <string name="player_delay_for_all">Tắt: giá trị này dùng cho mọi thiết bị Bluetooth không có giá trị riêng</string>
+    <string name="player_delay_about">Nếu nghe tiếng quá muộn, hãy tăng lên: hình sẽ chờ tiếng. Nếu nghe quá sớm, hãy giảm xuống. Có hiệu lực ngay, nên hãy thử khi có người đang nói.</string>
+    <string name="player_delay_reset">Đặt lại</string>
+    <string name="player_delay_full_size">Đã tính cho 4K: %s</string>
+    <string name="player_delay_full_size_none">Đã tính cho 4K: không có</string>
+    <string name="player_output_now">Âm thanh ra: %s</string>
+    <string name="player_output_wired">tai nghe có dây</string>
+    <string name="player_output_phone">điện thoại này</string>
+    <string name="player_heat_stays">Nhiệt độ luôn hiện trên màn hình</string>
+    <string name="player_heat_goes">Nhiệt độ ẩn cùng các nút</string>
+    <string name="player_heat_alert">Máy đang ở %s. Hãy cho máy nghỉ: tạm dừng vài phút, rút sạc và để tránh nắng hoặc tháo ốp lưng.</string>
+    <string name="player_heat_alert_title">Điện thoại quá nóng</string>
+    <string name="player_heat_software">Video này được giải mã bằng phần mềm, và đó là việc nặng với điện thoại.</string>
+    <string name="player_heat_warning">Điện thoại đang nóng lên: %s</string>
+    <string name="player_heat_dismiss">Đóng</string>
+    <string name="player_heat_battery">Pin</string>
+    <string name="player_heat_hot">Nóng</string>
+    <string name="player_heat_warm">Ấm</string>
+    <string name="player_heat_fine">Mát</string>
+    <string name="player_pause">Tạm dừng</string>
+    <string name="player_play">Phát</string>
+    <string name="player_play_again">Phát lại</string>
+    <string name="player_fill_screen">Lấp đầy màn hình</string>
+    <string name="player_whole_picture">Hiện toàn bộ hình</string>
+    <string name="player_turn_video">Xoay video</string>
+    <string name="player_pill_4k_off">4K tắt</string>
+    <string name="player_pill_4k_about">Chế độ màn hình 4K, chạm để chuyển</string>
+    <string name="player_decoder_hardware">Phần cứng</string>
+    <string name="player_decoder_software">Phần mềm</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Bộ giải mã: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Bộ giải mã phần cứng của điện thoại không nhận video này.</string>
+    <string name="player_info_software_no_hardware">Điện thoại này không có bộ giải mã phần cứng cho loại video này.</string>
+    <string name="player_info_shown">Hiển thị ở: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Đã cắt dải đen, bản thân hình là %1$d×%2$d</string>
+    <string name="player_info_bars_move">Dải đen: lúc có lúc không nên không cắt gì</string>
+    <string name="player_info_panel">Màn hình: %s</string>
+    <string name="player_info_panel_full">Màn hình: %s, độ phân giải đầy đủ</string>
+    <string name="player_info_panel_enough">Màn hình: %s, đủ cho video này</string>
+    <string name="player_info_dropped">Số hình bị bỏ qua: %d</string>
+    <string name="player_info_timing">Thời điểm hình: %+d ms</string>
+    <string name="player_info_timing_corrected">Thời điểm hình: %1$+d ms, nên gửi sớm hơn %2$d ms</string>
+    <string name="player_info_timing_silent">Thời điểm hình: điện thoại này không cho biết</string>
+    <string name="player_info_timing_not_yet">Thời điểm hình: chưa đo</string>
+    <string name="player_info_sound">Âm thanh: %s</string>
+    <string name="player_info_output">Âm thanh ra: %1$s, %2$s</string>
+    <string name="player_settings">Cài đặt</string>
+    <string name="player_back">Quay lại</string>
+    <string name="player_position">Vị trí trong video</string>
+</resources>

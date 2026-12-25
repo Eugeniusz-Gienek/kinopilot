@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Svarte felt skåret bort</string>
+    <string name="player_bubble_bars">Med de svarte feltene</string>
+    <string name="player_bubble_whole">Hele bildet</string>
+    <string name="player_bubble_fills">Fyller skjermen</string>
+    <string name="player_bubble_fills_lost">Fyller skjermen, %d%% av bildet kuttes</string>
+    <string name="player_no_picture">Bildet i videoen (%s) kan ikke spilles på denne telefonen.</string>
+    <string name="player_no_sound">Lyden i videoen (%s) kan ikke spilles på denne telefonen.</string>
+    <string name="player_unknown_kind">av ukjent type</string>
+    <string name="player_unknown">ukjent</string>
+    <string name="player_subtitles">Undertekster</string>
+    <string name="player_sound_track">Lydspor</string>
+    <string name="player_sound_delay">Lydforsinkelse</string>
+    <string name="player_speed">Hastighet</string>
+    <string name="player_normal_speed">Normal</string>
+    <string name="player_cut_bars">Skjær bort svarte felt</string>
+    <string name="player_details">Tekniske detaljer</string>
+    <string name="player_on">På</string>
+    <string name="player_off">Av</string>
+    <string name="player_none">Ingen</string>
+    <string name="player_track_number">Spor %d</string>
+    <string name="player_track_unplayable">%s (det kan ikke telefonen spille)</string>
+    <string name="player_delay_none">Ingen forsinkelse</string>
+    <string name="player_delay_none_inside">ingen forsinkelse</string>
+    <string name="player_delay_for_this">Bare for %s</string>
+    <string name="player_delay_for_all">Av: verdien gjelder alle Bluetooth-enheter uten sin egen</string>
+    <string name="player_delay_about">Hører du alt for sent, gå opp: bildet venter på lyden. Hører du det for tidlig, gå ned. Det virker med en gang, så prøv mens noen snakker.</string>
+    <string name="player_delay_reset">Nullstill</string>
+    <string name="player_delay_full_size">Medregnet for 4K: %s</string>
+    <string name="player_delay_full_size_none">Medregnet for 4K: ingenting</string>
+    <string name="player_output_now">Lyden går til: %s</string>
+    <string name="player_output_wired">hodetelefoner med ledning</string>
+    <string name="player_output_phone">denne telefonen</string>
+    <string name="player_heat_stays">Temperaturen blir på skjermen</string>
+    <string name="player_heat_goes">Temperaturen forsvinner med knappene</string>
+    <string name="player_heat_alert">Den er på %s. Gi den en pause: stans videoen noen minutter, koble fra laderen, og ta den vekk fra solen eller ut av dekselet.</string>
+    <string name="player_heat_alert_title">Telefonen er for varm</string>
+    <string name="player_heat_software">Denne videoen dekodes med programvare, og det er hardt arbeid for telefonen.</string>
+    <string name="player_heat_warning">Telefonen blir varm: %s</string>
+    <string name="player_heat_dismiss">Lukk</string>
+    <string name="player_heat_battery">Batteri</string>
+    <string name="player_heat_hot">Varm</string>
+    <string name="player_heat_warm">Lun</string>
+    <string name="player_heat_fine">Kjølig</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Spill</string>
+    <string name="player_play_again">Spill igjen</string>
+    <string name="player_fill_screen">Fyll skjermen</string>
+    <string name="player_whole_picture">Vis hele bildet</string>
+    <string name="player_turn_video">Snu videoen</string>
+    <string name="player_pill_4k_off">4K av</string>
+    <string name="player_pill_4k_about">4K-skjermmodus, trykk for å bytte</string>
+    <string name="player_decoder_hardware">Maskinvare</string>
+    <string name="player_decoder_software">Programvare</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekoder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Telefonens maskinvaredekoder tar ikke denne.</string>
+    <string name="player_info_software_no_hardware">Telefonen har ingen maskinvaredekoder for denne typen video.</string>
+    <string name="player_info_shown">Vist i: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Svarte felt skåret bort, selve bildet er %1$d×%2$d</string>
+    <string name="player_info_bars_move">Svarte felt: de kommer og går, så ingenting skjæres bort</string>
+    <string name="player_info_panel">Skjerm: %s</string>
+    <string name="player_info_panel_full">Skjerm: %s, full oppløsning</string>
+    <string name="player_info_panel_enough">Skjerm: %s, nok for denne videoen</string>
+    <string name="player_info_dropped">Bilder hoppet over: %d</string>
+    <string name="player_info_timing">Tidspunkt for bildene: %+d ms</string>
+    <string name="player_info_timing_corrected">Tidspunkt for bildene: %1$+d ms, derfor sendt %2$d ms tidligere</string>
+    <string name="player_info_timing_silent">Tidspunkt for bildene: det sier ikke telefonen</string>
+    <string name="player_info_timing_not_yet">Tidspunkt for bildene: ikke målt ennå</string>
+    <string name="player_info_sound">Lyd: %s</string>
+    <string name="player_info_output">Lyden går til: %1$s, %2$s</string>
+    <string name="player_settings">Innstillinger</string>
+    <string name="player_back">Tilbake</string>
+    <string name="player_position">Sted i videoen</string>
+</resources>

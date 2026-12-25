@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Mustad ribad ära lõigatud</string>
+    <string name="player_bubble_bars">Koos mustade ribadega</string>
+    <string name="player_bubble_whole">Kogu pilt</string>
+    <string name="player_bubble_fills">Täidab ekraani</string>
+    <string name="player_bubble_fills_lost">Täidab ekraani, %d%% pildist lõigatakse ära</string>
+    <string name="player_no_picture">Selle video pilti (%s) ei saa selles telefonis esitada.</string>
+    <string name="player_no_sound">Selle video heli (%s) ei saa selles telefonis esitada.</string>
+    <string name="player_unknown_kind">tundmatut liiki</string>
+    <string name="player_unknown">teadmata</string>
+    <string name="player_subtitles">Subtiitrid</string>
+    <string name="player_sound_track">Heliriba</string>
+    <string name="player_sound_delay">Heli viivitus</string>
+    <string name="player_speed">Kiirus</string>
+    <string name="player_normal_speed">Tavaline</string>
+    <string name="player_cut_bars">Lõika mustad ribad ära</string>
+    <string name="player_details">Tehnilised üksikasjad</string>
+    <string name="player_on">Sees</string>
+    <string name="player_off">Väljas</string>
+    <string name="player_none">Puudub</string>
+    <string name="player_track_number">Rada %d</string>
+    <string name="player_track_unplayable">%s (see telefon ei saa seda esitada)</string>
+    <string name="player_delay_none">Viivitust pole</string>
+    <string name="player_delay_none_inside">viivitust pole</string>
+    <string name="player_delay_for_this">Ainult: %s</string>
+    <string name="player_delay_for_all">Väljas: väärtus kehtib kõigile Bluetooth-seadmetele, millel pole oma</string>
+    <string name="player_delay_about">Kui kuuled kõike liiga hilja, suurenda: pilt ootab heli. Kui kuuled liiga vara, vähenda. See mõjub kohe, nii et proovi siis, kui keegi räägib.</string>
+    <string name="player_delay_reset">Lähtesta</string>
+    <string name="player_delay_full_size">4K jaoks arvestatud: %s</string>
+    <string name="player_delay_full_size_none">4K jaoks arvestatud: ei midagi</string>
+    <string name="player_output_now">Heli läheb: %s</string>
+    <string name="player_output_wired">juhtmega kõrvaklapid</string>
+    <string name="player_output_phone">see telefon</string>
+    <string name="player_heat_stays">Temperatuur jääb ekraanile</string>
+    <string name="player_heat_goes">Temperatuur kaob koos nuppudega</string>
+    <string name="player_heat_alert">See on %s. Anna sellele puhkust: peata mõneks minutiks, võta laadijast ja vii päikese käest ära või võta ümbrisest välja.</string>
+    <string name="player_heat_alert_title">Telefon on liiga kuum</string>
+    <string name="player_heat_software">Seda videot dekodeeritakse tarkvaraga ja see on telefonile raske töö.</string>
+    <string name="player_heat_warning">Telefon soojeneb: %s</string>
+    <string name="player_heat_dismiss">Sulge</string>
+    <string name="player_heat_battery">Aku</string>
+    <string name="player_heat_hot">Kuum</string>
+    <string name="player_heat_warm">Soe</string>
+    <string name="player_heat_fine">Jahe</string>
+    <string name="player_pause">Peata</string>
+    <string name="player_play">Esita</string>
+    <string name="player_play_again">Esita uuesti</string>
+    <string name="player_fill_screen">Täida ekraan</string>
+    <string name="player_whole_picture">Näita kogu pilti</string>
+    <string name="player_turn_video">Pööra videot</string>
+    <string name="player_pill_4k_off">4K väljas</string>
+    <string name="player_pill_4k_about">4K ekraanirežiim, vahetamiseks puuduta</string>
+    <string name="player_decoder_hardware">Riistvara</string>
+    <string name="player_decoder_software">Tarkvara</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekooder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Telefoni riistvaradekooder ei võta seda vastu.</string>
+    <string name="player_info_software_no_hardware">Selles telefonis pole sellise video jaoks riistvaradekoodrit.</string>
+    <string name="player_info_shown">Näidatakse: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Mustad ribad ära lõigatud, pilt ise on %1$d×%2$d</string>
+    <string name="player_info_bars_move">Mustad ribad: need tulevad ja lähevad, seega ei lõigata midagi</string>
+    <string name="player_info_panel">Ekraan: %s</string>
+    <string name="player_info_panel_full">Ekraan: %s, täielik eraldusvõime</string>
+    <string name="player_info_panel_enough">Ekraan: %s, selle video jaoks piisav</string>
+    <string name="player_info_dropped">Vahele jäetud pilte: %d</string>
+    <string name="player_info_timing">Piltide ajastus: %+d ms</string>
+    <string name="player_info_timing_corrected">Piltide ajastus: %1$+d ms, seepärast saadetakse %2$d ms varem</string>
+    <string name="player_info_timing_silent">Piltide ajastus: seda telefon ei ütle</string>
+    <string name="player_info_timing_not_yet">Piltide ajastus: pole veel mõõdetud</string>
+    <string name="player_info_sound">Heli: %s</string>
+    <string name="player_info_output">Heli läheb: %1$s, %2$s</string>
+    <string name="player_settings">Seaded</string>
+    <string name="player_back">Tagasi</string>
+    <string name="player_position">Koht videos</string>
+</resources>

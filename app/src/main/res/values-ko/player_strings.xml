@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">검은 띠를 잘라냈습니다</string>
+    <string name="player_bubble_bars">검은 띠 포함</string>
+    <string name="player_bubble_whole">전체 영상</string>
+    <string name="player_bubble_fills">화면을 채움</string>
+    <string name="player_bubble_fills_lost">화면을 채움, 영상의 %d%%가 잘림</string>
+    <string name="player_no_picture">이 동영상의 영상(%s)은 이 휴대전화에서 재생할 수 없습니다.</string>
+    <string name="player_no_sound">이 동영상의 소리(%s)는 이 휴대전화에서 재생할 수 없습니다.</string>
+    <string name="player_unknown_kind">알 수 없는 종류</string>
+    <string name="player_unknown">알 수 없음</string>
+    <string name="player_subtitles">자막</string>
+    <string name="player_sound_track">오디오 트랙</string>
+    <string name="player_sound_delay">소리 지연</string>
+    <string name="player_speed">속도</string>
+    <string name="player_normal_speed">보통</string>
+    <string name="player_cut_bars">검은 띠 잘라내기</string>
+    <string name="player_details">기술 세부정보</string>
+    <string name="player_on">켜짐</string>
+    <string name="player_off">꺼짐</string>
+    <string name="player_none">없음</string>
+    <string name="player_track_number">트랙 %d</string>
+    <string name="player_track_unplayable">%s(이 휴대전화에서 재생 불가)</string>
+    <string name="player_delay_none">지연 없음</string>
+    <string name="player_delay_none_inside">지연 없음</string>
+    <string name="player_delay_for_this">%s에만</string>
+    <string name="player_delay_for_all">꺼짐: 자체 값이 없는 모든 Bluetooth 기기에 이 값을 사용합니다</string>
+    <string name="player_delay_about">소리가 늦게 들리면 값을 올리세요. 영상이 소리를 기다립니다. 소리가 일찍 들리면 내리세요. 바로 적용되니 누군가 말하는 동안 시험해 보세요.</string>
+    <string name="player_delay_reset">초기화</string>
+    <string name="player_delay_full_size">4K용으로 포함됨: %s</string>
+    <string name="player_delay_full_size_none">4K용으로 포함됨: 없음</string>
+    <string name="player_output_now">소리 출력: %s</string>
+    <string name="player_output_wired">유선 헤드폰</string>
+    <string name="player_output_phone">이 휴대전화</string>
+    <string name="player_heat_stays">온도가 화면에 계속 표시됩니다</string>
+    <string name="player_heat_goes">온도가 버튼과 함께 사라집니다</string>
+    <string name="player_heat_alert">현재 %s입니다. 잠시 쉬게 하세요. 몇 분간 일시중지하고, 충전기를 뽑고, 햇빛을 피하거나 케이스를 벗기세요.</string>
+    <string name="player_heat_alert_title">휴대전화가 너무 뜨겁습니다</string>
+    <string name="player_heat_software">이 동영상은 소프트웨어로 디코딩되어 휴대전화에 부담이 큽니다.</string>
+    <string name="player_heat_warning">휴대전화가 따뜻해지고 있습니다: %s</string>
+    <string name="player_heat_dismiss">닫기</string>
+    <string name="player_heat_battery">배터리</string>
+    <string name="player_heat_hot">뜨거움</string>
+    <string name="player_heat_warm">따뜻함</string>
+    <string name="player_heat_fine">시원함</string>
+    <string name="player_pause">일시중지</string>
+    <string name="player_play">재생</string>
+    <string name="player_play_again">다시 재생</string>
+    <string name="player_fill_screen">화면 채우기</string>
+    <string name="player_whole_picture">전체 영상 보기</string>
+    <string name="player_turn_video">동영상 돌리기</string>
+    <string name="player_pill_4k_off">4K 꺼짐</string>
+    <string name="player_pill_4k_about">4K 화면 모드, 전환하려면 탭하세요</string>
+    <string name="player_decoder_hardware">하드웨어</string>
+    <string name="player_decoder_software">소프트웨어</string>
+    <string name="player_info_video">영상: %s</string>
+    <string name="player_info_decoder">디코더: %1$s · %2$s</string>
+    <string name="player_info_software_refused">휴대전화의 하드웨어 디코더가 이 동영상을 받아들이지 않습니다.</string>
+    <string name="player_info_software_no_hardware">이 휴대전화에는 이런 종류의 동영상을 위한 하드웨어 디코더가 없습니다.</string>
+    <string name="player_info_shown">표시 크기: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">검은 띠를 잘라냈습니다. 화면 자체는 %1$d×%2$d</string>
+    <string name="player_info_bars_move">검은 띠: 나타났다 사라지므로 자르지 않습니다</string>
+    <string name="player_info_panel">화면: %s</string>
+    <string name="player_info_panel_full">화면: %s, 전체 해상도</string>
+    <string name="player_info_panel_enough">화면: %s, 이 동영상에 충분함</string>
+    <string name="player_info_dropped">건너뛴 화면: %d</string>
+    <string name="player_info_timing">화면 타이밍: %+d ms</string>
+    <string name="player_info_timing_corrected">화면 타이밍: %1$+d ms, 그래서 %2$d ms 일찍 보냄</string>
+    <string name="player_info_timing_silent">화면 타이밍: 이 휴대전화는 알려주지 않음</string>
+    <string name="player_info_timing_not_yet">화면 타이밍: 아직 측정하지 않음</string>
+    <string name="player_info_sound">소리: %s</string>
+    <string name="player_info_output">소리 출력: %1$s, %2$s</string>
+    <string name="player_settings">설정</string>
+    <string name="player_back">뒤로</string>
+    <string name="player_position">동영상 위치</string>
+</resources>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Οι μαύρες λωρίδες κόπηκαν</string>
+    <string name="player_bubble_bars">Με τις μαύρες λωρίδες</string>
+    <string name="player_bubble_whole">Όλη η εικόνα</string>
+    <string name="player_bubble_fills">Γεμίζει την οθόνη</string>
+    <string name="player_bubble_fills_lost">Γεμίζει την οθόνη, κόβεται το %d%% της εικόνας</string>
+    <string name="player_no_picture">Η εικόνα αυτού του βίντεο (%s) δεν παίζει σε αυτό το τηλέφωνο.</string>
+    <string name="player_no_sound">Ο ήχος αυτού του βίντεο (%s) δεν παίζει σε αυτό το τηλέφωνο.</string>
+    <string name="player_unknown_kind">άγνωστου είδους</string>
+    <string name="player_unknown">άγνωστο</string>
+    <string name="player_subtitles">Υπότιτλοι</string>
+    <string name="player_sound_track">Κομμάτι ήχου</string>
+    <string name="player_sound_delay">Καθυστέρηση ήχου</string>
+    <string name="player_speed">Ταχύτητα</string>
+    <string name="player_normal_speed">Κανονική</string>
+    <string name="player_cut_bars">Αποκοπή μαύρων λωρίδων</string>
+    <string name="player_details">Τεχνικές λεπτομέρειες</string>
+    <string name="player_on">Ναι</string>
+    <string name="player_off">Όχι</string>
+    <string name="player_none">Κανένα</string>
+    <string name="player_track_number">Κομμάτι %d</string>
+    <string name="player_track_unplayable">%s (αυτό το τηλέφωνο δεν μπορεί να το παίξει)</string>
+    <string name="player_delay_none">Χωρίς καθυστέρηση</string>
+    <string name="player_delay_none_inside">χωρίς καθυστέρηση</string>
+    <string name="player_delay_for_this">Μόνο για %s</string>
+    <string name="player_delay_for_all">Όχι: η τιμή ισχύει για όλες τις συσκευές Bluetooth χωρίς δική τους</string>
+    <string name="player_delay_about">Αν τα ακούς όλα αργά, αύξησε: η εικόνα περιμένει τον ήχο. Αν τα ακούς νωρίς, μείωσε. Ισχύει αμέσως, οπότε δοκίμασε όσο κάποιος μιλά.</string>
+    <string name="player_delay_reset">Μηδενισμός</string>
+    <string name="player_delay_full_size">Περιλαμβάνεται για 4K: %s</string>
+    <string name="player_delay_full_size_none">Περιλαμβάνεται για 4K: τίποτα</string>
+    <string name="player_output_now">Ο ήχος πηγαίνει σε: %s</string>
+    <string name="player_output_wired">ακουστικά με καλώδιο</string>
+    <string name="player_output_phone">αυτό το τηλέφωνο</string>
+    <string name="player_heat_stays">Η θερμοκρασία μένει στην οθόνη</string>
+    <string name="player_heat_goes">Η θερμοκρασία φεύγει μαζί με τα κουμπιά</string>
+    <string name="player_heat_alert">Έφτασε τους %s. Άσε το να ξεκουραστεί: κάνε παύση για λίγα λεπτά, βγάλ\' το από τη φόρτιση, από τον ήλιο ή από τη θήκη του.</string>
+    <string name="player_heat_alert_title">Το τηλέφωνο είναι πολύ ζεστό</string>
+    <string name="player_heat_software">Αυτό το βίντεο αποκωδικοποιείται με λογισμικό, και αυτό είναι βαριά δουλειά για το τηλέφωνο.</string>
+    <string name="player_heat_warning">Το τηλέφωνο ζεσταίνεται: %s</string>
+    <string name="player_heat_dismiss">Κλείσιμο</string>
+    <string name="player_heat_battery">Μπαταρία</string>
+    <string name="player_heat_hot">Καυτό</string>
+    <string name="player_heat_warm">Χλιαρό</string>
+    <string name="player_heat_fine">Δροσερό</string>
+    <string name="player_pause">Παύση</string>
+    <string name="player_play">Αναπαραγωγή</string>
+    <string name="player_play_again">Αναπαραγωγή ξανά</string>
+    <string name="player_fill_screen">Γέμισμα οθόνης</string>
+    <string name="player_whole_picture">Εμφάνιση όλης της εικόνας</string>
+    <string name="player_turn_video">Γύρισμα του βίντεο</string>
+    <string name="player_pill_4k_off">4K όχι</string>
+    <string name="player_pill_4k_about">Λειτουργία οθόνης 4K, πάτησε για εναλλαγή</string>
+    <string name="player_decoder_hardware">Υλικό</string>
+    <string name="player_decoder_software">Λογισμικό</string>
+    <string name="player_info_video">Βίντεο: %s</string>
+    <string name="player_info_decoder">Αποκωδικοποιητής: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Ο αποκωδικοποιητής υλικού του τηλεφώνου δεν το δέχεται.</string>
+    <string name="player_info_software_no_hardware">Αυτό το τηλέφωνο δεν έχει αποκωδικοποιητή υλικού για τέτοιο βίντεο.</string>
+    <string name="player_info_shown">Εμφανίζεται σε: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Οι μαύρες λωρίδες κόπηκαν, η ίδια η εικόνα είναι %1$d×%2$d</string>
+    <string name="player_info_bars_move">Μαύρες λωρίδες: έρχονται και φεύγουν, γι\' αυτό δεν κόβεται τίποτα</string>
+    <string name="player_info_panel">Οθόνη: %s</string>
+    <string name="player_info_panel_full">Οθόνη: %s, η πλήρης ανάλυσή της</string>
+    <string name="player_info_panel_enough">Οθόνη: %s, αρκετή για αυτό το βίντεο</string>
+    <string name="player_info_dropped">Εικόνες που παραλείφθηκαν: %d</string>
+    <string name="player_info_timing">Χρονισμός εικόνων: %+d ms</string>
+    <string name="player_info_timing_corrected">Χρονισμός εικόνων: %1$+d ms, γι\' αυτό στέλνονται %2$d ms νωρίτερα</string>
+    <string name="player_info_timing_silent">Χρονισμός εικόνων: το τηλέφωνο δεν το λέει</string>
+    <string name="player_info_timing_not_yet">Χρονισμός εικόνων: δεν μετρήθηκε ακόμα</string>
+    <string name="player_info_sound">Ήχος: %s</string>
+    <string name="player_info_output">Ο ήχος πηγαίνει σε: %1$s, %2$s</string>
+    <string name="player_settings">Ρυθμίσεις</string>
+    <string name="player_back">Πίσω</string>
+    <string name="player_position">Θέση στο βίντεο</string>
+</resources>

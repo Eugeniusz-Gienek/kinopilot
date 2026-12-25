@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Bandes noires coupées</string>
+    <string name="player_bubble_bars">Avec les bandes noires</string>
+    <string name="player_bubble_whole">Toute l\'image</string>
+    <string name="player_bubble_fills">Remplit l\'écran</string>
+    <string name="player_bubble_fills_lost">Remplit l\'écran, %d%% de l\'image est coupé</string>
+    <string name="player_no_picture">L\'image de cette vidéo (%s) ne peut pas être lue sur ce téléphone.</string>
+    <string name="player_no_sound">Le son de cette vidéo (%s) ne peut pas être lu sur ce téléphone.</string>
+    <string name="player_unknown_kind">d\'un type inconnu</string>
+    <string name="player_unknown">inconnu</string>
+    <string name="player_subtitles">Sous-titres</string>
+    <string name="player_sound_track">Piste audio</string>
+    <string name="player_sound_delay">Décalage du son</string>
+    <string name="player_speed">Vitesse</string>
+    <string name="player_normal_speed">Normale</string>
+    <string name="player_cut_bars">Couper les bandes noires</string>
+    <string name="player_details">Détails techniques</string>
+    <string name="player_on">Activé</string>
+    <string name="player_off">Désactivé</string>
+    <string name="player_none">Aucun</string>
+    <string name="player_track_number">Piste %d</string>
+    <string name="player_track_unplayable">%s (ce téléphone ne peut pas la lire)</string>
+    <string name="player_delay_none">Aucun décalage</string>
+    <string name="player_delay_none_inside">aucun décalage</string>
+    <string name="player_delay_for_this">Seulement pour %s</string>
+    <string name="player_delay_for_all">Désactivé : la valeur sert à tous les appareils Bluetooth qui n\'ont pas la leur</string>
+    <string name="player_delay_about">Si le son arrive trop tard, augmentez : l\'image attend le son. S\'il arrive trop tôt, diminuez. L\'effet est immédiat, alors essayez pendant que quelqu\'un parle.</string>
+    <string name="player_delay_reset">Réinitialiser</string>
+    <string name="player_delay_full_size">Inclus pour la 4K : %s</string>
+    <string name="player_delay_full_size_none">Inclus pour la 4K : rien</string>
+    <string name="player_output_now">Le son va vers : %s</string>
+    <string name="player_output_wired">des écouteurs filaires</string>
+    <string name="player_output_phone">ce téléphone</string>
+    <string name="player_heat_stays">La température reste à l\'écran</string>
+    <string name="player_heat_goes">La température disparaît avec les boutons</string>
+    <string name="player_heat_alert">Il est à %s. Laissez-le souffler : mettez en pause quelques minutes, débranchez-le, éloignez-le du soleil ou sortez-le de sa coque.</string>
+    <string name="player_heat_alert_title">Le téléphone est trop chaud</string>
+    <string name="player_heat_software">Cette vidéo est décodée par logiciel, et c\'est un gros effort pour le téléphone.</string>
+    <string name="player_heat_warning">Le téléphone chauffe : %s</string>
+    <string name="player_heat_dismiss">Fermer</string>
+    <string name="player_heat_battery">Batterie</string>
+    <string name="player_heat_hot">Chaud</string>
+    <string name="player_heat_warm">Tiède</string>
+    <string name="player_heat_fine">Frais</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Lire</string>
+    <string name="player_play_again">Relire</string>
+    <string name="player_fill_screen">Remplir l\'écran</string>
+    <string name="player_whole_picture">Montrer toute l\'image</string>
+    <string name="player_turn_video">Tourner la vidéo</string>
+    <string name="player_pill_4k_off">4K désact.</string>
+    <string name="player_pill_4k_about">Mode d\'écran 4K, touchez pour basculer</string>
+    <string name="player_decoder_hardware">Matériel</string>
+    <string name="player_decoder_software">Logiciel</string>
+    <string name="player_info_video">Vidéo : %s</string>
+    <string name="player_info_decoder">Décodeur : %1$s · %2$s</string>
+    <string name="player_info_software_refused">Le décodeur matériel du téléphone n\'accepte pas celle-ci.</string>
+    <string name="player_info_software_no_hardware">Ce téléphone n\'a pas de décodeur matériel pour ce type de vidéo.</string>
+    <string name="player_info_shown">Affichée en : %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Bandes noires coupées, l\'image elle-même fait %1$d×%2$d</string>
+    <string name="player_info_bars_move">Bandes noires : elles vont et viennent, donc rien n\'est coupé</string>
+    <string name="player_info_panel">Écran : %s</string>
+    <string name="player_info_panel_full">Écran : %s, sa pleine résolution</string>
+    <string name="player_info_panel_enough">Écran : %s, assez pour cette vidéo</string>
+    <string name="player_info_dropped">Images sautées : %d</string>
+    <string name="player_info_timing">Moment des images : %+d ms</string>
+    <string name="player_info_timing_corrected">Moment des images : %1$+d ms, donc envoyées %2$d ms plus tôt</string>
+    <string name="player_info_timing_silent">Moment des images : ce téléphone ne le dit pas</string>
+    <string name="player_info_timing_not_yet">Moment des images : pas encore mesuré</string>
+    <string name="player_info_sound">Son : %s</string>
+    <string name="player_info_output">Le son va vers : %1$s, %2$s</string>
+    <string name="player_settings">Réglages</string>
+    <string name="player_back">Retour</string>
+    <string name="player_position">Position dans la vidéo</string>
+</resources>

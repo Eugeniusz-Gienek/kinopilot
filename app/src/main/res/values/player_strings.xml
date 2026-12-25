@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Black bars cut off</string>
+    <string name="player_bubble_bars">With the black bars</string>
+    <string name="player_bubble_whole">The whole picture</string>
+    <string name="player_bubble_fills">Fills the screen</string>
+    <string name="player_bubble_fills_lost">Fills the screen, %d%% of the picture is cut off</string>
+    <string name="player_bubble_zoom" translatable="false">%.1f×</string>
+    <string name="player_bubble_fast" translatable="false">2×</string>
+    <string name="player_no_picture">This video\'s picture (%s) can\'t be played on this phone.</string>
+    <string name="player_no_sound">This video\'s sound (%s) can\'t be played on this phone.</string>
+    <string name="player_unknown_kind">of an unknown kind</string>
+    <string name="player_unknown">not known</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_sound_track">Sound track</string>
+    <string name="player_sound_delay">Sound delay</string>
+    <string name="player_speed">Speed</string>
+    <string name="player_normal_speed">Normal</string>
+    <string name="player_cut_bars">Cut off black bars</string>
+    <string name="player_details">Technical details</string>
+    <string name="player_on">On</string>
+    <string name="player_off">Off</string>
+    <string name="player_none">None</string>
+    <string name="player_track_number">Track %d</string>
+    <string name="player_track_unplayable">%s (this phone can\'t play it)</string>
+    <string name="player_delay_none">No delay</string>
+    <string name="player_delay_none_inside">no delay</string>
+    <string name="player_delay_value" translatable="false">%+d ms</string>
+    <string name="player_delay_for_this">Only for %s</string>
+    <string name="player_delay_for_all">Off: the value is used for all Bluetooth devices without their own</string>
+    <string name="player_delay_about">If you hear things too late, go up: the picture waits for the sound. If you hear them too early, go down. It works right away, so try it while someone\'s talking.</string>
+    <string name="player_delay_reset">Reset</string>
+    <string name="player_delay_full_size">Included for 4K: %s</string>
+    <string name="player_delay_full_size_none">Included for 4K: nothing</string>
+    <string name="player_output_now">Sound goes to: %s</string>
+    <string name="player_output_wired">headphones with a cable</string>
+    <string name="player_output_phone">this phone</string>
+    <string name="player_heat_stays">The temperature stays on the screen</string>
+    <string name="player_heat_goes">The temperature goes with the buttons</string>
+    <string name="player_heat_alert">It\'s at %s. Give it a break: pause for a few minutes, unplug it, and take it out of the sun or its case.</string>
+    <string name="player_heat_alert_title">The phone is too hot</string>
+    <string name="player_heat_software">This video is decoded by software, and that\'s hard work for the phone.</string>
+    <string name="player_heat_warning">The phone is getting warm: %s</string>
+    <string name="player_heat_dismiss">Dismiss</string>
+    <string name="player_heat_battery">Battery</string>
+    <string name="player_heat_hot">Hot</string>
+    <string name="player_heat_warm">Warm</string>
+    <string name="player_heat_fine">Cool</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Play</string>
+    <string name="player_play_again">Play again</string>
+    <string name="player_fill_screen">Fill the screen</string>
+    <string name="player_whole_picture">Show the whole picture</string>
+    <string name="player_turn_video">Turn the video</string>
+    <string name="player_pill_4k_on" translatable="false">4K</string>
+    <string name="player_pill_4k_off">4K off</string>
+    <string name="player_pill_4k_waiting" translatable="false">4K…</string>
+    <string name="player_pill_4k_about">4K screen mode, tap to switch it</string>
+    <string name="player_pill_hardware" translatable="false">HW</string>
+    <string name="player_pill_software" translatable="false">SW</string>
+    <string name="player_decoder_hardware">Hardware</string>
+    <string name="player_decoder_software">Software</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Decoder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">The phone\'s hardware decoder doesn\'t take this one.</string>
+    <string name="player_info_software_no_hardware">This phone has no hardware decoder for this kind of video.</string>
+    <string name="player_info_shown">Shown at: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Black bars cut off, the picture itself is %1$d×%2$d</string>
+    <string name="player_info_bars_move">Black bars: they come and go, so nothing is cut off</string>
+    <string name="player_info_panel">Screen: %s</string>
+    <string name="player_info_panel_full">Screen: %s, its full size</string>
+    <string name="player_info_panel_enough">Screen: %s, enough for this video</string>
+    <string name="player_info_dropped">Pictures skipped: %d</string>
+    <string name="player_info_timing">Picture timing: %+d ms</string>
+    <string name="player_info_timing_corrected">Picture timing: %1$+d ms, sent %2$d ms earlier for it</string>
+    <string name="player_info_timing_silent">Picture timing: this phone doesn\'t say</string>
+    <string name="player_info_timing_not_yet">Picture timing: not measured yet</string>
+    <string name="player_info_sound">Sound: %s</string>
+    <string name="player_info_output">Sound goes to: %1$s, %2$s</string>
+    <string name="player_settings">Settings</string>
+    <string name="player_back">Back</string>
+    <string name="player_time_of" translatable="false">%1$s / %2$s</string>
+    <string name="player_position">Position in the video</string>
+    <string name="player_4k_setting">4K videos in real 4K</string>
+    <string name="player_4k_setting_about">Switches the phone\'s screen to 4K while such a video is in full screen</string>
+    <string name="player_cut_bars_setting_about">Bars that are a part of the video itself. Two fingers bring them back</string>
+    <string name="player_heat_setting">The phone\'s temperature over videos</string>
+    <string name="player_heat_setting_about">With the player\'s buttons, and a warning when it gets too hot</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_skip_back">Back 10 seconds</string>
+    <string name="player_skip_ahead">Ahead 30 seconds</string>
+    <string name="player_leave_full_screen">Leave full screen</string>
+    <string name="player_repeat">Repeat</string>
+    <string name="player_repeat_all">The whole queue</string>
+    <string name="player_repeat_one">This one</string>
+    <string name="player_shuffle">Shuffle</string>
+</resources>

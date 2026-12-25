@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">已裁掉黑边</string>
+    <string name="player_bubble_bars">保留黑边</string>
+    <string name="player_bubble_whole">完整画面</string>
+    <string name="player_bubble_fills">填满屏幕</string>
+    <string name="player_bubble_fills_lost">填满屏幕，画面被裁掉 %d%%</string>
+    <string name="player_no_picture">这部手机无法播放此视频的画面（%s）。</string>
+    <string name="player_no_sound">这部手机无法播放此视频的声音（%s）。</string>
+    <string name="player_unknown_kind">未知类型</string>
+    <string name="player_unknown">未知</string>
+    <string name="player_subtitles">字幕</string>
+    <string name="player_sound_track">音轨</string>
+    <string name="player_sound_delay">声音延迟</string>
+    <string name="player_speed">速度</string>
+    <string name="player_normal_speed">正常</string>
+    <string name="player_cut_bars">裁掉黑边</string>
+    <string name="player_details">技术详情</string>
+    <string name="player_on">开启</string>
+    <string name="player_off">关闭</string>
+    <string name="player_none">无</string>
+    <string name="player_track_number">轨道 %d</string>
+    <string name="player_track_unplayable">%s（这部手机无法播放）</string>
+    <string name="player_delay_none">无延迟</string>
+    <string name="player_delay_none_inside">无延迟</string>
+    <string name="player_delay_for_this">仅用于 %s</string>
+    <string name="player_delay_for_all">关闭：此值用于所有没有单独设置的 Bluetooth 设备</string>
+    <string name="player_delay_about">如果声音听起来太晚，请调高：画面会等待声音。如果太早，请调低。设置立即生效，所以请在有人说话时尝试。</string>
+    <string name="player_delay_reset">重置</string>
+    <string name="player_delay_full_size">已为 4K 计入：%s</string>
+    <string name="player_delay_full_size_none">已为 4K 计入：无</string>
+    <string name="player_output_now">声音输出到：%s</string>
+    <string name="player_output_wired">有线耳机</string>
+    <string name="player_output_phone">这部手机</string>
+    <string name="player_heat_stays">温度会一直显示在屏幕上</string>
+    <string name="player_heat_goes">温度会随按钮一起隐藏</string>
+    <string name="player_heat_alert">已达 %s。让它休息一下：暂停几分钟，拔掉充电器，避开阳光或取下保护壳。</string>
+    <string name="player_heat_alert_title">手机过热</string>
+    <string name="player_heat_software">此视频使用软件解码，这对手机来说很吃力。</string>
+    <string name="player_heat_warning">手机正在变热：%s</string>
+    <string name="player_heat_dismiss">关闭</string>
+    <string name="player_heat_battery">电池</string>
+    <string name="player_heat_hot">烫</string>
+    <string name="player_heat_warm">温热</string>
+    <string name="player_heat_fine">凉爽</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_play">播放</string>
+    <string name="player_play_again">重新播放</string>
+    <string name="player_fill_screen">填满屏幕</string>
+    <string name="player_whole_picture">显示完整画面</string>
+    <string name="player_turn_video">旋转视频</string>
+    <string name="player_pill_4k_off">4K 关</string>
+    <string name="player_pill_4k_about">4K 屏幕模式，点按可切换</string>
+    <string name="player_decoder_hardware">硬件</string>
+    <string name="player_decoder_software">软件</string>
+    <string name="player_info_video">视频：%s</string>
+    <string name="player_info_decoder">解码器：%1$s · %2$s</string>
+    <string name="player_info_software_refused">手机的硬件解码器不接受这个视频。</string>
+    <string name="player_info_software_no_hardware">这部手机没有适用于此类视频的硬件解码器。</string>
+    <string name="player_info_shown">显示尺寸：%1$d×%2$d</string>
+    <string name="player_info_bars_cut">已裁掉黑边，画面本身为 %1$d×%2$d</string>
+    <string name="player_info_bars_move">黑边：时有时无，因此不裁剪</string>
+    <string name="player_info_panel">屏幕：%s</string>
+    <string name="player_info_panel_full">屏幕：%s，全分辨率</string>
+    <string name="player_info_panel_enough">屏幕：%s，对此视频已足够</string>
+    <string name="player_info_dropped">跳过的画面：%d</string>
+    <string name="player_info_timing">画面时机：%+d ms</string>
+    <string name="player_info_timing_corrected">画面时机：%1$+d ms，因此提前 %2$d ms 发送</string>
+    <string name="player_info_timing_silent">画面时机：这部手机不提供</string>
+    <string name="player_info_timing_not_yet">画面时机：尚未测量</string>
+    <string name="player_info_sound">声音：%s</string>
+    <string name="player_info_output">声音输出到：%1$s，%2$s</string>
+    <string name="player_settings">设置</string>
+    <string name="player_back">返回</string>
+    <string name="player_position">视频中的位置</string>
+</resources>

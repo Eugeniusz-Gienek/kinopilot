@@ -17,8 +17,12 @@ package org.xbmc.kore.player;
 
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,6 +30,7 @@ import androidx.annotation.OptIn;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DataSourceBitmapLoader;
@@ -64,7 +69,7 @@ public class PlayerService extends MediaSessionService {
     @Override
     public void onCreate() {
         super.onCreate();
-        player = new ExoPlayer.Builder(this)
+        player = new ExoPlayer.Builder(this, new Renderers(this))
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(this)
                                                .setDataSourceFactory(KodiStream.dataSources(this)))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
@@ -76,6 +81,7 @@ public class PlayerService extends MediaSessionService {
                 .setSeekForwardIncrementMs(30_000)
                 .build();
         player.addListener(listener);
+        player.addAnalyticsListener(Now.INSTANCE);
 
         Intent open = new Intent(this, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent activity = PendingIntent.getActivity(this, 0, open,
@@ -87,7 +93,30 @@ public class PlayerService extends MediaSessionService {
                         MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor()),
                         KodiStream.dataSources(this))))
                 .build();
+
+        SoundDelay.refresh(this);
+        AudioManager audio = getSystemService(AudioManager.class);
+        if (audio != null) audio.registerAudioDeviceCallback(outputs, main);
     }
+
+    /** Headphones came or went: they may have a delay of their own */
+    private final AudioDeviceCallback outputs = new AudioDeviceCallback() {
+        @Override
+        public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+            refresh();
+        }
+
+        @Override
+        public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+            refresh();
+        }
+
+        private void refresh() {
+            SoundDelay.refresh(PlayerService.this);
+            // The sound moves over a moment after the news
+            main.postDelayed(() -> SoundDelay.refresh(PlayerService.this), 1500);
+        }
+    };
 
     @Nullable
     @Override
@@ -110,6 +139,8 @@ public class PlayerService extends MediaSessionService {
     @Override
     public void onDestroy() {
         main.removeCallbacksAndMessages(null);
+        AudioManager audio = getSystemService(AudioManager.class);
+        if (audio != null) audio.unregisterAudioDeviceCallback(outputs);
         note();
         save();
         if (session != null) session.release();
@@ -150,6 +181,18 @@ public class PlayerService extends MediaSessionService {
     }
 
     private final Player.Listener listener = new Player.Listener() {
+        private long takenAway = -10_000;
+
+        /** Another app needed the video decoder more, or Android's own part of it has started over: once more */
+        @Override
+        public void onPlayerError(@NonNull PlaybackException e) {
+            if (e.errorCode != PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED) return;
+            // Not again and again, though
+            if (SystemClock.elapsedRealtime() - takenAway < 10_000) return;
+            takenAway = SystemClock.elapsedRealtime();
+            player.prepare();
+        }
+
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
             main.removeCallbacks(noteLater);
@@ -163,6 +206,9 @@ public class PlayerService extends MediaSessionService {
 
         @Override
         public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+            PlayItem item = PlayItem.of(mediaItem);
+            SoundDelay.hasPicture(item != null && item.video);
+            Now.INSTANCE.newItem();
             if (noted != null && noted != mediaItem) {
                 // Played to its end, or left for another one
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) save(noted, notedDuration, notedDuration);

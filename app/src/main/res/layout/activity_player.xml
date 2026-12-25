@@ -146,16 +146,6 @@
                 </LinearLayout>
 
                 <ImageButton
-                    android:id="@+id/player_pip"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/player_pip"
-                    android:src="@drawable/ic_round_picture_in_picture_24"
-                    android:visibility="gone"
-                    app:tint="@android:color/white"/>
-
-                <ImageButton
                     android:id="@+id/player_to_kodi"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -175,6 +165,13 @@
                     android:visibility="gone"
                     app:tint="@android:color/white"/>
             </LinearLayout>
+
+            <!-- Everything over a video (player_over.xml): PlayerView's own controls and the bar above are music's -->
+            <FrameLayout
+                android:id="@+id/player_over"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"/>
 
         </FrameLayout>
 

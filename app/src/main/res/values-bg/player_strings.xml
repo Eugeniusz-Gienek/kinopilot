@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Черните ленти са изрязани</string>
+    <string name="player_bubble_bars">С черните ленти</string>
+    <string name="player_bubble_whole">Цялата картина</string>
+    <string name="player_bubble_fills">Запълва екрана</string>
+    <string name="player_bubble_fills_lost">Запълва екрана, %d%% от картината са отрязани</string>
+    <string name="player_no_picture">Картината на това видео (%s) не може да се пусне на този телефон.</string>
+    <string name="player_no_sound">Звукът на това видео (%s) не може да се пусне на този телефон.</string>
+    <string name="player_unknown_kind">от неизвестен вид</string>
+    <string name="player_unknown">неизвестно</string>
+    <string name="player_subtitles">Субтитри</string>
+    <string name="player_sound_track">Звукова пътека</string>
+    <string name="player_sound_delay">Забавяне на звука</string>
+    <string name="player_speed">Скорост</string>
+    <string name="player_normal_speed">Нормална</string>
+    <string name="player_cut_bars">Изрязване на черните ленти</string>
+    <string name="player_details">Технически подробности</string>
+    <string name="player_on">Включено</string>
+    <string name="player_off">Изключено</string>
+    <string name="player_none">Няма</string>
+    <string name="player_track_number">Пътека %d</string>
+    <string name="player_track_unplayable">%s (този телефон не може да я пусне)</string>
+    <string name="player_delay_none">Без забавяне</string>
+    <string name="player_delay_none_inside">без забавяне</string>
+    <string name="player_delay_for_this">Само за: %s</string>
+    <string name="player_delay_for_all">Изключено: стойността важи за всички Bluetooth устройства без собствена</string>
+    <string name="player_delay_about">Ако чувате всичко твърде късно, увеличете: картината изчаква звука. Ако го чувате твърде рано, намалете. Действа веднага, затова пробвайте, докато някой говори.</string>
+    <string name="player_delay_reset">Нулиране</string>
+    <string name="player_delay_full_size">Включено за 4K: %s</string>
+    <string name="player_delay_full_size_none">Включено за 4K: нищо</string>
+    <string name="player_output_now">Звукът отива към: %s</string>
+    <string name="player_output_wired">слушалки с кабел</string>
+    <string name="player_output_phone">този телефон</string>
+    <string name="player_heat_stays">Температурата остава на екрана</string>
+    <string name="player_heat_goes">Температурата изчезва заедно с бутоните</string>
+    <string name="player_heat_alert">Стигна %s. Дайте му почивка: спрете за няколко минути, извадете зарядното и го махнете от слънцето или от калъфа.</string>
+    <string name="player_heat_alert_title">Телефонът е твърде горещ</string>
+    <string name="player_heat_software">Това видео се декодира софтуерно, а това е тежка работа за телефона.</string>
+    <string name="player_heat_warning">Телефонът загрява: %s</string>
+    <string name="player_heat_dismiss">Затваряне</string>
+    <string name="player_heat_battery">Батерия</string>
+    <string name="player_heat_hot">Горещ</string>
+    <string name="player_heat_warm">Топъл</string>
+    <string name="player_heat_fine">Хладен</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_play">Пускане</string>
+    <string name="player_play_again">Пускане отново</string>
+    <string name="player_fill_screen">Запълване на екрана</string>
+    <string name="player_whole_picture">Показване на цялата картина</string>
+    <string name="player_turn_video">Завъртане на видеото</string>
+    <string name="player_pill_4k_off">4K изкл.</string>
+    <string name="player_pill_4k_about">Режим на екрана 4K, докоснете за превключване</string>
+    <string name="player_decoder_hardware">Хардуерно</string>
+    <string name="player_decoder_software">Софтуерно</string>
+    <string name="player_info_video">Видео: %s</string>
+    <string name="player_info_decoder">Декодер: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Хардуерният декодер на телефона не приема това видео.</string>
+    <string name="player_info_software_no_hardware">Този телефон няма хардуерен декодер за такова видео.</string>
+    <string name="player_info_shown">Показано в: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Черните ленти са изрязани, самата картина е %1$d×%2$d</string>
+    <string name="player_info_bars_move">Черни ленти: появяват се и изчезват, затова не се изрязва нищо</string>
+    <string name="player_info_panel">Екран: %s</string>
+    <string name="player_info_panel_full">Екран: %s, пълната му резолюция</string>
+    <string name="player_info_panel_enough">Екран: %s, достатъчно за това видео</string>
+    <string name="player_info_dropped">Пропуснати кадри: %d</string>
+    <string name="player_info_timing">Време на кадрите: %+d ms</string>
+    <string name="player_info_timing_corrected">Време на кадрите: %1$+d ms, затова се изпращат %2$d ms по-рано</string>
+    <string name="player_info_timing_silent">Време на кадрите: този телефон не казва</string>
+    <string name="player_info_timing_not_yet">Време на кадрите: още не е измерено</string>
+    <string name="player_info_sound">Звук: %s</string>
+    <string name="player_info_output">Звукът отива към: %1$s, %2$s</string>
+    <string name="player_settings">Настройки</string>
+    <string name="player_back">Назад</string>
+    <string name="player_position">Място във видеото</string>
+</resources>

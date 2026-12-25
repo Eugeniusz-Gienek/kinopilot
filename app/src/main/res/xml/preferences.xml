@@ -285,6 +285,28 @@
             app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"/>
 
+        <!-- Phones with a 4K screen run it at a lower size: 4K videos in full screen switch it over -->
+        <SwitchPreferenceCompat
+            android:key="pref_player_4k"
+            android:title="@string/player_4k_setting"
+            android:summary="@string/player_4k_setting_about"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="pref_player_cut_bars"
+            android:title="@string/player_cut_bars"
+            android:summary="@string/player_cut_bars_setting_about"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="pref_player_heat"
+            android:title="@string/player_heat_setting"
+            android:summary="@string/player_heat_setting_about"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
         <SwitchPreferenceCompat
             android:key="pref_band_names"
             android:title="@string/pref_band_names_title"

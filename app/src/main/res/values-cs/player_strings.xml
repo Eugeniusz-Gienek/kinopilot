@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Černé pruhy oříznuty</string>
+    <string name="player_bubble_bars">S černými pruhy</string>
+    <string name="player_bubble_whole">Celý obraz</string>
+    <string name="player_bubble_fills">Vyplňuje obrazovku</string>
+    <string name="player_bubble_fills_lost">Vyplňuje obrazovku, uříznuto %d%% obrazu</string>
+    <string name="player_no_picture">Obraz tohoto videa (%s) tento telefon nepřehraje.</string>
+    <string name="player_no_sound">Zvuk tohoto videa (%s) tento telefon nepřehraje.</string>
+    <string name="player_unknown_kind">neznámého druhu</string>
+    <string name="player_unknown">neznámé</string>
+    <string name="player_subtitles">Titulky</string>
+    <string name="player_sound_track">Zvuková stopa</string>
+    <string name="player_sound_delay">Zpoždění zvuku</string>
+    <string name="player_speed">Rychlost</string>
+    <string name="player_normal_speed">Běžná</string>
+    <string name="player_cut_bars">Oříznout černé pruhy</string>
+    <string name="player_details">Technické podrobnosti</string>
+    <string name="player_on">Zapnuto</string>
+    <string name="player_off">Vypnuto</string>
+    <string name="player_none">Žádné</string>
+    <string name="player_track_number">Stopa %d</string>
+    <string name="player_track_unplayable">%s (tento telefon ji nepřehraje)</string>
+    <string name="player_delay_none">Bez zpoždění</string>
+    <string name="player_delay_none_inside">bez zpoždění</string>
+    <string name="player_delay_for_this">Jen pro: %s</string>
+    <string name="player_delay_for_all">Vypnuto: hodnota platí pro všechna zařízení Bluetooth bez vlastní</string>
+    <string name="player_delay_about">Slyšíte-li vše pozdě, hodnotu zvyšte: obraz počká na zvuk. Slyšíte-li vše moc brzy, snižte ji. Působí to hned, takže to zkoušejte, když někdo mluví.</string>
+    <string name="player_delay_reset">Vynulovat</string>
+    <string name="player_delay_full_size">Započteno pro 4K: %s</string>
+    <string name="player_delay_full_size_none">Započteno pro 4K: nic</string>
+    <string name="player_output_now">Zvuk jde do: %s</string>
+    <string name="player_output_wired">sluchátka s kabelem</string>
+    <string name="player_output_phone">tento telefon</string>
+    <string name="player_heat_stays">Teplota zůstane na obrazovce</string>
+    <string name="player_heat_goes">Teplota zmizí spolu s tlačítky</string>
+    <string name="player_heat_alert">Má %s. Dejte mu oddech: na pár minut pozastavte, odpojte nabíječku a vezměte ho ze slunce nebo z pouzdra.</string>
+    <string name="player_heat_alert_title">Telefon je příliš horký</string>
+    <string name="player_heat_software">Toto video se dekóduje softwarově, a to je pro telefon těžká práce.</string>
+    <string name="player_heat_warning">Telefon se zahřívá: %s</string>
+    <string name="player_heat_dismiss">Zavřít</string>
+    <string name="player_heat_battery">Baterie</string>
+    <string name="player_heat_hot">Horký</string>
+    <string name="player_heat_warm">Teplý</string>
+    <string name="player_heat_fine">Chladný</string>
+    <string name="player_pause">Pozastavit</string>
+    <string name="player_play">Přehrát</string>
+    <string name="player_play_again">Přehrát znovu</string>
+    <string name="player_fill_screen">Vyplnit obrazovku</string>
+    <string name="player_whole_picture">Ukázat celý obraz</string>
+    <string name="player_turn_video">Otočit video</string>
+    <string name="player_pill_4k_off">4K vyp.</string>
+    <string name="player_pill_4k_about">Režim obrazovky 4K, klepnutím přepnete</string>
+    <string name="player_decoder_hardware">Hardware</string>
+    <string name="player_decoder_software">Software</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekodér: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Hardwarový dekodér telefonu toto video nepřijímá.</string>
+    <string name="player_info_software_no_hardware">Tento telefon nemá pro takové video hardwarový dekodér.</string>
+    <string name="player_info_shown">Zobrazeno v: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Černé pruhy oříznuty, samotný obraz má %1$d×%2$d</string>
+    <string name="player_info_bars_move">Černé pruhy: objevují se a mizí, proto se nic neořezává</string>
+    <string name="player_info_panel">Obrazovka: %s</string>
+    <string name="player_info_panel_full">Obrazovka: %s, plné rozlišení</string>
+    <string name="player_info_panel_enough">Obrazovka: %s, pro toto video stačí</string>
+    <string name="player_info_dropped">Vynechané snímky: %d</string>
+    <string name="player_info_timing">Časování snímků: %+d ms</string>
+    <string name="player_info_timing_corrected">Časování snímků: %1$+d ms, proto odesílány o %2$d ms dřív</string>
+    <string name="player_info_timing_silent">Časování snímků: tento telefon to neříká</string>
+    <string name="player_info_timing_not_yet">Časování snímků: zatím nezměřeno</string>
+    <string name="player_info_sound">Zvuk: %s</string>
+    <string name="player_info_output">Zvuk jde do: %1$s, %2$s</string>
+    <string name="player_settings">Nastavení</string>
+    <string name="player_back">Zpět</string>
+    <string name="player_position">Místo ve videu</string>
+</resources>

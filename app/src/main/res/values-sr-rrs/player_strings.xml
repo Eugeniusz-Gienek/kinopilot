@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Црне траке одсечене</string>
+    <string name="player_bubble_bars">Са црним тракама</string>
+    <string name="player_bubble_whole">Цела слика</string>
+    <string name="player_bubble_fills">Попуњава екран</string>
+    <string name="player_bubble_fills_lost">Попуњава екран, одсечено је %d%% слике</string>
+    <string name="player_no_picture">Слика овог видеа (%s) не може да се пусти на овом телефону.</string>
+    <string name="player_no_sound">Звук овог видеа (%s) не може да се пусти на овом телефону.</string>
+    <string name="player_unknown_kind">непознате врсте</string>
+    <string name="player_unknown">непознато</string>
+    <string name="player_subtitles">Титлови</string>
+    <string name="player_sound_track">Звучни запис</string>
+    <string name="player_sound_delay">Кашњење звука</string>
+    <string name="player_speed">Брзина</string>
+    <string name="player_normal_speed">Обична</string>
+    <string name="player_cut_bars">Одсеци црне траке</string>
+    <string name="player_details">Технички детаљи</string>
+    <string name="player_on">Укључено</string>
+    <string name="player_off">Искључено</string>
+    <string name="player_none">Ништа</string>
+    <string name="player_track_number">Запис %d</string>
+    <string name="player_track_unplayable">%s (овај телефон не може да га пусти)</string>
+    <string name="player_delay_none">Без кашњења</string>
+    <string name="player_delay_none_inside">без кашњења</string>
+    <string name="player_delay_for_this">Само за: %s</string>
+    <string name="player_delay_for_all">Искључено: вредност важи за све Bluetooth уређаје без сопствене</string>
+    <string name="player_delay_about">Ако све чујете прекасно, повећајте: слика чека звук. Ако чујете прерано, смањите. Делује одмах, па пробајте док неко говори.</string>
+    <string name="player_delay_reset">Поништи</string>
+    <string name="player_delay_full_size">Урачунато за 4K: %s</string>
+    <string name="player_delay_full_size_none">Урачунато за 4K: ништа</string>
+    <string name="player_output_now">Звук иде на: %s</string>
+    <string name="player_output_wired">слушалице са каблом</string>
+    <string name="player_output_phone">овај телефон</string>
+    <string name="player_heat_stays">Температура остаје на екрану</string>
+    <string name="player_heat_goes">Температура нестаје заједно са дугмадима</string>
+    <string name="player_heat_alert">Дошао је до %s. Дајте му предах: паузирајте неколико минута, искључите пуњач и склоните га са сунца или из маске.</string>
+    <string name="player_heat_alert_title">Телефон је превише врућ</string>
+    <string name="player_heat_software">Овај видео се декодира софтверски, а то је телефону тежак посао.</string>
+    <string name="player_heat_warning">Телефон се загрева: %s</string>
+    <string name="player_heat_dismiss">Затвори</string>
+    <string name="player_heat_battery">Батерија</string>
+    <string name="player_heat_hot">Врућ</string>
+    <string name="player_heat_warm">Топао</string>
+    <string name="player_heat_fine">Хладан</string>
+    <string name="player_pause">Паузирај</string>
+    <string name="player_play">Пусти</string>
+    <string name="player_play_again">Пусти поново</string>
+    <string name="player_fill_screen">Попуни екран</string>
+    <string name="player_whole_picture">Прикажи целу слику</string>
+    <string name="player_turn_video">Окрени видео</string>
+    <string name="player_pill_4k_off">4K искљ.</string>
+    <string name="player_pill_4k_about">4K режим екрана, додирните за промену</string>
+    <string name="player_decoder_hardware">Хардвер</string>
+    <string name="player_decoder_software">Софтвер</string>
+    <string name="player_info_video">Видео: %s</string>
+    <string name="player_info_decoder">Декодер: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Хардверски декодер телефона не прихвата овај видео.</string>
+    <string name="player_info_software_no_hardware">Овај телефон нема хардверски декодер за такав видео.</string>
+    <string name="player_info_shown">Приказано у: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Црне траке одсечене, сама слика има %1$d×%2$d</string>
+    <string name="player_info_bars_move">Црне траке: појављују се и нестају, па се ништа не сече</string>
+    <string name="player_info_panel">Екран: %s</string>
+    <string name="player_info_panel_full">Екран: %s, пуна резолуција</string>
+    <string name="player_info_panel_enough">Екран: %s, довољно за овај видео</string>
+    <string name="player_info_dropped">Прескочене слике: %d</string>
+    <string name="player_info_timing">Време слика: %+d ms</string>
+    <string name="player_info_timing_corrected">Време слика: %1$+d ms, зато се шаљу %2$d ms раније</string>
+    <string name="player_info_timing_silent">Време слика: овај телефон не каже</string>
+    <string name="player_info_timing_not_yet">Време слика: још није измерено</string>
+    <string name="player_info_sound">Звук: %s</string>
+    <string name="player_info_output">Звук иде на: %1$s, %2$s</string>
+    <string name="player_settings">Подешавања</string>
+    <string name="player_back">Назад</string>
+    <string name="player_position">Место у видеу</string>
+</resources>

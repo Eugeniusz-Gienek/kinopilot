@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Чорні смуги обрізано</string>
+    <string name="player_bubble_bars">З чорними смугами</string>
+    <string name="player_bubble_whole">Усе зображення</string>
+    <string name="player_bubble_fills">Заповнює екран</string>
+    <string name="player_bubble_fills_lost">Заповнює екран, обрізано %d%% зображення</string>
+    <string name="player_no_picture">Цей телефон не може відтворити зображення цього відео (%s).</string>
+    <string name="player_no_sound">Цей телефон не може відтворити звук цього відео (%s).</string>
+    <string name="player_unknown_kind">невідомого виду</string>
+    <string name="player_unknown">невідомо</string>
+    <string name="player_subtitles">Субтитри</string>
+    <string name="player_sound_track">Звукова доріжка</string>
+    <string name="player_sound_delay">Затримка звуку</string>
+    <string name="player_speed">Швидкість</string>
+    <string name="player_normal_speed">Звичайна</string>
+    <string name="player_cut_bars">Обрізати чорні смуги</string>
+    <string name="player_details">Технічні подробиці</string>
+    <string name="player_on">Увімкнено</string>
+    <string name="player_off">Вимкнено</string>
+    <string name="player_none">Немає</string>
+    <string name="player_track_number">Доріжка %d</string>
+    <string name="player_track_unplayable">%s (цей телефон її не відтворить)</string>
+    <string name="player_delay_none">Без затримки</string>
+    <string name="player_delay_none_inside">без затримки</string>
+    <string name="player_delay_for_this">Лише для: %s</string>
+    <string name="player_delay_for_all">Вимкнено: значення діє для всіх пристроїв Bluetooth без власного</string>
+    <string name="player_delay_about">Якщо звук запізнюється, збільште значення: зображення зачекає на звук. Якщо звук випереджає, зменште. Діє одразу, тож пробуйте, поки хтось говорить.</string>
+    <string name="player_delay_reset">Скинути</string>
+    <string name="player_delay_full_size">Враховано для 4K: %s</string>
+    <string name="player_delay_full_size_none">Враховано для 4K: нічого</string>
+    <string name="player_output_now">Звук іде на: %s</string>
+    <string name="player_output_wired">дротові навушники</string>
+    <string name="player_output_phone">цей телефон</string>
+    <string name="player_heat_stays">Температура лишається на екрані</string>
+    <string name="player_heat_goes">Температура зникає разом із кнопками</string>
+    <string name="player_heat_alert">Уже %s. Дайте йому відпочити: призупиніть відео на кілька хвилин, від\'єднайте зарядку, заберіть телефон із сонця або вийміть із чохла.</string>
+    <string name="player_heat_alert_title">Телефон надто гарячий</string>
+    <string name="player_heat_software">Це відео декодується програмно, а для телефону це важка робота.</string>
+    <string name="player_heat_warning">Телефон нагрівається: %s</string>
+    <string name="player_heat_dismiss">Закрити</string>
+    <string name="player_heat_battery">Батарея</string>
+    <string name="player_heat_hot">Гарячий</string>
+    <string name="player_heat_warm">Теплий</string>
+    <string name="player_heat_fine">Прохолодний</string>
+    <string name="player_pause">Призупинити</string>
+    <string name="player_play">Відтворити</string>
+    <string name="player_play_again">Відтворити ще раз</string>
+    <string name="player_fill_screen">Заповнити екран</string>
+    <string name="player_whole_picture">Показати все зображення</string>
+    <string name="player_turn_video">Повернути відео</string>
+    <string name="player_pill_4k_off">4K вимк.</string>
+    <string name="player_pill_4k_about">Режим екрана 4K, торкніться, щоб перемкнути</string>
+    <string name="player_decoder_hardware">Апаратно</string>
+    <string name="player_decoder_software">Програмно</string>
+    <string name="player_info_video">Відео: %s</string>
+    <string name="player_info_decoder">Декодер: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Апаратний декодер телефону не приймає цього відео.</string>
+    <string name="player_info_software_no_hardware">Цей телефон не має апаратного декодера для такого виду відео.</string>
+    <string name="player_info_shown">Показано у: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Чорні смуги обрізано, само зображення має %1$d×%2$d</string>
+    <string name="player_info_bars_move">Чорні смуги: вони з\'являються й зникають, тому нічого не обрізається</string>
+    <string name="player_info_panel">Екран: %s</string>
+    <string name="player_info_panel_full">Екран: %s, повна роздільність</string>
+    <string name="player_info_panel_enough">Екран: %s, для цього відео досить</string>
+    <string name="player_info_dropped">Пропущено кадрів: %d</string>
+    <string name="player_info_timing">Час кадрів: %+d ms</string>
+    <string name="player_info_timing_corrected">Час кадрів: %1$+d ms, тому надсилаються на %2$d ms раніше</string>
+    <string name="player_info_timing_silent">Час кадрів: цей телефон не каже</string>
+    <string name="player_info_timing_not_yet">Час кадрів: ще не виміряно</string>
+    <string name="player_info_sound">Звук: %s</string>
+    <string name="player_info_output">Звук іде на: %1$s, %2$s</string>
+    <string name="player_settings">Налаштування</string>
+    <string name="player_back">Назад</string>
+    <string name="player_position">Місце у відео</string>
+    <string name="player_4k_setting">Відео 4K у справжньому 4K</string>
+    <string name="player_4k_setting_about">Перемикає екран телефона в режим 4K, поки таке відео на повному екрані</string>
+    <string name="player_cut_bars_setting_about">Смуги, які є частиною самого відео. Два пальці повертають їх</string>
+    <string name="player_heat_setting">Температура телефона поверх відео</string>
+    <string name="player_heat_setting_about">Разом із кнопками програвача, з попередженням, коли стає надто гаряче</string>
+    <string name="player_previous">Попереднє</string>
+    <string name="player_next">Наступне</string>
+    <string name="player_skip_back">На 10 секунд назад</string>
+    <string name="player_skip_ahead">На 30 секунд уперед</string>
+    <string name="player_leave_full_screen">Вийти з повного екрана</string>
+    <string name="player_repeat">Повторення</string>
+    <string name="player_repeat_all">Уся черга</string>
+    <string name="player_repeat_one">Тільки це</string>
+    <string name="player_shuffle">Перемішати</string>
+</resources>

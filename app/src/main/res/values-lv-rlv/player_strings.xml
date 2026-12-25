@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Melnās joslas nogrieztas</string>
+    <string name="player_bubble_bars">Ar melnajām joslām</string>
+    <string name="player_bubble_whole">Viss attēls</string>
+    <string name="player_bubble_fills">Aizpilda ekrānu</string>
+    <string name="player_bubble_fills_lost">Aizpilda ekrānu, nogriezti %d%% attēla</string>
+    <string name="player_no_picture">Šī video attēlu (%s) šajā tālrunī nevar parādīt.</string>
+    <string name="player_no_sound">Šī video skaņu (%s) šajā tālrunī nevar atskaņot.</string>
+    <string name="player_unknown_kind">nezināma veida</string>
+    <string name="player_unknown">nav zināms</string>
+    <string name="player_subtitles">Subtitri</string>
+    <string name="player_sound_track">Skaņas celiņš</string>
+    <string name="player_sound_delay">Skaņas aizkave</string>
+    <string name="player_speed">Ātrums</string>
+    <string name="player_normal_speed">Parasts</string>
+    <string name="player_cut_bars">Nogriezt melnās joslas</string>
+    <string name="player_details">Tehniskā informācija</string>
+    <string name="player_on">Ieslēgts</string>
+    <string name="player_off">Izslēgts</string>
+    <string name="player_none">Nav</string>
+    <string name="player_track_number">Celiņš %d</string>
+    <string name="player_track_unplayable">%s (šis tālrunis to nevar atskaņot)</string>
+    <string name="player_delay_none">Bez aizkaves</string>
+    <string name="player_delay_none_inside">bez aizkaves</string>
+    <string name="player_delay_for_this">Tikai: %s</string>
+    <string name="player_delay_for_all">Izslēgts: vērtība attiecas uz visām Bluetooth ierīcēm bez savas</string>
+    <string name="player_delay_about">Ja visu dzirdat par vēlu, palieliniet: attēls pagaidīs skaņu. Ja par agru, samaziniet. Tas iedarbojas uzreiz, tāpēc mēģiniet, kamēr kāds runā.</string>
+    <string name="player_delay_reset">Atiestatīt</string>
+    <string name="player_delay_full_size">Ieskaitīts 4K dēļ: %s</string>
+    <string name="player_delay_full_size_none">Ieskaitīts 4K dēļ: nekas</string>
+    <string name="player_output_now">Skaņa iet uz: %s</string>
+    <string name="player_output_wired">vadu austiņas</string>
+    <string name="player_output_phone">šis tālrunis</string>
+    <string name="player_heat_stays">Temperatūra paliek ekrānā</string>
+    <string name="player_heat_goes">Temperatūra pazūd kopā ar pogām</string>
+    <string name="player_heat_alert">Tas ir %s. Ļaujiet tam atpūsties: uz dažām minūtēm pauzējiet, atvienojiet lādētāju un noņemiet no saules vai izņemiet no vāciņa.</string>
+    <string name="player_heat_alert_title">Tālrunis ir par karstu</string>
+    <string name="player_heat_software">Šis video tiek dekodēts ar programmatūru, un tālrunim tas ir smags darbs.</string>
+    <string name="player_heat_warning">Tālrunis sasilst: %s</string>
+    <string name="player_heat_dismiss">Aizvērt</string>
+    <string name="player_heat_battery">Akumulators</string>
+    <string name="player_heat_hot">Karsts</string>
+    <string name="player_heat_warm">Silts</string>
+    <string name="player_heat_fine">Vēss</string>
+    <string name="player_pause">Pauzēt</string>
+    <string name="player_play">Atskaņot</string>
+    <string name="player_play_again">Atskaņot vēlreiz</string>
+    <string name="player_fill_screen">Aizpildīt ekrānu</string>
+    <string name="player_whole_picture">Rādīt visu attēlu</string>
+    <string name="player_turn_video">Pagriezt video</string>
+    <string name="player_pill_4k_off">4K izsl.</string>
+    <string name="player_pill_4k_about">4K ekrāna režīms, pieskarieties, lai pārslēgtu</string>
+    <string name="player_decoder_hardware">Aparatūra</string>
+    <string name="player_decoder_software">Programmatūra</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekoders: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Tālruņa aparatūras dekoders šo nepieņem.</string>
+    <string name="player_info_software_no_hardware">Šim tālrunim nav aparatūras dekodera šāda veida video.</string>
+    <string name="player_info_shown">Rādīts: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Melnās joslas nogrieztas, pats attēls ir %1$d×%2$d</string>
+    <string name="player_info_bars_move">Melnās joslas: tās parādās un pazūd, tāpēc nekas netiek nogriezts</string>
+    <string name="player_info_panel">Ekrāns: %s</string>
+    <string name="player_info_panel_full">Ekrāns: %s, pilna izšķirtspēja</string>
+    <string name="player_info_panel_enough">Ekrāns: %s, šim video pietiek</string>
+    <string name="player_info_dropped">Izlaisti kadri: %d</string>
+    <string name="player_info_timing">Kadru laiks: %+d ms</string>
+    <string name="player_info_timing_corrected">Kadru laiks: %1$+d ms, tāpēc sūtīti %2$d ms agrāk</string>
+    <string name="player_info_timing_silent">Kadru laiks: šis tālrunis nesaka</string>
+    <string name="player_info_timing_not_yet">Kadru laiks: vēl nav izmērīts</string>
+    <string name="player_info_sound">Skaņa: %s</string>
+    <string name="player_info_output">Skaņa iet uz: %1$s, %2$s</string>
+    <string name="player_settings">Iestatījumi</string>
+    <string name="player_back">Atpakaļ</string>
+    <string name="player_position">Vieta video</string>
+</resources>

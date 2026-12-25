@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Czarne pasy obcięte</string>
+    <string name="player_bubble_bars">Z czarnymi pasami</string>
+    <string name="player_bubble_whole">Cały obraz</string>
+    <string name="player_bubble_fills">Wypełnia ekran</string>
+    <string name="player_bubble_fills_lost">Wypełnia ekran, ucięte %d%% obrazu</string>
+    <string name="player_no_picture">Ten telefon nie odtworzy obrazu z tego filmu (%s).</string>
+    <string name="player_no_sound">Ten telefon nie odtworzy dźwięku z tego filmu (%s).</string>
+    <string name="player_unknown_kind">nieznanego rodzaju</string>
+    <string name="player_unknown">nieznany</string>
+    <string name="player_subtitles">Napisy</string>
+    <string name="player_sound_track">Ścieżka dźwiękowa</string>
+    <string name="player_sound_delay">Opóźnienie dźwięku</string>
+    <string name="player_speed">Prędkość</string>
+    <string name="player_normal_speed">Normalna</string>
+    <string name="player_cut_bars">Obcinaj czarne pasy</string>
+    <string name="player_details">Szczegóły techniczne</string>
+    <string name="player_on">Włączone</string>
+    <string name="player_off">Wyłączone</string>
+    <string name="player_none">Brak</string>
+    <string name="player_track_number">Ścieżka %d</string>
+    <string name="player_track_unplayable">%s (ten telefon jej nie odtworzy)</string>
+    <string name="player_delay_none">Bez opóźnienia</string>
+    <string name="player_delay_none_inside">bez opóźnienia</string>
+    <string name="player_delay_for_this">Tylko dla: %s</string>
+    <string name="player_delay_for_all">Wyłączone: wartość obowiązuje dla wszystkich urządzeń Bluetooth bez własnej</string>
+    <string name="player_delay_about">Jeśli słyszysz wszystko za późno, zwiększ wartość: obraz poczeka na dźwięk. Jeśli za wcześnie, zmniejsz. Działa od razu, więc najlepiej próbować, gdy ktoś mówi.</string>
+    <string name="player_delay_reset">Resetuj</string>
+    <string name="player_delay_full_size">Wliczone dla 4K: %s</string>
+    <string name="player_delay_full_size_none">Wliczone dla 4K: nic</string>
+    <string name="player_output_now">Dźwięk idzie na: %s</string>
+    <string name="player_output_wired">słuchawki na kablu</string>
+    <string name="player_output_phone">ten telefon</string>
+    <string name="player_heat_stays">Temperatura zostaje na ekranie</string>
+    <string name="player_heat_goes">Temperatura znika razem z przyciskami</string>
+    <string name="player_heat_alert">Ma już %s. Daj mu odpocząć: wstrzymaj film na kilka minut, odłącz ładowarkę, zabierz telefon ze słońca albo wyjmij go z etui.</string>
+    <string name="player_heat_alert_title">Telefon jest za gorący</string>
+    <string name="player_heat_software">Ten film jest dekodowany programowo, a to dla telefonu ciężka praca.</string>
+    <string name="player_heat_warning">Telefon się nagrzewa: %s</string>
+    <string name="player_heat_dismiss">Zamknij</string>
+    <string name="player_heat_battery">Bateria</string>
+    <string name="player_heat_hot">Gorący</string>
+    <string name="player_heat_warm">Ciepły</string>
+    <string name="player_heat_fine">Chłodny</string>
+    <string name="player_pause">Wstrzymaj</string>
+    <string name="player_play">Odtwórz</string>
+    <string name="player_play_again">Odtwórz jeszcze raz</string>
+    <string name="player_fill_screen">Wypełnij ekran</string>
+    <string name="player_whole_picture">Pokaż cały obraz</string>
+    <string name="player_turn_video">Obróć film</string>
+    <string name="player_pill_4k_off">4K wył.</string>
+    <string name="player_pill_4k_about">Tryb ekranu 4K, dotknij, aby przełączyć</string>
+    <string name="player_decoder_hardware">Sprzętowo</string>
+    <string name="player_decoder_software">Programowo</string>
+    <string name="player_info_video">Obraz: %s</string>
+    <string name="player_info_decoder">Dekoder: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Sprzętowy dekoder telefonu nie przyjmuje tego filmu.</string>
+    <string name="player_info_software_no_hardware">Ten telefon nie ma sprzętowego dekodera do tego rodzaju filmów.</string>
+    <string name="player_info_shown">Wyświetlany w: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Czarne pasy obcięte, sam obraz ma %1$d×%2$d</string>
+    <string name="player_info_bars_move">Czarne pasy: pojawiają się i znikają, więc nic nie jest obcinane</string>
+    <string name="player_info_panel">Ekran: %s</string>
+    <string name="player_info_panel_full">Ekran: %s, pełna rozdzielczość</string>
+    <string name="player_info_panel_enough">Ekran: %s, wystarczy dla tego filmu</string>
+    <string name="player_info_dropped">Pominięte klatki: %d</string>
+    <string name="player_info_timing">Czas klatek: %+d ms</string>
+    <string name="player_info_timing_corrected">Czas klatek: %1$+d ms, dlatego wysyłane o %2$d ms wcześniej</string>
+    <string name="player_info_timing_silent">Czas klatek: ten telefon go nie podaje</string>
+    <string name="player_info_timing_not_yet">Czas klatek: jeszcze nie zmierzony</string>
+    <string name="player_info_sound">Dźwięk: %s</string>
+    <string name="player_info_output">Dźwięk idzie na: %1$s, %2$s</string>
+    <string name="player_settings">Ustawienia</string>
+    <string name="player_back">Wstecz</string>
+    <string name="player_position">Miejsce w filmie</string>
+    <string name="player_4k_setting">Filmy 4K w prawdziwym 4K</string>
+    <string name="player_4k_setting_about">Na czas takiego filmu na pełnym ekranie przełącza ekran telefonu w tryb 4K</string>
+    <string name="player_cut_bars_setting_about">Pasy, które są częścią samego filmu. Dwa palce je przywracają</string>
+    <string name="player_heat_setting">Temperatura telefonu na filmach</string>
+    <string name="player_heat_setting_about">Razem z przyciskami odtwarzacza, z ostrzeżeniem, gdy robi się za gorąco</string>
+    <string name="player_previous">Poprzedni</string>
+    <string name="player_next">Następny</string>
+    <string name="player_skip_back">10 sekund wstecz</string>
+    <string name="player_skip_ahead">30 sekund naprzód</string>
+    <string name="player_leave_full_screen">Zamknij pełny ekran</string>
+    <string name="player_repeat">Powtarzanie</string>
+    <string name="player_repeat_all">Cała kolejka</string>
+    <string name="player_repeat_one">Tylko ten</string>
+    <string name="player_shuffle">Losowo</string>
+</resources>

@@ -205,14 +205,15 @@
         <activity android:name=".ui.sections.musicvideos.MusicVideosActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistsActivity" />
         <activity android:name=".ui.sections.playlists.PlaylistActivity" />
-        <!-- The phone's own player: picture in picture, and turning the phone doesn't restart it -->
+        <!-- The phone's own player: picture in picture. Turning the phone doesn't restart it, and neither does switching
+             its screen to 4K, which changes the density -->
         <activity android:name=".player.PlayerActivity"
             android:exported="false"
             android:launchMode="singleTask"
             android:theme="@style/Theme.Material3.Dark.NoActionBar"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|colorMode|keyboard|keyboardHidden|navigation" />
         <activity android:name=".about.AboutKodiActivity" />
         <!-- Live view keeps its connection when the phone turns or a keyboard comes and goes -->
         <activity android:name=".liveview.LiveViewActivity"

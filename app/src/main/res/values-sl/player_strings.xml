@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Črni pasovi obrezani</string>
+    <string name="player_bubble_bars">S črnimi pasovi</string>
+    <string name="player_bubble_whole">Cela slika</string>
+    <string name="player_bubble_fills">Zapolni zaslon</string>
+    <string name="player_bubble_fills_lost">Zapolni zaslon, odrezano je %d%% slike</string>
+    <string name="player_no_picture">Slike tega videoposnetka (%s) ta telefon ne more predvajati.</string>
+    <string name="player_no_sound">Zvoka tega videoposnetka (%s) ta telefon ne more predvajati.</string>
+    <string name="player_unknown_kind">neznane vrste</string>
+    <string name="player_unknown">neznano</string>
+    <string name="player_subtitles">Podnapisi</string>
+    <string name="player_sound_track">Zvočni posnetek</string>
+    <string name="player_sound_delay">Zamik zvoka</string>
+    <string name="player_speed">Hitrost</string>
+    <string name="player_normal_speed">Običajna</string>
+    <string name="player_cut_bars">Obreži črne pasove</string>
+    <string name="player_details">Tehnične podrobnosti</string>
+    <string name="player_on">Vklopljeno</string>
+    <string name="player_off">Izklopljeno</string>
+    <string name="player_none">Brez</string>
+    <string name="player_track_number">Posnetek %d</string>
+    <string name="player_track_unplayable">%s (ta telefon ga ne more predvajati)</string>
+    <string name="player_delay_none">Brez zamika</string>
+    <string name="player_delay_none_inside">brez zamika</string>
+    <string name="player_delay_for_this">Samo za: %s</string>
+    <string name="player_delay_for_all">Izklopljeno: vrednost velja za vse naprave Bluetooth brez svoje</string>
+    <string name="player_delay_about">Če vse slišite prepozno, povečajte: slika počaka na zvok. Če slišite prezgodaj, zmanjšajte. Deluje takoj, zato poskušajte, ko kdo govori.</string>
+    <string name="player_delay_reset">Ponastavi</string>
+    <string name="player_delay_full_size">Všteto za 4K: %s</string>
+    <string name="player_delay_full_size_none">Všteto za 4K: nič</string>
+    <string name="player_output_now">Zvok gre na: %s</string>
+    <string name="player_output_wired">slušalke s kablom</string>
+    <string name="player_output_phone">ta telefon</string>
+    <string name="player_heat_stays">Temperatura ostane na zaslonu</string>
+    <string name="player_heat_goes">Temperatura izgine skupaj z gumbi</string>
+    <string name="player_heat_alert">Dosegel je %s. Privoščite mu odmor: začasno ustavite za nekaj minut, odklopite polnilnik in ga umaknite s sonca ali iz ovitka.</string>
+    <string name="player_heat_alert_title">Telefon je prevroč</string>
+    <string name="player_heat_software">Ta videoposnetek se dekodira programsko, to pa je za telefon težko delo.</string>
+    <string name="player_heat_warning">Telefon se segreva: %s</string>
+    <string name="player_heat_dismiss">Zapri</string>
+    <string name="player_heat_battery">Baterija</string>
+    <string name="player_heat_hot">Vroč</string>
+    <string name="player_heat_warm">Topel</string>
+    <string name="player_heat_fine">Hladen</string>
+    <string name="player_pause">Začasno ustavi</string>
+    <string name="player_play">Predvajaj</string>
+    <string name="player_play_again">Predvajaj znova</string>
+    <string name="player_fill_screen">Zapolni zaslon</string>
+    <string name="player_whole_picture">Pokaži celo sliko</string>
+    <string name="player_turn_video">Obrni videoposnetek</string>
+    <string name="player_pill_4k_off">4K izkl.</string>
+    <string name="player_pill_4k_about">Način zaslona 4K, dotaknite se za preklop</string>
+    <string name="player_decoder_hardware">Strojno</string>
+    <string name="player_decoder_software">Programsko</string>
+    <string name="player_info_video">Video: %s</string>
+    <string name="player_info_decoder">Dekodirnik: %1$s · %2$s</string>
+    <string name="player_info_software_refused">Strojni dekodirnik telefona tega ne sprejme.</string>
+    <string name="player_info_software_no_hardware">Ta telefon za takšen videoposnetek nima strojnega dekodirnika.</string>
+    <string name="player_info_shown">Prikazano v: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Črni pasovi obrezani, sama slika ima %1$d×%2$d</string>
+    <string name="player_info_bars_move">Črni pasovi: pojavljajo se in izginjajo, zato se nič ne obreže</string>
+    <string name="player_info_panel">Zaslon: %s</string>
+    <string name="player_info_panel_full">Zaslon: %s, polna ločljivost</string>
+    <string name="player_info_panel_enough">Zaslon: %s, dovolj za ta videoposnetek</string>
+    <string name="player_info_dropped">Preskočene slike: %d</string>
+    <string name="player_info_timing">Čas slik: %+d ms</string>
+    <string name="player_info_timing_corrected">Čas slik: %1$+d ms, zato poslane %2$d ms prej</string>
+    <string name="player_info_timing_silent">Čas slik: tega telefon ne pove</string>
+    <string name="player_info_timing_not_yet">Čas slik: še ni izmerjen</string>
+    <string name="player_info_sound">Zvok: %s</string>
+    <string name="player_info_output">Zvok gre na: %1$s, %2$s</string>
+    <string name="player_settings">Nastavitve</string>
+    <string name="player_back">Nazaj</string>
+    <string name="player_position">Mesto v videoposnetku</string>
+</resources>

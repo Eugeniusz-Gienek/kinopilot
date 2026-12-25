@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">Fekete sávok levágva</string>
+    <string name="player_bubble_bars">A fekete sávokkal</string>
+    <string name="player_bubble_whole">A teljes kép</string>
+    <string name="player_bubble_fills">Kitölti a képernyőt</string>
+    <string name="player_bubble_fills_lost">Kitölti a képernyőt, a kép %d%%-a lemarad</string>
+    <string name="player_no_picture">A videó képe (%s) ezen a telefonon nem játszható le.</string>
+    <string name="player_no_sound">A videó hangja (%s) ezen a telefonon nem játszható le.</string>
+    <string name="player_unknown_kind">ismeretlen fajta</string>
+    <string name="player_unknown">ismeretlen</string>
+    <string name="player_subtitles">Feliratok</string>
+    <string name="player_sound_track">Hangsáv</string>
+    <string name="player_sound_delay">Hangkésleltetés</string>
+    <string name="player_speed">Sebesség</string>
+    <string name="player_normal_speed">Normál</string>
+    <string name="player_cut_bars">Fekete sávok levágása</string>
+    <string name="player_details">Műszaki részletek</string>
+    <string name="player_on">Be</string>
+    <string name="player_off">Ki</string>
+    <string name="player_none">Nincs</string>
+    <string name="player_track_number">%d. sáv</string>
+    <string name="player_track_unplayable">%s (ez a telefon nem tudja lejátszani)</string>
+    <string name="player_delay_none">Nincs késleltetés</string>
+    <string name="player_delay_none_inside">nincs késleltetés</string>
+    <string name="player_delay_for_this">Csak ehhez: %s</string>
+    <string name="player_delay_for_all">Ki: az érték minden olyan Bluetooth-eszközre érvényes, amelynek nincs sajátja</string>
+    <string name="player_delay_about">Ha mindent túl későn hallasz, növeld: a kép megvárja a hangot. Ha túl korán, csökkentsd. Azonnal hat, ezért akkor próbáld, amikor valaki beszél.</string>
+    <string name="player_delay_reset">Nullázás</string>
+    <string name="player_delay_full_size">A 4K miatt beleszámítva: %s</string>
+    <string name="player_delay_full_size_none">A 4K miatt beleszámítva: semmi</string>
+    <string name="player_output_now">A hang ide megy: %s</string>
+    <string name="player_output_wired">vezetékes fejhallgató</string>
+    <string name="player_output_phone">ez a telefon</string>
+    <string name="player_heat_stays">A hőmérséklet a képernyőn marad</string>
+    <string name="player_heat_goes">A hőmérséklet a gombokkal együtt eltűnik</string>
+    <string name="player_heat_alert">Már %s. Hagyd pihenni: szüneteltesd pár percre, húzd ki a töltőt, és vidd ki a napról vagy vedd ki a tokjából.</string>
+    <string name="player_heat_alert_title">A telefon túl forró</string>
+    <string name="player_heat_software">Ezt a videót szoftver dekódolja, és ez nehéz munka a telefonnak.</string>
+    <string name="player_heat_warning">A telefon melegszik: %s</string>
+    <string name="player_heat_dismiss">Bezárás</string>
+    <string name="player_heat_battery">Akkumulátor</string>
+    <string name="player_heat_hot">Forró</string>
+    <string name="player_heat_warm">Meleg</string>
+    <string name="player_heat_fine">Hűvös</string>
+    <string name="player_pause">Szünet</string>
+    <string name="player_play">Lejátszás</string>
+    <string name="player_play_again">Lejátszás újra</string>
+    <string name="player_fill_screen">Képernyő kitöltése</string>
+    <string name="player_whole_picture">A teljes kép mutatása</string>
+    <string name="player_turn_video">Videó elforgatása</string>
+    <string name="player_pill_4k_off">4K ki</string>
+    <string name="player_pill_4k_about">4K-s képernyőmód, koppints a váltáshoz</string>
+    <string name="player_decoder_hardware">Hardver</string>
+    <string name="player_decoder_software">Szoftver</string>
+    <string name="player_info_video">Videó: %s</string>
+    <string name="player_info_decoder">Dekódoló: %1$s · %2$s</string>
+    <string name="player_info_software_refused">A telefon hardveres dekódolója ezt nem fogadja el.</string>
+    <string name="player_info_software_no_hardware">Ennek a telefonnak nincs hardveres dekódolója az ilyen videókhoz.</string>
+    <string name="player_info_shown">Megjelenítve: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">Fekete sávok levágva, maga a kép %1$d×%2$d</string>
+    <string name="player_info_bars_move">Fekete sávok: jönnek-mennek, ezért semmi sem lesz levágva</string>
+    <string name="player_info_panel">Képernyő: %s</string>
+    <string name="player_info_panel_full">Képernyő: %s, a teljes felbontása</string>
+    <string name="player_info_panel_enough">Képernyő: %s, ehhez a videóhoz elég</string>
+    <string name="player_info_dropped">Kihagyott képek: %d</string>
+    <string name="player_info_timing">Képek időzítése: %+d ms</string>
+    <string name="player_info_timing_corrected">Képek időzítése: %1$+d ms, ezért %2$d ms-mal korábban küldve</string>
+    <string name="player_info_timing_silent">Képek időzítése: ezt a telefon nem árulja el</string>
+    <string name="player_info_timing_not_yet">Képek időzítése: még nincs megmérve</string>
+    <string name="player_info_sound">Hang: %s</string>
+    <string name="player_info_output">A hang ide megy: %1$s, %2$s</string>
+    <string name="player_settings">Beállítások</string>
+    <string name="player_back">Vissza</string>
+    <string name="player_position">Hely a videóban</string>
+</resources>

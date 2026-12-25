@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- The phone's player: its controls, its settings on the side and its technical details -->
+<resources>
+    <string name="player_bubble_cut">قُصّت الأشرطة السوداء</string>
+    <string name="player_bubble_bars">مع الأشرطة السوداء</string>
+    <string name="player_bubble_whole">الصورة كاملة</string>
+    <string name="player_bubble_fills">يملأ الشاشة</string>
+    <string name="player_bubble_fills_lost">يملأ الشاشة، ويُقتطع %d%% من الصورة</string>
+    <string name="player_no_picture">لا يمكن تشغيل صورة هذا الفيديو (%s) على هذا الهاتف.</string>
+    <string name="player_no_sound">لا يمكن تشغيل صوت هذا الفيديو (%s) على هذا الهاتف.</string>
+    <string name="player_unknown_kind">من نوع غير معروف</string>
+    <string name="player_unknown">غير معروف</string>
+    <string name="player_subtitles">الترجمة</string>
+    <string name="player_sound_track">المسار الصوتي</string>
+    <string name="player_sound_delay">تأخير الصوت</string>
+    <string name="player_speed">السرعة</string>
+    <string name="player_normal_speed">عادية</string>
+    <string name="player_cut_bars">قص الأشرطة السوداء</string>
+    <string name="player_details">التفاصيل التقنية</string>
+    <string name="player_on">مفعّل</string>
+    <string name="player_off">متوقف</string>
+    <string name="player_none">لا شيء</string>
+    <string name="player_track_number">المسار %d</string>
+    <string name="player_track_unplayable">%s (لا يستطيع هذا الهاتف تشغيله)</string>
+    <string name="player_delay_none">بلا تأخير</string>
+    <string name="player_delay_none_inside">بلا تأخير</string>
+    <string name="player_delay_for_this">فقط لـ %s</string>
+    <string name="player_delay_for_all">متوقف: تُستخدم القيمة لكل أجهزة Bluetooth التي ليست لها قيمة خاصة</string>
+    <string name="player_delay_about">إذا كنت تسمع الأشياء متأخرة فزد القيمة: تنتظر الصورة الصوت. وإذا كنت تسمعها مبكرة فأنقصها. يسري ذلك فورًا، فجرّبه بينما يتحدث أحدهم.</string>
+    <string name="player_delay_reset">إعادة ضبط</string>
+    <string name="player_delay_full_size">مشمول لأجل 4K: %s</string>
+    <string name="player_delay_full_size_none">مشمول لأجل 4K: لا شيء</string>
+    <string name="player_output_now">يخرج الصوت إلى: %s</string>
+    <string name="player_output_wired">سماعات سلكية</string>
+    <string name="player_output_phone">هذا الهاتف</string>
+    <string name="player_heat_stays">تبقى درجة الحرارة على الشاشة</string>
+    <string name="player_heat_goes">تختفي درجة الحرارة مع الأزرار</string>
+    <string name="player_heat_alert">وصل إلى %s. امنحه راحة: أوقف الفيديو بضع دقائق، وافصل الشاحن، وأبعده عن الشمس أو أخرجه من غطائه.</string>
+    <string name="player_heat_alert_title">الهاتف ساخن جدًا</string>
+    <string name="player_heat_software">يُفك ترميز هذا الفيديو بالبرمجيات، وهذا عمل شاق على الهاتف.</string>
+    <string name="player_heat_warning">الهاتف يسخن: %s</string>
+    <string name="player_heat_dismiss">إغلاق</string>
+    <string name="player_heat_battery">البطارية</string>
+    <string name="player_heat_hot">ساخن</string>
+    <string name="player_heat_warm">دافئ</string>
+    <string name="player_heat_fine">بارد</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_play_again">التشغيل مرة أخرى</string>
+    <string name="player_fill_screen">ملء الشاشة</string>
+    <string name="player_whole_picture">إظهار الصورة كاملة</string>
+    <string name="player_turn_video">تدوير الفيديو</string>
+    <string name="player_pill_4k_off">4K متوقف</string>
+    <string name="player_pill_4k_about">وضع شاشة 4K، انقر للتبديل</string>
+    <string name="player_decoder_hardware">العتاد</string>
+    <string name="player_decoder_software">البرمجيات</string>
+    <string name="player_info_video">الفيديو: %s</string>
+    <string name="player_info_decoder">مفكك الترميز: %1$s · %2$s</string>
+    <string name="player_info_software_refused">لا يقبل مفكك الترميز العتادي في الهاتف هذا الفيديو.</string>
+    <string name="player_info_software_no_hardware">ليس في هذا الهاتف مفكك ترميز عتادي لهذا النوع من الفيديو.</string>
+    <string name="player_info_shown">يُعرض بدقة: %1$d×%2$d</string>
+    <string name="player_info_bars_cut">قُصّت الأشرطة السوداء، والصورة نفسها %1$d×%2$d</string>
+    <string name="player_info_bars_move">الأشرطة السوداء: تظهر وتختفي، لذا لا يُقص شيء</string>
+    <string name="player_info_panel">الشاشة: %s</string>
+    <string name="player_info_panel_full">الشاشة: %s، دقتها الكاملة</string>
+    <string name="player_info_panel_enough">الشاشة: %s، تكفي لهذا الفيديو</string>
+    <string name="player_info_dropped">الصور المتخطاة: %d</string>
+    <string name="player_info_timing">توقيت الصور: %+d ms</string>
+    <string name="player_info_timing_corrected">توقيت الصور: %1$+d ms، لذا تُرسل أبكر بـ %2$d ms</string>
+    <string name="player_info_timing_silent">توقيت الصور: لا يخبر به هذا الهاتف</string>
+    <string name="player_info_timing_not_yet">توقيت الصور: لم يُقَس بعد</string>
+    <string name="player_info_sound">الصوت: %s</string>
+    <string name="player_info_output">يخرج الصوت إلى: %1$s، %2$s</string>
+    <string name="player_settings">الإعدادات</string>
+    <string name="player_back">رجوع</string>
+    <string name="player_position">الموضع في الفيديو</string>
+</resources>
