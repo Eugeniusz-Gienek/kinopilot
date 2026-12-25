@@ -253,8 +253,14 @@ public class PlayerOnPhoneTest {
         assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
         // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
         until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
-        SystemClock.sleep(600);
-        assertTrue("its buttons are there at first", onMain(() -> controls().shown()));
+        SystemClock.sleep(1500);
+        take("made again");
+        assertTrue("its buttons are there at first", onMain(() -> it().findViewById(R.id.over_controls).isShown()));
+        // Also when it comes back from somewhere else and has been playing all the time
+        until("they go", () -> !it().findViewById(R.id.over_controls).isShown());
+        tap(size()[0] * 0.5f, size()[1] * 0.3f);
+        until("a tap brings them back", () -> it().findViewById(R.id.over_controls).isShown());
+        take("made again and tapped");
     }
 
     /** The language from the app's settings, also after the phone has turned. And what's said when something's wrong */
