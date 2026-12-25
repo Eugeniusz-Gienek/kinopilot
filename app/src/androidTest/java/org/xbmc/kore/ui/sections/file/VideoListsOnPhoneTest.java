@@ -22,6 +22,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -38,6 +39,7 @@ import org.junit.runner.RunWith;
 import org.xbmc.kore.OnPhone;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
+import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.ui.sections.audio.MusicActivity;
 import org.xbmc.kore.ui.sections.musicvideos.MusicVideosActivity;
@@ -152,6 +154,55 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("more of those, too", () -> list().getAdapter().getItemCount() > fewer);
         inTheSettings(() -> settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, false).commit());
         until("as before", () -> resumed() instanceof MusicActivity && list().getAdapter().getItemCount() == fewer);
+    }
+
+    /** Hundreds of videos: turned quickly, at the same place, and Kodi isn't asked for all of them again */
+    @Test
+    public void aLongOneTurns() throws Exception {
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/many/\"}");
+        settings().edit().putBoolean("pref_videos_wide", true).putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST)
+                  .putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
+        open(FileActivity.class);
+        tapRow("Many");
+        until("all of them", () -> list().getAdapter().getItemCount() > 500
+                && !((androidx.swiperefreshlayout.widget.SwipeRefreshLayout) shown(R.id.swipe_refresh_layout)).isRefreshing());
+        for (int i = 1; i <= 30; i++) {
+            final int to = i * 7;
+            onMain(() -> { list().scrollToPosition(to); return null; });
+            SystemClock.sleep(200);
+        }
+        int asked = askedFor("/many/");
+        String top = onMain(this::top);
+        long start = SystemClock.uptimeMillis();
+        shell("settings put system user_rotation 1");
+        until("it lies", () -> lies() && list().getAdapter().getItemCount() > 500 && list().getChildCount() > 1);
+        Log.i("VideoLists", "turned within " + (SystemClock.uptimeMillis() - start) + " ms");
+        assertTrue("not a matter of seconds", SystemClock.uptimeMillis() - start < 5000);
+        SystemClock.sleep(1000);
+        List<String> shown = onMain(this::titles);
+        assertTrue(top + " is still there: " + shown, shown.contains(top));
+        assertEquals("Kodi was asked once", asked, askedFor("/many/"));
+
+        // In the background others need the memory more
+        int before = HostManager.picturesTake();
+        shell("input keyevent 3");
+        until("fewer pictures", () -> HostManager.picturesTake() <= 16 * 1024 * 1024);
+        Log.i("VideoLists", "pictures: " + before / 1024 + " kB, then " + HostManager.picturesTake() / 1024 + " kB");
+    }
+
+    /** The video at the top of the list */
+    private String top() {
+        RecyclerView list = list();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View row = list.getChildAt(i);
+            if (row.getTop() >= 0) return ((TextView) row.findViewById(R.id.title)).getText().toString();
+        }
+        return null;
+    }
+
+    private int askedFor(String folder) throws Exception {
+        java.util.Scanner all = new java.util.Scanner(new java.net.URL("http://10.0.2.2:8080/asked").openStream(), "UTF-8").useDelimiter("\\A");
+        return all.next().split("\"directory\": \"" + folder + "\", \"media\"", -1).length - 1;
     }
 
     private void inTheSettings(Runnable change) throws Exception {

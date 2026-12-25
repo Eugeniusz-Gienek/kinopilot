@@ -43,6 +43,7 @@ import org.xbmc.kore.jsonrpc.type.ApplicationType;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.NetUtils;
+import org.xbmc.kore.utils.PictureMemory;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -84,8 +85,9 @@ public class HostManager {
      * Picasso to download images from current XBMC
      */
     private Picasso currentPicasso = null;
-    // Kept so the pictures can be cleared (see clearPictureCaches)
-    private com.squareup.picasso.LruCache picassoMemoryCache = null;
+    // Kept so the pictures can be cleared (see clearPictureCaches, trimPictures)
+    private static PictureMemory picturesInMemory = null;
+    private static Picasso localPicasso = null;
     private Cache picassoDiskCache = null;
 
     /**
@@ -245,7 +247,6 @@ public class HostManager {
                 File cacheDir = NetUtils.createDefaultCacheDir(context);
                 long cacheSize = NetUtils.calculateDiskCacheSize(cacheDir);
                 picassoDiskCache = new Cache(cacheDir, cacheSize);
-                picassoMemoryCache = new com.squareup.picasso.LruCache(context);
                 OkHttpClient picassoClient = new OkHttpClient.Builder()
                         .connectTimeout(getConnection().getConnectTimeout(), TimeUnit.MILLISECONDS)
                         .authenticator(getConnection().getOkHttpAuthenticator())
@@ -254,7 +255,7 @@ public class HostManager {
 
                 currentPicasso = new Picasso.Builder(context)
                         .downloader(new OkHttp3Downloader(picassoClient))
-                        .memoryCache(picassoMemoryCache)
+                        .memoryCache(picturesInMemory(context))
 //                        .indicatorsEnabled(BuildConfig.DEBUG)
                         .build();
             }
@@ -263,12 +264,39 @@ public class HostManager {
         return currentPicasso;
     }
 
+    /** One for all pictures, wherever they're from */
+    private static synchronized PictureMemory picturesInMemory(Context context) {
+        if (picturesInMemory == null) picturesInMemory = new PictureMemory(context);
+        return picturesInMemory;
+    }
+
+    /** For pictures of files on the phone */
+    public static synchronized Picasso getLocalPicasso(Context context) {
+        if (localPicasso == null)
+            localPicasso = new Picasso.Builder(context.getApplicationContext()).memoryCache(picturesInMemory(context)).build();
+        return localPicasso;
+    }
+
+    /** The app is off the screen: only the last few pictures stay in memory, the others come back from the phone's storage */
+    public static synchronized void trimPictures() {
+        if (picturesInMemory != null) picturesInMemory.trim();
+    }
+
+    private static synchronized void forgetPictures() {
+        if (picturesInMemory != null) picturesInMemory.clear();
+    }
+
+    /** In bytes */
+    public static synchronized int picturesTake() {
+        return picturesInMemory == null ? 0 : picturesInMemory.size();
+    }
+
     /**
      * Forgets the pictures kept on the phone (in memory and on disk), so they're fetched from Kodi again,
      * e.g. after a picture file on Kodi was replaced by one with the same name
      */
     public void clearPictureCaches(final Runnable done) {
-        if (picassoMemoryCache != null) picassoMemoryCache.clear();
+        forgetPictures();
         final Cache disk = picassoDiskCache;
         final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         new Thread(() -> {
@@ -499,6 +527,7 @@ public class HostManager {
             // So, for now, just let it be...
 //            currentPicasso.shutdown();
             currentPicasso = null;
+            forgetPictures();
         }
     }
 

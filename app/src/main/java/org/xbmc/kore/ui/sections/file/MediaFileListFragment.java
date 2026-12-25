@@ -1891,6 +1891,13 @@ public class MediaFileListFragment extends AbstractListFragment {
             }
         }
 
+        /** Rows waiting to be used again don't need to hold on to a big picture */
+        @Override
+        public void onViewRecycled(@NonNull ViewHolder holder) {
+            if (hostManager.getPicasso() != null) hostManager.getPicasso().cancelRequest(holder.art);
+            holder.art.setImageDrawable(null);
+        }
+
         /** Whether it's a video that Kodi's library doesn't have, in a place where it could have it */
         private boolean isMarked(FileLocation f) {
             return Files.Media.VIDEO.equalsIgnoreCase(mediaType) && !f.isDirectory && !f.missing && f.libraryType == null &&

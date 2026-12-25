@@ -24,6 +24,9 @@ for n in "Violet - Paradise (feat. Mara)" "Mara - Until Silence" "Mara & Dora - 
          "Violet - Mother Earth" "noname"; do echo "$n" > "$1/duets/$n.mp4"; done
 cp -r "$1/duets" "$1/singles"
 mkdir "$1/own"; for n in "Violet - At Home (Official Video)" "Violet - In the Garden"; do echo "$n" > "$1/own/$n.mp4"; done
+# As many as a real collection has
+mkdir "$1/many"; for i in $(seq 1 100); do for n in "Ünïcode Bänd $((i % 37)) - Sóng number $i (Official Video)" "Band $((i % 23)) - Another $i (feat. Singer $((i % 11)))" \
+    "The Łong Name $((i % 41)) & Friend $((i % 7)) - Walking $i" "Zespół $((i % 19)) - Pieśń $i [4K]" "AC-DC $((i % 5)) - Live at $i"; do echo x > "$1/many/$n.mp4"; done; done
 # For the videos' pictures
 i=0; for c in 205080:e07030 104030:90d060 502010:f0d080 101018:7080f0 601040:f080a0 104050:60e0e0; do
     ffmpeg -v error -y -f lavfi -i "gradients=size=1280x720:c0=0x${c%:*}:c1=0x${c#*:}:x0=0:y0=0:x1=1280:y1=720:duration=1:rate=1" -frames:v 1 "$1/pictures/$i.jpg"; i=$((i + 1))

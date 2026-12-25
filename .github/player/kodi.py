@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -72,6 +73,9 @@ def by_id(number):
 
 def directory(p):
     folder = p["directory"]
+    if folder == "/many/":
+        # A real Kodi needs its time for that many
+        time.sleep(3)
     if folder.startswith("videodb://musicvideos/tags/"):
         number = int(folder.rstrip("/").rsplit("/", 1)[1])
         if number > len(tags()):
@@ -120,11 +124,23 @@ def scan(p):
     return "OK"
 
 
+playing = []
+
+
+def properties(p):
+    now = int(time.time() - playing[0]) + 5
+    at = lambda t: {"hours": t // 3600, "minutes": t // 60 % 60, "seconds": t % 60, "milliseconds": 0}
+    return {"speed": 1, "percentage": now / 36, "position": 0, "time": at(now), "totaltime": at(3600), "repeat": "off", "shuffled": False,
+            "currentaudiostream": {}, "currentsubtitle": {}, "audiostreams": [], "subtitles": [], "playlistid": 1, "subtitleenabled": False,
+            "partymode": False}
+
+
 ANSWERS = {
     "JSONRPC.Ping": lambda p: "pong",
     "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
                                                {"label": "Duets", "file": "/duets/"},
-                                               {"label": "My own", "file": "/own/"}]
+                                               {"label": "My own", "file": "/own/"},
+                                               {"label": "Many", "file": "/many/"}]
                                    if p["media"] == "video" else []},
     "Files.GetDirectory": directory,
     "Files.GetFileDetails": lambda p: {"filedetails": item(p["file"])},
@@ -144,7 +160,10 @@ ANSWERS = {
     "Test.Addon": lambda p: by_names.update(addon=p["is"]) or "OK",
     "Playlist.Add": lambda p: "OK",
     "Player.Open": lambda p: "OK",
-    "Player.GetActivePlayers": lambda p: [],
+    "Player.GetActivePlayers": lambda p: [{"playerid": 1, "playertype": "internal", "type": "video"}] if playing else [],
+    "Player.GetProperties": properties,
+    "Player.GetItem": lambda p: {"item": dict(item("/clips/Singer - Known.mkv"), displayartist="Singer", album="", art={}, description="")},
+    "Test.Play": lambda p: (playing.append(time.time()) if p["on"] else playing.clear()) or "OK",
 }
 
 

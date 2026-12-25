@@ -287,6 +287,14 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
                                   wide ? WideView.pictureHeight(context) : artHeight, this);
         }
 
+        /** Rows waiting to be used again don't need to hold on to a big picture */
+        @Override
+        public void onViewRecycled(@NonNull CursorViewHolder holder) {
+            ImageView art = ((ViewHolder) holder).artView;
+            if (hostManager.getPicasso() != null) hostManager.getPicasso().cancelRequest(art);
+            art.setImageDrawable(null);
+        }
+
         private static final int TYPE_ROW = 0, TYPE_WIDE = 1;
 
         @Override

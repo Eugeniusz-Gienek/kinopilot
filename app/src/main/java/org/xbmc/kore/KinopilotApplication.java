@@ -18,6 +18,7 @@ package org.xbmc.kore;
 import android.app.Application;
 
 import org.xbmc.kore.host.ForegroundConnection;
+import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.utils.CrashCatcher;
 
 /**
@@ -30,5 +31,12 @@ public class KinopilotApplication extends Application {
         super.onCreate();
         CrashCatcher.install(this);
         ForegroundConnection.install(this);
+    }
+
+    /** Off the screen: the memory is for whatever the phone is used for now */
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_UI_HIDDEN) HostManager.trimPictures();
     }
 }

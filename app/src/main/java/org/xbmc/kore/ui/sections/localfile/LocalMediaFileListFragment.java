@@ -45,7 +45,6 @@ import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.squareup.picasso.Picasso;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
@@ -645,10 +644,10 @@ public class LocalMediaFileListFragment extends AbstractListFragment implements 
             setViewText(sizeDuration, fileLocation.sizeDuration);
 
             CharacterDrawable avatarDrawable = UIUtils.getCharacterAvatar(context, fileLocation.fileName);
-            Picasso.get().cancelRequest(art);
+            HostManager.getLocalPicasso(context).cancelRequest(art);
             String mimeType = fileLocation.getMimeType();
             if (fileLocation.isFile() && mimeType != null && mimeType.startsWith("image/")) {
-                Picasso.get()
+                HostManager.getLocalPicasso(context)
                        .load(Uri.parse(fileLocation.fullPath))
                        .placeholder(avatarDrawable)
                        .resize(artWidth, artHeight)
