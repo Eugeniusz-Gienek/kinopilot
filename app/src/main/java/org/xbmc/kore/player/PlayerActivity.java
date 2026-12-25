@@ -1176,7 +1176,10 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         PlayItem item = item();
         boolean video = item == null || item.video;
         android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) frame.getLayoutParams();
-        int width = root.getWidth() - insets.left - insets.right, height = root.getHeight();
+        // Just turned: it still has the size from before that
+        boolean old = root.getWidth() > root.getHeight() != sideways();
+        int width = (old ? root.getHeight() : root.getWidth()) - insets.left - insets.right;
+        int height = old ? root.getWidth() : root.getHeight();
         int want = full || width <= 0 ? ViewGroup.LayoutParams.MATCH_PARENT
                                       : video ? width * 9 / 16 : Math.min(width, Math.round(height * 0.45f));
         if (lp.height != want) {

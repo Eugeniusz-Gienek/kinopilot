@@ -84,7 +84,7 @@ final class Now implements AnalyticsListener {
 
     @Override
     public void onVideoDisabled(@NonNull EventTime t, @NonNull DecoderCounters counters) {
-        videoDecoder = null;
+        // Its decoder can stay for the next one, and nobody says so then. When it goes, that's said
         videoFormat = null;
     }
 

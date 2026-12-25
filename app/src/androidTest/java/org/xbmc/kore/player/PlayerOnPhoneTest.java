@@ -124,6 +124,8 @@ public class PlayerOnPhoneTest {
         SystemClock.sleep(1000);
         onMain(() -> { controls().show(true); return null; });
         take("full screen");
+        // The test before this one had a video, too, and its decoder may be kept
+        until("which decoder", () -> controls().roomy() && it().findViewById(R.id.over_decoder).isShown());
         assertEquals(View.VISIBLE, seen(R.id.over_fill));
         assertEquals(View.VISIBLE, seen(R.id.over_turn));
 
@@ -171,6 +173,8 @@ public class PlayerOnPhoneTest {
         press(R.id.over_full);
         until("the details are back", () -> it().findViewById(R.id.player_details).isShown());
         SystemClock.sleep(500);
+        int[] now = size();
+        assertEquals("16:9", now[0] * 9 / 16, now[1]);
         take("a tall one with details");
     }
 
@@ -191,6 +195,9 @@ public class PlayerOnPhoneTest {
         press(R.id.over_full);
         until("upright with details", () -> !lies() && it().findViewById(R.id.player_details).isShown());
         assertTrue(onMain(() -> it().player().isPlaying()));
+        SystemClock.sleep(800);
+        int[] now = size();
+        assertEquals("16:9", now[0] * 9 / 16, now[1]);
     }
 
     @Test
