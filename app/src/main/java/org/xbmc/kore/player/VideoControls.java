@@ -236,6 +236,8 @@ final class VideoControls {
     // ---- What's there
 
     void on(boolean on) {
+        // It may have been playing for long: the buttons are there for a moment all the same
+        if (on && !this.on) keep();
         this.on = on;
         holder.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) sheet.close();

@@ -163,11 +163,13 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <!-- As high as the row: with just the text's height it could shrink, but never grow again -->
                 <TextView
                     android:id="@+id/over_time"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:gravity="center_vertical"
                     android:maxLines="1"
                     android:paddingStart="16dp"
                     android:paddingEnd="4dp"

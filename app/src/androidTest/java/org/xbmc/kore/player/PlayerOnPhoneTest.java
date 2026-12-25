@@ -190,6 +190,8 @@ public class PlayerOnPhoneTest {
         SystemClock.sleep(800);
         onMain(() -> { controls().show(true); return null; });
         take("a wide one standing");
+        assertTrue("the time can be read", onMain(() -> ((android.widget.TextView) it().findViewById(R.id.over_time)).getTextSize()
+                                                        > 12 * it().getResources().getDisplayMetrics().density));
         press(R.id.over_turn);
         until("it lies again", this::lies);
         press(R.id.over_full);
@@ -251,6 +253,8 @@ public class PlayerOnPhoneTest {
         assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
         // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
         until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
+        SystemClock.sleep(600);
+        assertTrue("its buttons are there at first", onMain(() -> controls().shown()));
     }
 
     /** The language from the app's settings, also after the phone has turned. And what's said when something's wrong */
