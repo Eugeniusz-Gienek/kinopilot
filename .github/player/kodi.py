@@ -75,6 +75,8 @@ def directory(p):
         if number > len(tags()):
             raise NotThere()
         return {"files": [item(f) for f in library if tags()[number - 1] in library[f]["tag"]]}
+    if folder == "videodb://musicvideos/titles/":
+        return {"files": [item(f) for f in library]}
     return {"files": [item(folder.rstrip("/") + "/" + n) for n in names_in(folder)]}
 
 

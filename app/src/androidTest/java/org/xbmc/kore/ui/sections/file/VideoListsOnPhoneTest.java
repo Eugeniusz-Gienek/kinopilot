@@ -16,7 +16,6 @@
 package org.xbmc.kore.ui.sections.file;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Intent;
@@ -29,6 +28,7 @@ import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.viewpager2.widget.ViewPager2;
 
 import org.junit.After;
 import org.junit.Before;
@@ -38,6 +38,7 @@ import org.xbmc.kore.OnPhone;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.service.library.LibrarySyncService;
+import org.xbmc.kore.ui.sections.audio.MusicActivity;
 import org.xbmc.kore.ui.sections.musicvideos.MusicVideosActivity;
 
 import java.net.HttpURLConnection;
@@ -124,12 +125,24 @@ public class VideoListsOnPhoneTest extends OnPhone {
     public void musicVideosToo() throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
         c.setDoOutput(true);
-        c.getOutputStream().write("{\"id\":1,\"method\":\"VideoLibrary.Scan\",\"params\":{\"directory\":\"/duets/\"}}".getBytes("UTF-8"));
+        c.getOutputStream().write("{\"id\":1,\"method\":\"VideoLibrary.Scan\",\"params\":{\"directory\":\"/singles/\"}}".getBytes("UTF-8"));
         assertEquals(200, c.getResponseCode());
-        settings().edit().putString("pref_music_sort_music_videos", "artist").putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
+
+        // The section with Kodi's own views of them
+        settings().edit().putString("pref_music_sort_music_videos", "artist").putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST)
+                  .putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
         open(MusicVideosActivity.class);
-        onMain(() -> app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true)));
-        until("the library's", () -> text("Until Silence") != null);
+        until("Kodi's", () -> row("Until Silence") != null);
+        assertEquals("in the library", View.GONE, (int) onMain(() -> row("Until Silence").findViewById(R.id.not_in_library).getVisibility()));
+        SystemClock.sleep(1000);
+        take("music videos section");
+        closeAll();
+
+        // The Music section's list, from the phone's copy of the library
+        open(MusicActivity.class);
+        app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true));
+        onMain(() -> { ((ViewPager2) find(resumed().getWindow().getDecorView(), v -> v instanceof ViewPager2)).setCurrentItem(4, false); return null; });
+        until("the phone's", () -> text("Until Silence") != null);
         SystemClock.sleep(1500);
         take("music videos by artist");
         assertEquals(2, java.util.Collections.frequency(onMain(this::titles), "Paradise (feat. Mara)"));
@@ -137,7 +150,6 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("wide, too", () -> pictures().get(0).getWidth() > 900);
         SystemClock.sleep(1500);
         take("music videos wide");
-        assertNotNull(onMain(() -> pictures().get(0)));
     }
 
     private boolean lies() {
