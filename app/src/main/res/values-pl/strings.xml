@@ -747,6 +747,8 @@
     <string name="library_added">Dodano do biblioteki Kodi</string>
     <string name="library_not_added_title">Kodi tego nie dodał</string>
     <string name="library_not_added">Kodi dodaje wideo tylko ze źródeł, które mają ustawiony typ zawartości. Na telewizorze: Wideo → Pliki, przytrzymaj źródło, wybierz „Ustaw zawartość” i wskaż Teledyski albo Filmy. Potem spróbuj ponownie.</string>
+    <string name="library_not_added_no_info">Kodi dodaje wideo z tego folderu, ale o tym pliku nie znalazł żadnych informacji: nie ma obok niego pliku .nfo. Utwórz plik .nfo (robi to mvtag lub inny program do tagowania), a potem zaktualizuj bibliotekę jeszcze raz.</string>
+    <string name="library_not_added_seen">Folder jest w porządku, a plik ma swój .nfo. Kodi pewnie sprawdził go, zanim .nfo się pojawił, a folder pomija, dopóki któreś wideo się w nim nie zmieni. Zmień nazwę lub datę tego pliku i zaktualizuj bibliotekę jeszcze raz.</string>
     <!-- Pictures -->
     <string name="previews_own">Własny obrazek wideo, a gdy go nie ma – klatka</string>
     <string name="action_refresh_pictures">Odśwież obrazki</string>

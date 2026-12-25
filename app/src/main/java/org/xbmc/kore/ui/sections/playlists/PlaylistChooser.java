@@ -24,6 +24,8 @@ import android.util.TypedValue;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.annotation.VisibleForTesting;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -131,22 +133,101 @@ public final class PlaylistChooser {
                         // The screen it was asked from is gone
                     }
                 } else {
-                    explainContentType(context);
+                    explainNotAdded(context, file, folder);
                 }
             });
         });
     }
 
+    /**
+     * Why Kodi didn't take the file. If its library has other videos from that folder, the folder is fine and it's
+     * about the file: Kodi found no information for it, or it looked at it before its .nfo was there (Kodi
+     * remembers a folder by its videos' names, sizes and dates, and skips it while those stay the same)
+     */
+    private static void explainNotAdded(final Context context, final String file, final String folder) {
+        final String[] methods = {"VideoLibrary.GetMusicVideos", "VideoLibrary.GetMovies", "VideoLibrary.GetEpisodes"};
+        final int[] left = {methods.length};
+        final boolean[] known = {false};
+        final Runnable answered = () -> {
+            if (--left[0] > 0) return;
+            if (!known[0]) {
+                explainContentType(context);
+                return;
+            }
+            hasNfo(context, file, folder, nfo ->
+                    explain(context, nfo ? R.string.library_not_added_seen : R.string.library_not_added_no_info));
+        };
+        for (String method : methods) {
+            new GenericApiMethod(method)
+                    .param("filter", GenericApiMethod.object().put("field", "path").put("operator", "startswith")
+                                                     .put("value", folder))
+                    .param("limits", GenericApiMethod.object().put("start", 0).put("end", 1))
+                    .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
+                        @Override
+                        public void onSuccess(JsonNode result) {
+                            if (result.path("limits").path("total").asInt(0) > 0) known[0] = true;
+                            answered.run();
+                        }
+
+                        @Override
+                        public void onError(int errorCode, String description) { answered.run(); }
+                    }, handler);
+        }
+    }
+
+    private interface Answer {
+        void onAnswer(boolean yes);
+    }
+
+    /** Whether there's an .nfo of the same name next to the file */
+    private static void hasNfo(Context context, String file, String folder, final Answer answer) {
+        final String nfo = nfoName(file);
+        new GenericApiMethod("Files.GetDirectory").param("directory", folder).param("media", Files.Media.FILES)
+                .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
+                    @Override
+                    public void onSuccess(JsonNode result) {
+                        for (JsonNode f : result.path("files")) {
+                            if (nfo.equalsIgnoreCase(nameOf(f.path("file").asText("")))) {
+                                answer.onAnswer(true);
+                                return;
+                            }
+                        }
+                        answer.onAnswer(false);
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) { answer.onAnswer(false); }
+                }, handler);
+    }
+
+    /** The file's name, whichever way its path is written */
+    @VisibleForTesting
+    static String nameOf(String path) {
+        return path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+    }
+
+    /** "/x/TARJA - Jingle Bells.mkv" -> "TARJA - Jingle Bells.nfo" */
+    @VisibleForTesting
+    static String nfoName(String file) {
+        String name = nameOf(file);
+        int dot = name.lastIndexOf('.');
+        return (dot > 0 ? name.substring(0, dot) : name) + ".nfo";
+    }
+
     private static void explainContentType(Context context) {
+        explain(context, R.string.library_not_added);
+    }
+
+    private static void explain(Context context, @StringRes int message) {
         try {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.library_not_added_title)
-                    .setMessage(R.string.library_not_added)
+                    .setMessage(message)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         } catch (RuntimeException e) {
             // The screen is gone (the update took a while): a toast still gets the message across
-            Toast.makeText(context.getApplicationContext(), R.string.library_not_added, Toast.LENGTH_LONG).show();
+            Toast.makeText(context.getApplicationContext(), message, Toast.LENGTH_LONG).show();
         }
     }
 
