@@ -683,7 +683,6 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
             favouriteAskedFor = item.file;
             favourite = false;
             actionFavourite.setText(R.string.menu_add_favourite);
-            final String file = item.file;
             MediaFavourites.isFavourite(this, file, is -> {
                 if (!file.equals(favouriteAskedFor)) return;
                 favourite = is;
