@@ -150,6 +150,7 @@ public class GridRecyclerView extends FastScrollRecyclerView {
      */
     public void setColumnCount(int count) {
         columnCount = count;
+        requestLayout();
         invalidate();
     }
 

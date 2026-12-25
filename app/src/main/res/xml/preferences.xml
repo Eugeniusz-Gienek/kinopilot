@@ -136,6 +136,13 @@
     <!-- Per Files tab -->
     <PreferenceCategory android:title="@string/pref_category_files_video">
         <SwitchPreferenceCompat
+            android:key="pref_mark_not_in_library"
+            android:title="@string/pref_mark_not_in_library_title"
+            android:summary="@string/pref_mark_not_in_library_summary"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
             android:key="pref_show_letter_index_video"
             android:title="@string/pref_show_letter_index_title"
             android:summary="@string/pref_show_letter_index_summary"
@@ -312,6 +319,13 @@
             android:title="@string/pref_band_names_title"
             android:summary="@string/pref_band_names_summary"
             android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="pref_every_artist"
+            android:title="@string/pref_every_artist_title"
+            android:summary="@string/pref_every_artist_summary"
+            android:defaultValue="false"
             app:singleLineTitle="false"/>
 
         <SwitchPreferenceCompat

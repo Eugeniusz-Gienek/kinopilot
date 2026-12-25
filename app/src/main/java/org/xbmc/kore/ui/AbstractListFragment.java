@@ -86,10 +86,7 @@ public abstract class AbstractListFragment
 			onListItemClicked(v, position);
 		});
 
-		if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-							 .getBoolean(Settings.KEY_PREF_SINGLE_COLUMN, Settings.DEFAULT_PREF_SINGLE_COLUMN)) {
-			binding.list.setColumnCount(1);
-		}
+		applyColumns();
 
 		binding.list.setAdapter(adapter);
 		if (shouldPostponeReenterTransition) {
@@ -97,6 +94,20 @@ public abstract class AbstractListFragment
 			// element transition, until the list is loaded
 			postponeEnterTransition();
 		}
+	}
+
+	/** How many columns the list has whatever is chosen for lists; 0 to go by that */
+	protected int fixedColumns() {
+		return 0;
+	}
+
+	/** To be called when {@link #fixedColumns()} changes */
+	protected void applyColumns() {
+		if (binding == null) return;
+		int fixed = fixedColumns();
+		boolean single = PreferenceManager.getDefaultSharedPreferences(requireContext())
+										  .getBoolean(Settings.KEY_PREF_SINGLE_COLUMN, Settings.DEFAULT_PREF_SINGLE_COLUMN);
+		binding.list.setColumnCount(fixed > 0 ? fixed : single ? 1 : GridRecyclerView.AUTO_FIT);
 	}
 
 	@Override
@@ -131,7 +142,9 @@ public abstract class AbstractListFragment
 	public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
 		inflater.inflate(R.menu.abstractlistfragment, menu);
 
-		if(binding.list.isMultiColumnSupported()) {
+		if (fixedColumns() > 0) {
+			menu.findItem(R.id.action_multi_single_columns).setVisible(false);
+		} else if(binding.list.isMultiColumnSupported()) {
 			if (PreferenceManager
 					.getDefaultSharedPreferences(requireContext())
 					.getBoolean(Settings.KEY_PREF_SINGLE_COLUMN,

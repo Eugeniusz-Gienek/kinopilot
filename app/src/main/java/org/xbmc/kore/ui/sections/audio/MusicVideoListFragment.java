@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.ui.sections.audio;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.database.Cursor;
@@ -22,6 +23,9 @@ import android.net.Uri;
 import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -29,8 +33,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 
 import org.xbmc.kore.R;
+import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.provider.MediaContract;
@@ -39,9 +45,15 @@ import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.service.library.SyncUtils;
 import org.xbmc.kore.ui.AbstractInfoFragment;
 import org.xbmc.kore.ui.RecyclerViewCursorAdapter;
+import org.xbmc.kore.ui.viewgroups.WideView;
+import org.xbmc.kore.utils.Artists;
 import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.UIUtils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Fragment that presents the artists list
@@ -71,6 +83,73 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
     public void onDetach() {
         super.onDetach();
         listenerActivity = null;
+    }
+
+    private boolean isWide() {
+        return isAdded() && WideView.isOn(requireContext());
+    }
+
+    @Override
+    protected int fixedColumns() {
+        return isWide() ? WideView.columns(requireContext()) : 0;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // The wide view may have been switched in Files, or songs listed under every artist from now on
+        if (shownWide != isWide()) viewChanged();
+        else if (shownEveryArtist != Settings.listUnderEveryArtist(requireContext())) restartLoader();
+    }
+
+    private boolean shownWide, shownEveryArtist;
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void viewChanged() {
+        shownWide = isWide();
+        applyColumns();
+        getAdapter().notifyDataSetChanged();
+        requireActivity().invalidateOptionsMenu();
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        WideView.onCreateOptionsMenu(requireContext(), menu, inflater);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (WideView.onOptionsItemSelected(requireContext(), item, this::viewChanged)) return true;
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
+        shownEveryArtist = Settings.listUnderEveryArtist(requireContext());
+        super.onLoadFinished(loader, shownEveryArtist && tools != null && tools.sort().byArtist ?
+                                     underEveryArtist(cursor, tools.descending()) : cursor);
+    }
+
+    /** Each clip under everyone who's on it (see Artists) */
+    private static Cursor underEveryArtist(Cursor c, boolean descending) {
+        List<List<String>> credits = new ArrayList<>();
+        List<String> bands = new ArrayList<>();
+        for (boolean more = c.moveToFirst(); more; more = c.moveToNext()) {
+            String band = bandOf(c), all = c.getString(MusicVideosListQuery.ARTIST);
+            bands.add(band);
+            List<String> artists = new ArrayList<>();
+            if (band != null) artists.add(band);
+            // The band's own name may have a comma in it, what comes after it is a list
+            if (band != null && all != null && all.startsWith(band + SyncUtils.LIST_DELIMITER)) {
+                Collections.addAll(artists, all.substring(band.length() + SyncUtils.LIST_DELIMITER.length())
+                                               .split(SyncUtils.LIST_DELIMITER));
+            } else if (band != null && all != null) {
+                artists.add(all);
+            }
+            credits.add(Artists.credited(artists, c.getString(MusicVideosListQuery.TITLE)));
+        }
+        return RepeatedRowsCursor.byArtist(c, Artists.apart(credits), MusicVideosListQuery.TITLE, descending);
     }
 
     @Override
@@ -121,6 +200,7 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
 
     /** The clip's band; for clips synced before it was kept, the first of the stored artists */
     private static String bandOf(Cursor c) {
+        if (c instanceof RepeatedRowsCursor) return ((RepeatedRowsCursor) c).artist();
         String band = c.getString(MusicVideosListQuery.BAND);
         if (band != null) return band;
         String artists = c.getString(MusicVideosListQuery.ARTIST);
@@ -200,10 +280,20 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
         @NonNull
         @Override
         public CursorViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            boolean wide = viewType == TYPE_WIDE;
             View view = LayoutInflater.from(context)
-                                      .inflate(R.layout.item_music_generic, parent, false);
-            return new ViewHolder(view, context, hostManager, artWidth, artHeight, this);
+                                      .inflate(wide ? R.layout.item_video_wide : R.layout.item_music_generic, parent, false);
+            return new ViewHolder(view, context, hostManager, wide ? WideView.pictureWidth(context) : artWidth,
+                                  wide ? WideView.pictureHeight(context) : artHeight, this);
         }
+
+        private static final int TYPE_ROW = 0, TYPE_WIDE = 1;
+
+        @Override
+        public int getItemViewType(int position) {
+            return WideView.isOn(context) ? TYPE_WIDE : TYPE_ROW;
+        }
+
         protected int getSectionColumnIdx() { return MusicVideosListQuery.TITLE; }
     }
 

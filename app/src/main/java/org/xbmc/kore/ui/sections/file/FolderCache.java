@@ -132,6 +132,7 @@ public final class FolderCache {
                 !Objects.equals(x.details, y.details) || !Objects.equals(x.sizeDuration, y.sizeDuration) ||
                 !Objects.equals(x.artUrl, y.artUrl) || !Objects.equals(x.date, y.date) ||
                 !Objects.equals(x.artist, y.artist) || !Objects.equals(x.band, y.band) ||
+                !Objects.equals(x.artists, y.artists) ||
                 !Objects.equals(x.album, y.album) ||
                 !Objects.equals(x.rawTitle, y.rawTitle) || !Objects.equals(x.modifiedFull, y.modifiedFull) ||
                 !Objects.equals(x.libraryType, y.libraryType) || x.libraryId != y.libraryId) {
@@ -168,6 +169,10 @@ public final class FolderCache {
             o.put("rawTitle", f.rawTitle);
             o.put("artist", f.artist);
             o.put("band", f.band);
+            if (f.artists != null) {
+                ArrayNode artists = o.putArray("artists");
+                for (String artist : f.artists) artists.add(artist);
+            }
             o.put("album", f.album);
             o.put("size", f.sizeBytes);
             o.put("modified", f.modifiedFull);
@@ -188,6 +193,10 @@ public final class FolderCache {
             f.rawTitle = text(o, "rawTitle");
             f.artist = text(o, "artist");
             f.band = text(o, "band");
+            if (o.path("artists").isArray()) {
+                f.artists = new ArrayList<>();
+                for (JsonNode artist : o.path("artists")) f.artists.add(artist.asText());
+            }
             f.album = text(o, "album");
             f.sizeBytes = o.path("size").asLong(0);
             f.modifiedFull = text(o, "modified");

@@ -375,6 +375,20 @@ public class Settings {
                                                                                  DEFAULT_PREF_BAND_NAMES);
     }
 
+    /** In lists sorted by artist, a song by several artists is listed under each of them */
+    public static final String KEY_PREF_EVERY_ARTIST = "pref_every_artist";
+
+    public static boolean listUnderEveryArtist(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_PREF_EVERY_ARTIST, false);
+    }
+
+    /** A small mark on videos in Files that aren't in Kodi's library */
+    public static final String KEY_PREF_MARK_NOT_IN_LIBRARY = "pref_mark_not_in_library";
+
+    public static boolean markNotInLibrary(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_PREF_MARK_NOT_IN_LIBRARY, true);
+    }
+
     /** Files list: sort (FileListView.SORT_*), descending, list style (FileListView.STYLE_*) */
     public static final String KEY_PREF_FILE_SORT = "pref_file_sort";
     public static final String KEY_PREF_FILE_SORT_DESC = "pref_file_sort_desc";

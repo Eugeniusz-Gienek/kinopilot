@@ -69,6 +69,7 @@ import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
 import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
+import org.xbmc.kore.ui.viewgroups.WideView;
 import org.xbmc.kore.utils.ArtLoader;
 import org.xbmc.kore.utils.BandName;
 import org.xbmc.kore.utils.FileDownloadHelper;
@@ -191,6 +192,19 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         letterIndex = LetterIndex.attach(view, binding.list);
         bandHeaders = new BandHeaderDecoration(binding.list);
+        bandHeaders.setFullWidth(position -> isWide() && !((MediaFileListAdapter) getAdapter()).isVideo(position));
+        // What kind of media is known by now
+        applyColumns();
+    }
+
+    /** Whether videos are shown big, one below the other (see WideView) */
+    private boolean isWide() {
+        return Files.Media.VIDEO.equalsIgnoreCase(mediaType) && isAdded() && WideView.isOn(requireContext());
+    }
+
+    @Override
+    protected int fixedColumns() {
+        return isWide() ? WideView.columns(requireContext()) : 0;
     }
 
     /**
@@ -226,6 +240,8 @@ public class MediaFileListFragment extends AbstractListFragment {
         sortMode = sort;
         sortDescending = descending;
         listStyle = style;
+        // The wide view may have been switched in another list of videos
+        applyColumns();
         // Also picks up Settings changes (A-Z strip, folders among files); re-sorting a folder is cheap
         if (getAdapter() != null) ((MediaFileListAdapter) getAdapter()).applyView();
         // If we were asked to delay the load, only load now, as we're only visible now
@@ -281,18 +297,8 @@ public class MediaFileListFragment extends AbstractListFragment {
             loadContents(true);
             return;
         }
-        keepFile = null;
-        RecyclerView.LayoutManager lm = binding.list.getLayoutManager();
+        rememberPlace();
         MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
-        if (lm instanceof LinearLayoutManager && adapter != null) {
-            int first = ((LinearLayoutManager) lm).findFirstVisibleItemPosition();
-            FileLocation top = first >= 0 ? adapter.getItem(first) : null;
-            View view = first >= 0 ? lm.findViewByPosition(first) : null;
-            if (top != null && view != null) {
-                keepFile = top.file;
-                keepOffset = view.getTop() - binding.list.getPaddingTop();
-            }
-        }
         List<FileLocation> shown = new ArrayList<>();
         if (adapter != null && adapter.allItems != null) {
             for (FileLocation f : adapter.allItems) if (!"..".equals(f.title)) shown.add(f);
@@ -304,6 +310,22 @@ public class MediaFileListFragment extends AbstractListFragment {
         int hostId = hostManager.getHostInfo() != null ? hostManager.getHostInfo().getId() : -1;
         fetchDirectory(currentLocation, FolderCache.key(hostId, mediaType, currentLocation.file, previews), previews,
                        cacheMode, shown.isEmpty() ? null : shown);
+    }
+
+    /** Which file is at the top of the screen, for restorePlace */
+    private void rememberPlace() {
+        keepFile = null;
+        if (binding == null) return;
+        RecyclerView.LayoutManager lm = binding.list.getLayoutManager();
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        if (!(lm instanceof LinearLayoutManager) || adapter == null) return;
+        int first = ((LinearLayoutManager) lm).findFirstVisibleItemPosition();
+        FileLocation top = first >= 0 && first < adapter.getItemCount() ? adapter.getItem(first) : null;
+        View view = first >= 0 ? lm.findViewByPosition(first) : null;
+        if (top != null && view != null) {
+            keepFile = top.file;
+            keepOffset = view.getTop() - binding.list.getPaddingTop();
+        }
     }
 
     /** Back to the file that was at the top of the screen before the refresh */
@@ -624,6 +646,8 @@ public class MediaFileListFragment extends AbstractListFragment {
         if (descending != null) descending.setChecked(sortDescending);
         checkMenuItem(menu, styleItemId(listStyle));
 
+        if (Files.Media.VIDEO.equalsIgnoreCase(mediaType)) WideView.onCreateOptionsMenu(requireContext(), menu, inflater);
+
         MenuItem library = menu.findItem(R.id.action_library);
         if (library != null) library.setVisible(LibraryUpdater.supports(mediaType));
         // Selecting is for "picture in lists", which videos and music have
@@ -826,10 +850,21 @@ public class MediaFileListFragment extends AbstractListFragment {
         requireActivity().invalidateOptionsMenu();
     }
 
+    /** Normal or wide: the same place in the list, looking different */
+    private void videoViewChanged() {
+        rememberPlace();
+        applyColumns();
+        ((MediaFileListAdapter) getAdapter()).applyView();
+        restorePlace();
+        requireActivity().invalidateOptionsMenu();
+    }
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.action_refresh_folder) {
+        if (WideView.onOptionsItemSelected(requireContext(), item, this::videoViewChanged)) {
+            return true;
+        } else if (id == R.id.action_refresh_folder) {
             refreshKeepingPlace();
             return true;
         } else if (id == R.id.action_refresh_pictures) {
@@ -970,7 +1005,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      */
     private void onPlayFolderTapped() {
         final List<FileLocation> files = new ArrayList<>();
-        for (FileLocation fl : ((MediaFileListAdapter) getAdapter()).getFileItemList()) {
+        for (FileLocation fl : FileListView.eachOnce(((MediaFileListAdapter) getAdapter()).getFileItemList())) {
             if (fl != null && fl.file != null && !fl.isDirectory && !fl.missing) files.add(fl);
         }
         if (files.isEmpty()) {
@@ -1413,7 +1448,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         java.util.List<org.xbmc.kore.player.PlayItem> items = new ArrayList<>();
         int start = 0;
         MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
-        java.util.List<FileLocation> shown = adapter == null ? null : adapter.fileLocationItems;
+        java.util.List<FileLocation> shown = adapter == null ? null : FileListView.eachOnce(adapter.getFileItemList());
         java.util.List<FileLocation> around = music && shown != null ? shown : java.util.Collections.singletonList(loc);
         for (FileLocation f : around) {
             if (f.isDirectory || f.file == null) continue;
@@ -1705,11 +1740,10 @@ public class MediaFileListFragment extends AbstractListFragment {
                                 } else if (itemId == R.id.action_play_from_this_item) {
                                     mediaQueueFileLocation.clear();
                                     startPlaylistAfterQueueing = false;
-                                    FileLocation fl;
                                     // start playing the selected one, then queue the rest
-                                    for (int i = position + 1; i < fileLocationItems.size(); i++) {
-                                        fl = fileLocationItems.get(i);
-                                        if (!fl.isDirectory) {
+                                    for (FileLocation fl : FileListView.eachOnce(
+                                            fileLocationItems.subList(position, fileLocationItems.size()))) {
+                                        if (!fl.isDirectory && !fl.missing && !loc.file.equals(fl.file)) {
                                             mediaQueueFileLocation.add(fl);
                                         }
                                     }
@@ -1753,7 +1787,8 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.allItems = items;
             this.fileLocationItems = FileListView.apply(items, currentLocation != null, sortMode, sortDescending,
                                                         filterQuery, listStyle,
-                                                        !Settings.foldersAmongFiles(ctx, mediaType));
+                                                        !Settings.foldersAmongFiles(ctx, mediaType),
+                                                        Settings.listUnderEveryArtist(ctx));
             onShownItemsChanged(this.fileLocationItems);
             notifyDataSetChanged();
         }
@@ -1775,9 +1810,24 @@ public class MediaFileListFragment extends AbstractListFragment {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            boolean wide = viewType == TYPE_WIDE;
             View view = LayoutInflater.from(ctx)
-                                      .inflate(resource, parent, false);
-            return new ViewHolder(view, getContext(), hostManager, artWidth, artHeight, itemMenuClickListener, showDate);
+                                      .inflate(wide ? R.layout.item_video_wide : resource, parent, false);
+            return new ViewHolder(view, getContext(), hostManager, wide ? WideView.pictureWidth(ctx) : artWidth,
+                                  wide ? WideView.pictureHeight(ctx) : artHeight, itemMenuClickListener, showDate);
+        }
+
+        private static final int TYPE_ROW = 0, TYPE_WIDE = 1;
+
+        @Override
+        public int getItemViewType(int position) {
+            return isWide() && isVideo(position) ? TYPE_WIDE : TYPE_ROW;
+        }
+
+        /** Not a folder: those are rows in the wide view, too */
+        boolean isVideo(int position) {
+            FileLocation f = getItem(position);
+            return f != null && !f.isDirectory;
         }
 
         @Override
@@ -1785,10 +1835,17 @@ public class MediaFileListFragment extends AbstractListFragment {
             FileLocation fileLocation = this.getItem(position);
             if (fileLocation != null) {
                 holder.bindView(fileLocation, position, listStyle);
+                holder.notInLibrary.setVisibility(isMarked(fileLocation) ? View.VISIBLE : View.GONE);
                 holder.showSelection(selection == null ? ViewHolder.NOT_SELECTING :
                                      !isSelectable(fileLocation) ? ViewHolder.NOT_SELECTABLE :
                                      selection.contains(fileLocation.file) ? ViewHolder.TICKED : ViewHolder.UNTICKED);
             }
+        }
+
+        /** Whether it's a video that Kodi's library doesn't have, in a place where it could have it */
+        private boolean isMarked(FileLocation f) {
+            return Files.Media.VIDEO.equalsIgnoreCase(mediaType) && !f.isDirectory && !f.missing && f.libraryType == null &&
+                   !FolderListing.isVirtualFolder(f.file) && Settings.markNotInLibrary(ctx);
         }
 
         @Override
@@ -1810,7 +1867,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      * View holder pattern
      */
     private static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView art;
+        ImageView art, notInLibrary;
         TextView title;
         TextView details;
         TextView sizeDuration;
@@ -1831,6 +1888,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.artWidth = artWidth;
             this.artHeight = artHeight;
             art = itemView.findViewById(R.id.art);
+            notInLibrary = itemView.findViewById(R.id.not_in_library);
             title = itemView.findViewById(R.id.title);
             details = itemView.findViewById(R.id.details);
             contextMenu = itemView.findViewById(R.id.list_context_menu);
@@ -1935,6 +1993,10 @@ public class MediaFileListFragment extends AbstractListFragment {
         public String artist;
         /** Band for sorting and grouping by artist, from the tags only (see BandName); null when untagged */
         public String band;
+        /** All artists in the tags; null when untagged */
+        @Nullable public List<String> artists;
+        /** Set on a copy that lists the file under another of its artists (see FileListView.underEveryArtist) */
+        @Nullable String listedUnder;
         public String album;
         public long sizeBytes;
         public String modifiedFull;
@@ -1973,6 +2035,22 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.sizeDuration = sizeDuration;
             this.artUrl = artUrl;
             this.date = date;
+        }
+
+        /** The same file, listed under this artist */
+        FileLocation(FileLocation f, String listedUnder) {
+            this(f.title, f.file, f.isDirectory, f.parentDirectory, f.isRoot, f.details, f.sizeDuration, f.artUrl, f.date);
+            this.rawTitle = f.rawTitle;
+            this.artist = f.artist;
+            this.band = f.band;
+            this.artists = f.artists;
+            this.album = f.album;
+            this.sizeBytes = f.sizeBytes;
+            this.modifiedFull = f.modifiedFull;
+            this.libraryType = f.libraryType;
+            this.libraryId = f.libraryId;
+            this.missing = f.missing;
+            this.listedUnder = listedUnder;
         }
 
 
@@ -2058,6 +2136,11 @@ public class MediaFileListFragment extends AbstractListFragment {
             if (!isDirectory) {
                 fileLocation.band = BandName.of(itemFile.artist);
                 if (fileLocation.band == null) fileLocation.band = BandName.of(itemFile.displayartist);
+                if (itemFile.artist != null && !itemFile.artist.isEmpty()) {
+                    fileLocation.artists = new ArrayList<>(itemFile.artist);
+                } else if (!TextUtils.isEmpty(itemFile.displayartist)) {
+                    fileLocation.artists = Collections.singletonList(itemFile.displayartist);
+                }
             }
             fileLocation.album = itemFile.album;
             fileLocation.sizeBytes = itemFile.size;
@@ -2095,6 +2178,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.rawTitle = in.readString();
             this.artist = in.readString();
             this.band = in.readString();
+            this.artists = in.createStringArrayList();
             this.album = in.readString();
             this.sizeBytes = in.readLong();
             this.modifiedFull = in.readString();
@@ -2122,6 +2206,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             out.writeString(rawTitle);
             out.writeString(artist);
             out.writeString(band);
+            out.writeStringList(artists);
             out.writeString(album);
             out.writeLong(sizeBytes);
             out.writeString(modifiedFull);

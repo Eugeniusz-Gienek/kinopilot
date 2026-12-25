@@ -30,12 +30,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.xbmc.kore.R;
 
+import java.util.function.IntPredicate;
+
 /**
  * Band names between the groups of a list sorted by artist, with the current one pinned at the top while
  * scrolling. They're drawn around the items, not added as items, so positions (clicks, the A–Z strip, previews)
  * stay as they are. They can't be tapped: a tap on the pinned name doesn't reach the item under it.
  * <p>
- * In a multi-column grid a band can start in the middle of a row, so there only the pinned name is shown.
+ * In a grid of several columns each band starts in a new row (see GroupedGrid).
  */
 public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
 
@@ -52,6 +54,8 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
     private final int touchSlop;
     private boolean downOnPinned;
     private float downX, downY;
+    private IntPredicate fullWidth = position -> false;
+    private GroupedGrid grid;
 
     /** Adds itself to the list; nothing shows until {@link #setGroups} */
     public BandHeaderDecoration(@NonNull RecyclerView list) {
@@ -60,6 +64,27 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
         height = list.getResources().getDimensionPixelSize(R.dimen.band_header_height);
         touchSlop = ViewConfiguration.get(list.getContext()).getScaledTouchSlop();
         list.addItemDecoration(this);
+        if (list.getLayoutManager() instanceof GridLayoutManager) {
+            ((GridLayoutManager) list.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                @Override
+                public int getSpanSize(int position) {
+                    GroupedGrid g = grid();
+                    return position < g.span.length ? g.span[position] : 1;
+                }
+
+                @Override
+                public int getSpanIndex(int position, int spanCount) {
+                    GroupedGrid g = grid();
+                    return position < g.column.length ? g.column[position] : 0;
+                }
+
+                @Override
+                public int getSpanGroupIndex(int position, int spanCount) {
+                    GroupedGrid g = grid();
+                    return position < g.row.length ? g.row[position] : g.rows();
+                }
+            });
+        }
         list.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
             @Override
             public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
@@ -89,16 +114,38 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
         });
     }
 
-    /** @param groups The groups to show, or null to show none */
-    public void setGroups(@Nullable Groups groups) {
-        this.groups = groups;
-        if (groups == null) pinned.setEmpty();
-        list.invalidateItemDecorations();
+    /** The items that take a whole row (folders in the wide view); none by default */
+    public void setFullWidth(@NonNull IntPredicate fullWidth) {
+        this.fullWidth = fullWidth;
+        grid = null;
     }
 
-    private boolean singleColumn(RecyclerView parent) {
-        RecyclerView.LayoutManager lm = parent.getLayoutManager();
-        return !(lm instanceof GridLayoutManager) || ((GridLayoutManager) lm).getSpanCount() == 1;
+    private int columns() {
+        RecyclerView.LayoutManager lm = list.getLayoutManager();
+        return lm instanceof GridLayoutManager ? ((GridLayoutManager) lm).getSpanCount() : 1;
+    }
+
+    /** Where everything goes, worked out again when the list or the number of columns changed */
+    private GroupedGrid grid() {
+        int count = list.getAdapter() == null ? 0 : list.getAdapter().getItemCount(), columns = columns();
+        if (grid == null || grid.columns != columns || grid.span.length != count) {
+            grid = new GroupedGrid(count, columns, this::groupAt, position -> {
+                try {
+                    return fullWidth.test(position);
+                } catch (IndexOutOfBoundsException e) {
+                    return false;
+                }
+            });
+        }
+        return grid;
+    }
+
+    /** @param groups The groups to show, or null to show none; to be called whenever the list changes */
+    public void setGroups(@Nullable Groups groups) {
+        this.groups = groups;
+        grid = null;
+        if (groups == null) pinned.setEmpty();
+        list.invalidateItemDecorations();
     }
 
     @Nullable
@@ -122,13 +169,20 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
     public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent,
                                @NonNull RecyclerView.State state) {
         outRect.setEmpty();
-        if (groups == null || !singleColumn(parent)) return;
-        if (startsGroup(parent.getChildAdapterPosition(view))) outRect.top = height;
+        int position = parent.getChildAdapterPosition(view);
+        GroupedGrid g = grid();
+        if (position < 0 || position >= g.span.length) return;
+        if (groups != null && g.firstRow[position]) outRect.top = height;
+        // The empty rest of the row stays empty
+        if (g.rest[position] > 0) {
+            int gap = (parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight()) * g.rest[position] / g.columns;
+            if (parent.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) outRect.left = gap; else outRect.right = gap;
+        }
     }
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-        if (groups == null || !singleColumn(parent)) return;
+        if (groups == null) return;
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             int position = parent.getChildAdapterPosition(child);
@@ -166,7 +220,7 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
             if (position <= topPosition) continue;
             String next = groupAt(position);
             if (next != null && !next.equals(group)) {
-                int nextTop = child.getTop() + (int) child.getTranslationY() - (singleColumn(parent) ? height : 0);
+                int nextTop = child.getTop() + (int) child.getTranslationY() - height;
                 y = Math.min(top, nextTop - height);
                 break;
             }

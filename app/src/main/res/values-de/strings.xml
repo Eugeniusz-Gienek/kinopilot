@@ -604,6 +604,15 @@
     <string name="pref_show_letter_index_summary">Rechts bei langen Listen, sortiert nach Name, Titel oder Interpret</string>
     <string name="pref_band_names_title">Bandnamen zwischen den Gruppen</string>
     <string name="pref_band_names_summary">In nach Interpret sortierten Listen, beim Scrollen oben angeheftet. Die Band ist der erste Interpret in den Tags (ohne Gäste nach „feat.“); Dateien ohne Interpret-Tags werden nach Namen wie „Bandname - Songtitel“ (oder „Bandname- Songtitel“) gruppiert.</string>
+    <string name="action_video_view">Ansicht</string>
+    <string name="view_normal">Normal</string>
+    <string name="view_wide">Breit</string>
+    <string name="view_wide_three">Quer: drei pro Reihe</string>
+    <string name="not_in_library">Nicht in der Kodi-Bibliothek</string>
+    <string name="pref_mark_not_in_library_title">Videos markieren, die nicht in der Kodi-Bibliothek sind</string>
+    <string name="pref_mark_not_in_library_summary">Ein kleines Symbol auf ihrem Bild</string>
+    <string name="pref_every_artist_title">Songs unter jedem Interpreten</string>
+    <string name="pref_every_artist_summary">Wenn Dateien, Wiedergabelisten oder Musikvideos nach Interpret sortiert sind, steht ein Song mit Gästen („feat.“) oder mehreren Interpreten bei jedem von ihnen. Namen wie „Simon &amp; Garfunkel“ bleiben zusammen, außer einer der beiden steht auch allein in der Liste.</string>
     <string name="unknown_artist">Unbekannter Interpret</string>
     <string name="pref_always_ask_before_playing_title">Vor dem Abspielen immer fragen</string>
     <string name="pref_always_ask_before_playing_summary">Wenn ein Antippen sofort die Wiedergabe starten würde, vorher fragen. Nicht doppelt, wo Kinopilot schon nach dem Ersetzen der Wiedergabeliste fragt.</string>

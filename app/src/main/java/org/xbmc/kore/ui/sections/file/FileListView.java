@@ -17,6 +17,7 @@ package org.xbmc.kore.ui.sections.file;
 
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
 import org.xbmc.kore.ui.widgets.LetterIndex;
+import org.xbmc.kore.utils.Artists;
 import org.xbmc.kore.utils.BandName;
 
 import java.text.Collator;
@@ -24,7 +25,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -197,6 +200,15 @@ public final class FileListView {
     public static List<FileLocation> apply(List<FileLocation> items, boolean sortItems, final String sort,
                                            final boolean descending, String query, String style,
                                            boolean foldersFirst) {
+        return apply(items, sortItems, sort, descending, query, style, foldersFirst, false);
+    }
+
+    /**
+     * @param everyArtist Whether a file by several artists is listed under each of them, when sorted by artist
+     */
+    public static List<FileLocation> apply(List<FileLocation> items, boolean sortItems, final String sort,
+                                           final boolean descending, String query, String style,
+                                           boolean foldersFirst, boolean everyArtist) {
         List<FileLocation> result = new ArrayList<>();
         if (items == null) return result;
 
@@ -212,6 +224,9 @@ public final class FileListView {
             if (!q.isEmpty() && !matches(f, q, style)) continue;
             if (f.isDirectory && foldersFirst) dirs.add(f); else files.add(f);
         }
+
+        // By all the files, not only what's searched for: who's an artist on their own shows from the others
+        if (sortItems && everyArtist && SORT_ARTIST.equals(sort)) files = underEveryArtist(files, items);
 
         if (sortItems) {
             final Collator collator = Collator.getInstance();
@@ -265,6 +280,52 @@ public final class FileListView {
     }
 
     /**
+     * The files once under each of their artists (see Artists): the file itself under its band, copies under the others
+     * @param all What tells who's an artist on their own
+     */
+    private static List<FileLocation> underEveryArtist(List<FileLocation> files, List<FileLocation> all) {
+        List<List<String>> credits = new ArrayList<>(all.size());
+        for (FileLocation f : all) credits.add(credited(f));
+        Map<FileLocation, List<String>> artists = new IdentityHashMap<>();
+        List<List<String>> apart = Artists.apart(credits);
+        for (int i = 0; i < apart.size(); i++) artists.put(all.get(i), apart.get(i));
+
+        List<FileLocation> result = new ArrayList<>(files.size());
+        for (FileLocation f : files) {
+            List<String> names = artists.get(f);
+            if (names == null || names.isEmpty()) {
+                result.add(f);
+                continue;
+            }
+            String band = BandName.key(band(f));
+            for (String name : names) {
+                result.add(BandName.key(name).equals(band) ? f : new FileLocation(f, name));
+            }
+        }
+        return result;
+    }
+
+    private static List<String> credited(FileLocation f) {
+        if (f.isDirectory) return Collections.emptyList();
+        List<String> artists = f.artists;
+        // f.artist: for folder listings cached before the list of them was
+        if (artists == null && notEmpty(f.artist)) artists = Collections.singletonList(f.band != null ? f.band : f.artist);
+        if (artists == null) {
+            String[] parsed = artistTitleFromFileName(fileName(f));
+            if (parsed != null && !parsed[0].matches("\\d{1,2}")) artists = Collections.singletonList(parsed[0]);
+        }
+        return Artists.credited(artists, effectiveTitle(f));
+    }
+
+    /** Each file once, for playing and counting what a list shows */
+    static List<FileLocation> eachOnce(List<FileLocation> shown) {
+        Set<String> seen = new HashSet<>();
+        List<FileLocation> once = new ArrayList<>(shown.size());
+        for (FileLocation f : shown) if (f.file == null || seen.add(f.file)) once.add(f);
+        return once;
+    }
+
+    /**
      * By band, the same band together however it's spelled (see BandName.key), then by title. Folders (sorted
      * among the files) go by their name.
      */
@@ -286,13 +347,14 @@ public final class FileListView {
      * "Band Name - Song name". Null for folders and files with neither.
      */
     static String band(FileLocation f) {
+        if (f.listedUnder != null) return f.listedUnder;
         String tagged = taggedBand(f);
         return tagged != null ? tagged : bandFromFileName(f);
     }
 
     /** The band from the file's artist tags, null without them */
     private static String taggedBand(FileLocation f) {
-        if (f.isDirectory) return null;
+        if (f.isDirectory || f.listedUnder != null) return null;
         // f.artist: for folder listings cached before bands were
         return f.band != null ? f.band : BandName.of(f.artist);
     }

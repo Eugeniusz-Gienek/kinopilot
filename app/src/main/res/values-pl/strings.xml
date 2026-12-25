@@ -607,6 +607,15 @@
     <string name="pref_show_letter_index_summary">Po prawej stronie długich list sortowanych według nazwy, tytułu lub wykonawcy</string>
     <string name="pref_band_names_title">Nazwy zespołów między grupami</string>
     <string name="pref_band_names_summary">Na listach sortowanych według wykonawcy, przypięte u góry podczas przewijania. Zespół to pierwszy wykonawca z tagów (bez gości po „feat.”); pliki bez tagów wykonawcy są grupowane według nazw w stylu „Nazwa zespołu - Tytuł utworu” (albo „Nazwa zespołu- Tytuł utworu”).</string>
+    <string name="action_video_view">Widok</string>
+    <string name="view_normal">Zwykły</string>
+    <string name="view_wide">Szeroki</string>
+    <string name="view_wide_three">Poziomo: trzy w rzędzie</string>
+    <string name="not_in_library">Nie ma w bibliotece Kodi</string>
+    <string name="pref_mark_not_in_library_title">Oznaczaj wideo spoza biblioteki Kodi</string>
+    <string name="pref_mark_not_in_library_summary">Mała ikona na ich obrazku</string>
+    <string name="pref_every_artist_title">Utwory pod każdym wykonawcą</string>
+    <string name="pref_every_artist_summary">Gdy Pliki, playlisty lub Teledyski są sortowane według wykonawcy, utwór z gośćmi („feat.”) albo z kilkoma wykonawcami jest na liście pod każdym z nich. Nazwy takie jak „Simon &amp; Garfunkel” zostają w całości, chyba że któryś z tej dwójki jest na liście także osobno.</string>
     <string name="unknown_artist">Nieznany wykonawca</string>
     <string name="pref_always_ask_before_playing_title">Zawsze pytaj przed odtworzeniem</string>
     <string name="pref_always_ask_before_playing_summary">Gdy dotknięcie od razu uruchomiłoby odtwarzanie, najpierw zapytaj. Bez podwójnego pytania tam, gdzie Kinopilot już pyta o zastąpienie playlisty.</string>

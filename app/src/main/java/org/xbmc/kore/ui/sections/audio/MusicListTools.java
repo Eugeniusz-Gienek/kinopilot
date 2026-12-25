@@ -167,6 +167,10 @@ final class MusicListTools {
         return sort;
     }
 
+    boolean descending() {
+        return descending;
+    }
+
     boolean artistOnTop() {
         return hasStyle && STYLE_ARTIST_TITLE.equals(style);
     }

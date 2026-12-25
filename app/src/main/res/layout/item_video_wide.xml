@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<!-- A video in the wide view: the picture over the whole width, the rest below. Same ids as item_file -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/container"
+    style="@style/Widget.Kore.ListItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/art"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@string/poster"
+        app:layout_constraintDimensionRatio="H,16:9"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Kore.Image.List"/>
+
+    <ImageView
+        android:id="@+id/not_in_library"
+        style="@style/Widget.Kore.NotInLibrary"
+        android:layout_margin="@dimen/small_padding"
+        app:layout_constraintEnd_toEndOf="@id/art"
+        app:layout_constraintTop_toTopOf="@id/art" />
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/Widget.Kore.TextView.MediaList.Title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="4dp"
+        android:layout_marginTop="@dimen/small_padding"
+        android:maxLines="2"
+        android:singleLine="false"
+        app:layout_constraintEnd_toStartOf="@id/list_context_menu"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/art" />
+
+    <TextView
+        android:id="@+id/details"
+        style="@style/Widget.Kore.TextView.MediaList.Details"
+        android:paddingStart="4dp"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toStartOf="@id/list_context_menu"
+        app:layout_constraintStart_toStartOf="@id/title"
+        app:layout_constraintTop_toBottomOf="@id/title" />
+
+    <TextView
+        android:id="@+id/other_info"
+        style="@style/Widget.Kore.TextView.MediaList.Info"
+        android:paddingStart="4dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toStartOf="@id/date"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="@id/title"
+        app:layout_constraintTop_toBottomOf="@id/details" />
+
+    <TextView
+        android:id="@+id/date"
+        style="@style/Widget.Kore.TextView.MediaList.Info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:gravity="end"
+        android:textAlignment="viewEnd"
+        android:visibility="gone"
+        app:layout_constraintBaseline_toBaselineOf="@id/other_info"
+        app:layout_constraintEnd_toStartOf="@id/list_context_menu"
+        app:layout_constraintStart_toEndOf="@id/other_info" />
+
+    <ImageView
+        android:id="@+id/list_context_menu"
+        style="@style/Widget.Kore.Button.Borderless"
+        android:layout_width="@dimen/default_icon_size"
+        android:layout_height="@dimen/default_icon_size"
+        android:contentDescription="@string/action_options"
+        android:padding="@dimen/default_icon_padding"
+        android:src="?attr/iconOverflow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/art" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

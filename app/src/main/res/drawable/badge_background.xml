@@ -1,0 +1,4 @@
+<!-- Behind a small icon on a picture, so that it shows on any picture -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#B3000000"/>
+</shape>

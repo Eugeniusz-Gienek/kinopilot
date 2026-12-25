@@ -110,4 +110,35 @@ public class FileListViewBandTest {
         assertEquals("DIANNE", FileListView.band(storm));
         assertEquals(BandName.key(FileListView.band(call)), BandName.key(FileListView.band(storm)));
     }
+
+    private static FileLocation song(String name, String title, String... artists) {
+        FileLocation f = file(name, artists.length > 0 ? artists[0] : null);
+        f.rawTitle = title;
+        if (artists.length > 0) f.artists = Arrays.asList(artists);
+        return f;
+    }
+
+    /** "Under every artist": who's listed where, and that it's still the one file */
+    @Test
+    public void underEveryArtist() {
+        List<FileLocation> items = Arrays.asList(
+                song("1.mkv", "Paradise (feat. Tarja)", "Within Temptation"),
+                song("2.mkv", "Until Silence", "Tarja"),
+                song("Tarja & Doro - Walking.mkv", null),
+                song("Simon & Garfunkel - The Boxer.mkv", null),
+                song("noname.mkv", null), folder("Live"));
+        List<FileLocation> shown = FileListView.apply(items, true, FileListView.SORT_ARTIST, false, "", FileListView.STYLE_FILENAME,
+                                                      true, true);
+        assertEquals(Arrays.asList("Live", "Tarja & Doro - Walking.mkv", "Simon & Garfunkel - The Boxer.mkv", "1.mkv", "2.mkv",
+                                   "Tarja & Doro - Walking.mkv", "1.mkv", "noname.mkv"), names(shown));
+        assertArrayEquals(new String[] {null, "Doro", "Simon & Garfunkel", "Tarja", "Tarja", "Tarja", "Within Temptation", "?"},
+                          FileListView.groups(shown, FileListView.SORT_ARTIST, "?"));
+        assertEquals(items.size(), FileListView.eachOnce(shown).size());
+        // Searched for: only what matches, still under everyone
+        shown = FileListView.apply(items, true, FileListView.SORT_ARTIST, false, "walking", FileListView.STYLE_FILENAME, true, true);
+        assertEquals(2, shown.size());
+        // Any other order has each file once
+        assertEquals(items.size(), FileListView.apply(items, true, FileListView.SORT_FILE, false, "", FileListView.STYLE_FILENAME,
+                                                      true, true).size());
+    }
 }

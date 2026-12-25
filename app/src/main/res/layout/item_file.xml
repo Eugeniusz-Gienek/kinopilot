@@ -32,6 +32,13 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Kore.Image.List"/>
 
+    <ImageView
+        android:id="@+id/not_in_library"
+        style="@style/Widget.Kore.NotInLibrary"
+        android:layout_margin="2dp"
+        app:layout_constraintBottom_toBottomOf="@id/art"
+        app:layout_constraintEnd_toEndOf="@id/art" />
+
     <TextView
         android:id="@+id/title"
         style="@style/Widget.Kore.TextView.MediaList.Title"

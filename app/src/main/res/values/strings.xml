@@ -655,6 +655,15 @@
     <string name="pref_show_letter_index_summary">On the right of long lists sorted by name, title or artist</string>
     <string name="pref_band_names_title">Band names between groups</string>
     <string name="pref_band_names_summary">In lists sorted by artist, pinned at the top while scrolling. The band is the first artist in the tags (guests after “feat.” left out); files without artist tags are grouped by names like “Band Name - Song name” (or “Band Name- Song name”).</string>
+    <string name="action_video_view">View</string>
+    <string name="view_normal">Normal</string>
+    <string name="view_wide">Wide</string>
+    <string name="view_wide_three">Landscape: three per row</string>
+    <string name="not_in_library">Not in Kodi’s library</string>
+    <string name="pref_mark_not_in_library_title">Mark videos that aren’t in Kodi’s library</string>
+    <string name="pref_mark_not_in_library_summary">A small icon on their picture</string>
+    <string name="pref_every_artist_title">List songs under every artist</string>
+    <string name="pref_every_artist_summary">When Files, playlists or Music videos are sorted by artist, a song with guests (“feat.”) or several artists is listed under each of them. Names like “Simon &amp; Garfunkel” stay together, unless one of the two is in the list on their own.</string>
     <string name="unknown_artist">Unknown artist</string>
     <string name="pref_always_ask_before_playing_title">Always ask before playing</string>
     <string name="pref_always_ask_before_playing_summary">When a tap would start playing straight away, ask first. Not asked twice where Kinopilot already asks about replacing the playlist.</string>

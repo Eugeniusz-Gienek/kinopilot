@@ -580,6 +580,15 @@
     <string name="pref_show_letter_index_summary">Праворуч у довгих списках, відсортованих за назвою, заголовком або виконавцем</string>
     <string name="pref_band_names_title">Назви гуртів між групами</string>
     <string name="pref_band_names_summary">У списках, упорядкованих за виконавцем, закріплені вгорі під час прокручування. Гурт — це перший виконавець у тегах (без гостей після «feat.»); файли без тегів виконавця групуються за назвами на кшталт «Назва гурту - Назва пісні» (або «Назва гурту- Назва пісні»).</string>
+    <string name="action_video_view">Вигляд</string>
+    <string name="view_normal">Звичайний</string>
+    <string name="view_wide">Широкий</string>
+    <string name="view_wide_three">Горизонтально: три в ряд</string>
+    <string name="not_in_library">Немає в бібліотеці Kodi</string>
+    <string name="pref_mark_not_in_library_title">Позначати відео, яких немає в бібліотеці Kodi</string>
+    <string name="pref_mark_not_in_library_summary">Маленький значок на їхньому зображенні</string>
+    <string name="pref_every_artist_title">Пісні під кожним виконавцем</string>
+    <string name="pref_every_artist_summary">Коли Файли, плейлисти чи Кліпи впорядковано за виконавцем, пісня з гостями («feat.») або кількома виконавцями є в списку під кожним із них. Назви на кшталт «Simon &amp; Garfunkel» лишаються цілими, якщо жодного з двох немає в списку окремо.</string>
     <string name="unknown_artist">Невідомий виконавець</string>
     <string name="pref_always_ask_before_playing_title">Завжди питати перед відтворенням</string>
     <string name="pref_always_ask_before_playing_summary">Коли дотик одразу запустив би відтворення, спершу запитати. Без подвійного питання там, де Kinopilot уже питає про заміну плейлиста.</string>
