@@ -12,6 +12,8 @@ on:
       - 'app/src/main/java/org/xbmc/kore/ui/sections/file/**'
       - 'app/src/main/java/org/xbmc/kore/ui/sections/library/**'
       - 'app/src/main/java/org/xbmc/kore/ui/viewgroups/**'
+      - 'app/src/main/java/org/xbmc/kore/host/ForegroundConnection.java'
+      - 'app/src/main/java/org/xbmc/kore/utils/PictureMemory.java'
       - 'app/src/androidTest/java/org/xbmc/kore/OnPhone.java'
       - 'app/src/androidTest/java/org/xbmc/kore/player/**'
       - 'app/src/androidTest/java/org/xbmc/kore/ui/sections/**'
