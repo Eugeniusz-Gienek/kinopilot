@@ -48,7 +48,7 @@ public final class AddonOnTv {
     /** How far up and down the list it looks for the add-on */
     private static final int REACH = 50;
     private static final int ROUNDS = 4;
-    private static final long LOAD_WAIT_MS = 10000;
+    private static final long LOAD_WAIT_MS = 20000;
 
     private final HostConnection connection;
     private final Handler main;
@@ -123,11 +123,29 @@ public final class AddonOnTv {
     private void open(String folder) {
         if (!wanted.stillWanted()) return;
         path = folder;
-        new GenericApiMethod("GUI.ActivateWindow").param("window", "addonbrowser")
-                .param("parameters", GenericApiMethod.array().add(folder))
-                .execute(connection, null, null);
+        activate();
         loadUntil = System.currentTimeMillis() + LOAD_WAIT_MS;
         main.postDelayed(this::waitForList, 700);
+    }
+
+    private void activate() {
+        new GenericApiMethod("GUI.ActivateWindow").param("window", "addonbrowser")
+                .param("parameters", GenericApiMethod.array().add(path))
+                .execute(connection, null, null);
+    }
+
+    /** Kodi refuses to open a window while a dialog is up: to be asked again then, for when that's gone */
+    public static void unlessOpen(HostConnection connection, Handler main, String window, Runnable then) {
+        final String open = "Window.IsActive(" + window + ")";
+        new GenericApiMethod("XBMC.GetInfoBooleans").params("booleans", open).execute(connection, new ApiCallback<JsonNode>() {
+            @Override
+            public void onSuccess(JsonNode result) {
+                if (!result.path(open).asBoolean(true)) then.run();
+            }
+
+            @Override
+            public void onError(int errorCode, String description) { }
+        }, main);
     }
 
     private static String trimmed(String p) {
@@ -156,8 +174,12 @@ public final class AddonOnTv {
                     }
 
                     void again() {
-                        if (System.currentTimeMillis() > loadUntil) done.done(false);
-                        else main.postDelayed(AddonOnTv.this::waitForList, 500);
+                        if (System.currentTimeMillis() > loadUntil) {
+                            done.done(false);
+                        } else {
+                            unlessOpen(connection, main, "addonbrowser", AddonOnTv.this::activate);
+                            main.postDelayed(AddonOnTv.this::waitForList, 1000);
+                        }
                     }
                 }, main);
     }

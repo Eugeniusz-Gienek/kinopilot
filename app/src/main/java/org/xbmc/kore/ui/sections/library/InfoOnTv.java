@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.xbmc.kore.host.HostConnection;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
+import org.xbmc.kore.phoneaudio.AddonOnTv;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,7 @@ final class InfoOnTv {
     /** So many key presses are on their way at once */
     private static final int PRESSES = 10;
     private static final int ROUNDS = 14;
-    private static final long LOAD_MS = 15_000, READ_MS = 5_000;
+    private static final long LOAD_MS = 20_000, READ_MS = 10_000;
 
     private final HostConnection connection;
     private final Handler main;
@@ -78,10 +79,14 @@ final class InfoOnTv {
 
     /** Also brings the focus back to the list, which stays where it was */
     private void open() {
-        new GenericApiMethod("GUI.ActivateWindow").param("window", "videos")
-                .param("parameters", GenericApiMethod.array().add(folder).add("return")).execute(connection, null, null);
+        activate();
         loadUntil = System.currentTimeMillis() + LOAD_MS;
         main.postDelayed(this::waitForList, 1000);
+    }
+
+    private void activate() {
+        new GenericApiMethod("GUI.ActivateWindow").param("window", "videos")
+                .param("parameters", GenericApiMethod.array().add(folder).add("return")).execute(connection, null, null);
     }
 
     private static String trimmed(String p) {
@@ -105,7 +110,8 @@ final class InfoOnTv {
                         } else if (System.currentTimeMillis() > loadUntil) {
                             done.onDone(false);
                         } else {
-                            main.postDelayed(InfoOnTv.this::waitForList, 500);
+                            AddonOnTv.unlessOpen(connection, main, "videos", InfoOnTv.this::activate);
+                            main.postDelayed(InfoOnTv.this::waitForList, 1000);
                         }
                     }
                 }, main);
@@ -227,20 +233,28 @@ final class InfoOnTv {
 
     private void press() {
         new GenericApiMethod("Input.Info").execute(connection, null, null);
-        main.postDelayed(() -> {
-            // What it read is on the TV now; leaves it as it was
-            new GenericApiMethod("XBMC.GetInfoBooleans").params("booleans", "Window.IsActive(movieinformation)")
-                    .execute(connection, new ApiCallback<JsonNode>() {
-                        @Override
-                        public void onSuccess(JsonNode result) {
-                            if (result.path("Window.IsActive(movieinformation)").asBoolean(false))
-                                new GenericApiMethod("Input.Back").execute(connection, null, null);
-                        }
+        readUntil = System.currentTimeMillis() + READ_MS;
+        main.postDelayed(this::waitForInfo, 1000);
+    }
 
-                        @Override
-                        public void onError(int errorCode, String description) { }
-                    }, main);
-            done.onDone(true);
-        }, READ_MS);
+    private long readUntil;
+    private static final String INFO = "Window.IsActive(movieinformation)", KEYBOARD = "Window.IsActive(virtualkeyboard)";
+
+    /** What Kodi read is on the TV then. Leaves it as it was: Kodi opens nothing else while that's there */
+    private void waitForInfo() {
+        new GenericApiMethod("XBMC.GetInfoBooleans").params("booleans", INFO, KEYBOARD)
+                .execute(connection, new ApiCallback<JsonNode>() {
+                    @Override
+                    public void onSuccess(JsonNode result) {
+                        // The keyboard: it couldn't make anything of the .nfo, and asks what to look for
+                        boolean up = result.path(INFO).asBoolean(false) || result.path(KEYBOARD).asBoolean(false);
+                        if (up) new GenericApiMethod("Input.Back").execute(connection, null, null);
+                        if (up || System.currentTimeMillis() > readUntil) main.postDelayed(() -> done.onDone(true), 500);
+                        else main.postDelayed(InfoOnTv.this::waitForInfo, 500);
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) { done.onDone(true); }
+                }, main);
     }
 }
