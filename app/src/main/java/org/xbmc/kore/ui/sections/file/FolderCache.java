@@ -56,8 +56,12 @@ public final class FolderCache {
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    /** Goes up when more is kept about files: listings from before lack that, also where they're never refreshed */
+    private static final int VERSION = 2;
+
     public interface Result {
-        void onResult(@Nullable List<FileLocation> items);
+        /** @param old Kept by an earlier version of the app, so something about the files is missing: to be fetched again */
+        void onResult(@Nullable List<FileLocation> items, boolean old);
     }
 
     /**
@@ -71,15 +75,18 @@ public final class FolderCache {
     public static void get(final Context context, final String key, final FileLocation parent, final Result result) {
         List<FileLocation> cached = memory.get(key);
         if (cached != null) {
-            result.onResult(cached);
+            result.onResult(cached, false);
             return;
         }
         final File file = fileFor(context, key);
         io.execute(() -> {
             List<FileLocation> items = null;
+            boolean old = false;
             try {
                 if (file.exists()) {
-                    items = fromJson(mapper.readTree(file), parent);
+                    JsonNode kept = mapper.readTree(file);
+                    old = kept.path("version").asInt(1) != VERSION;
+                    items = fromJson(kept.isArray() ? kept : kept.path("items"), parent);
                     // Touch it, so pruning keeps the folders that are actually used
                     //noinspection ResultOfMethodCallIgnored
                     file.setLastModified(System.currentTimeMillis());
@@ -89,8 +96,9 @@ public final class FolderCache {
                 file.delete();
             }
             final List<FileLocation> loaded = items;
-            if (loaded != null) memory.put(key, loaded);
-            mainHandler.post(() -> result.onResult(loaded));
+            final boolean outdated = old;
+            if (loaded != null && !outdated) memory.put(key, loaded);
+            mainHandler.post(() -> result.onResult(loaded, outdated));
         });
     }
 
@@ -103,7 +111,10 @@ public final class FolderCache {
             try {
                 if (dir != null && !dir.exists()) //noinspection ResultOfMethodCallIgnored
                     dir.mkdirs();
-                mapper.writeValue(file, toJson(copy));
+                ObjectNode kept = mapper.createObjectNode();
+                kept.put("version", VERSION);
+                kept.set("items", toJson(copy));
+                mapper.writeValue(file, kept);
                 prune(dir);
             } catch (Exception e) {
                 //noinspection ResultOfMethodCallIgnored
@@ -213,7 +224,7 @@ public final class FolderCache {
         return v == null || v.isNull() ? null : v.asText();
     }
 
-    private static String sha1(String s) {
+    static String sha1(String s) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-1").digest(s.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();

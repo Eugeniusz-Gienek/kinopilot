@@ -138,7 +138,7 @@ public class PlaylistsOnPhoneTest extends OnPhone {
                                    "/songs/Band - Three.mp4", "/songs/Band - Two.mp4"), queued);
 
         // Kodi has the songs in its library now: they get the tag, and nothing changes for the list
-        ask("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"VideoLibrary.Scan\",\"params\":{\"directory\":\"/songs/\"}}");
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/songs/\"}");
         closed();
         open(PlaylistsActivity.class);
         until("the playlist again", () -> text(EVENING) != null);
@@ -202,13 +202,5 @@ public class PlaylistsOnPhoneTest extends OnPhone {
             throw new IllegalStateException(e);
         }
         return found;
-    }
-
-    private void ask(String json) throws Exception {
-        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
-        c.setDoOutput(true);
-        c.getOutputStream().write(json.getBytes("UTF-8"));
-        assertEquals(200, c.getResponseCode());
-        c.disconnect();
     }
 }

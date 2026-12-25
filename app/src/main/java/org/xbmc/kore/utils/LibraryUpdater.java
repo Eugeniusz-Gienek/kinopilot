@@ -107,11 +107,17 @@ public final class LibraryUpdater {
      * @param directory Just this folder (and below), or null for the whole library
      */
     public static void scan(final Context context, final String mediaType, @Nullable final String directory) {
+        scan(context, mediaType, directory, null);
+    }
+
+    /** @param whenDone Called once Kodi is finished; not when it was busy with something else */
+    public static void scan(final Context context, final String mediaType, @Nullable final String directory,
+                            @Nullable final Runnable whenDone) {
         isBusy(context, mediaType, busy -> {
             if (Boolean.TRUE.equals(busy)) {
                 askToStop(context, mediaType);
             } else {
-                sendScan(context, mediaType, directory);
+                sendScan(context, mediaType, directory, whenDone);
             }
         });
     }
@@ -129,10 +135,6 @@ public final class LibraryUpdater {
                 sendScan(context, mediaType, directory, whenDone);
             }
         });
-    }
-
-    private static void sendScan(final Context context, final String mediaType, @Nullable final String directory) {
-        sendScan(context, mediaType, directory, null);
     }
 
     private static void sendScan(final Context context, final String mediaType, @Nullable final String directory,

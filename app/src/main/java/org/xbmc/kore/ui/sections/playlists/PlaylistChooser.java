@@ -24,8 +24,6 @@ import android.util.TypedValue;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import androidx.annotation.VisibleForTesting;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -38,6 +36,7 @@ import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.ApiException;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
+import org.xbmc.kore.ui.sections.library.NotAddedActivity;
 import org.xbmc.kore.utils.LibraryUpdater;
 
 import java.util.ArrayDeque;
@@ -133,7 +132,7 @@ public final class PlaylistChooser {
 
     /**
      * Updates the library from the file's folder; once Kodi is done, calls inLibrary if the file made it in, or
-     * explains why not
+     * says that it didn't and what helps
      */
     public static void addToLibrary(final Context context, final String file, final String folder,
                                     @Nullable final Runnable inLibrary, @Nullable final Runnable afterScan) {
@@ -148,99 +147,30 @@ public final class PlaylistChooser {
                         // The screen it was asked from is gone
                     }
                 } else {
-                    explainNotAdded(context, file, folder);
+                    notAdded(context, file, folder);
                 }
             });
         });
     }
 
     /**
-     * Why Kodi didn't take the file. If its library has other videos from that folder, the folder is fine and it's
-     * about the file: Kodi found no information for it, or it looked at it before its .nfo was there (Kodi
-     * remembers a folder by its videos' names, sizes and dates, and skips it while those stay the same)
+     * Says which file it's about: by the time Kodi is done with the library, something else is on the screen. And that
+     * there's something to do about it (see NotAddedActivity)
      */
-    private static void explainNotAdded(final Context context, final String file, final String folder) {
-        final String[] methods = {"VideoLibrary.GetMusicVideos", "VideoLibrary.GetMovies", "VideoLibrary.GetEpisodes"};
-        final int[] left = {methods.length};
-        final boolean[] known = {false};
-        final Runnable answered = () -> {
-            if (--left[0] > 0) return;
-            if (!known[0]) {
-                explain(context, file, R.string.library_not_added);
-                return;
-            }
-            hasNfo(context, file, folder, nfo ->
-                    explain(context, file, nfo ? R.string.library_not_added_seen : R.string.library_not_added_no_info));
-        };
-        for (String method : methods) {
-            new GenericApiMethod(method)
-                    .param("filter", GenericApiMethod.object().put("field", "path").put("operator", "startswith")
-                                                     .put("value", folder))
-                    .param("limits", GenericApiMethod.object().put("start", 0).put("end", 1))
-                    .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
-                        @Override
-                        public void onSuccess(JsonNode result) {
-                            if (result.path("limits").path("total").asInt(0) > 0) known[0] = true;
-                            answered.run();
-                        }
-
-                        @Override
-                        public void onError(int errorCode, String description) { answered.run(); }
-                    }, handler);
-        }
-    }
-
-    private interface Answer {
-        void onAnswer(boolean yes);
-    }
-
-    /** Whether there's an .nfo of the same name next to the file */
-    private static void hasNfo(Context context, String file, String folder, final Answer answer) {
-        final String nfo = nfoName(file);
-        new GenericApiMethod("Files.GetDirectory").param("directory", folder).param("media", Files.Media.FILES)
-                .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
-                    @Override
-                    public void onSuccess(JsonNode result) {
-                        for (JsonNode f : result.path("files")) {
-                            if (nfo.equalsIgnoreCase(nameOf(f.path("file").asText("")))) {
-                                answer.onAnswer(true);
-                                return;
-                            }
-                        }
-                        answer.onAnswer(false);
-                    }
-
-                    @Override
-                    public void onError(int errorCode, String description) { answer.onAnswer(false); }
-                }, handler);
-    }
-
-    /** The file's name, whichever way its path is written */
-    @VisibleForTesting
-    static String nameOf(String path) {
-        return path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
-    }
-
-    /** "/x/TARJA - Jingle Bells.mkv" -> "TARJA - Jingle Bells.nfo" */
-    @VisibleForTesting
-    static String nfoName(String file) {
-        String name = nameOf(file);
-        int dot = name.lastIndexOf('.');
-        return (dot > 0 ? name.substring(0, dot) : name) + ".nfo";
-    }
-
-    /** Says which file it's about: by the time Kodi is done with the library, something else is on the screen */
-    private static void explain(Context context, String file, @StringRes int why) {
-        String message = nameOf(file) + "\n\n" + context.getString(why);
+    private static void notAdded(final Context context, final String file, final String folder) {
+        String name = fileName(file);
         try {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.library_not_added_title)
-                    .setMessage(message)
-                    .setPositiveButton(android.R.string.ok, null)
+                    .setMessage(name + "\n\n" + context.getString(R.string.way_short))
+                    .setPositiveButton(R.string.way_what_helps, (d, w) ->
+                            context.startActivity(NotAddedActivity.intent(context, file, folder, 0)))
+                    .setNegativeButton(R.string.close, null)
                     .show();
         } catch (RuntimeException e) {
             // The screen is gone (the update took a while): a toast still gets the message across
-            Toast.makeText(context.getApplicationContext(), message, Toast.LENGTH_LONG).show();
+            Toast.makeText(context.getApplicationContext(), context.getString(R.string.library_not_added_title) + "\n" + name,
+                           Toast.LENGTH_LONG).show();
         }
     }
 

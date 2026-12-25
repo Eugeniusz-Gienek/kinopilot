@@ -41,9 +41,8 @@ import org.xbmc.kore.Settings;
 import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.ui.sections.audio.MusicActivity;
 import org.xbmc.kore.ui.sections.musicvideos.MusicVideosActivity;
+import org.xbmc.kore.ui.sections.settings.SettingsActivity;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,7 +66,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         shell("settings put system user_rotation 0");
         shell("wm size reset");
         settings().edit().remove("pref_videos_wide").remove("pref_videos_wide_three").remove(Settings.KEY_PREF_FILE_SORT)
-                  .remove(Settings.KEY_PREF_EVERY_ARTIST).remove("pref_music_sort_music_videos").commit();
+                  .remove(Settings.KEY_PREF_EVERY_ARTIST).remove("pref_music_sort_music_videos").remove(Settings.KEY_PREF_FOLDER_CACHE).commit();
         closeAll();
     }
 
@@ -78,16 +77,17 @@ public class VideoListsOnPhoneTest extends OnPhone {
         open(FileActivity.class);
         tap("Duets");
         until("the duets", () -> row("Mara - Until Silence.mp4") != null);
-        assertEquals("marked", View.VISIBLE, (int) onMain(() -> row("Mara - Until Silence.mp4").findViewById(R.id.not_in_library).getVisibility()));
+        assertEquals("marked", View.VISIBLE, (int) onMain(() -> row("Mara - Until Silence.mp4").findViewById(R.id.mark).getVisibility()));
         SystemClock.sleep(1000);
         take("normal");
 
-        // Wide, standing: each as wide as the screen, folders still rows
+        // Wide, standing: each as wide as the screen
         menu(R.string.view_wide);
         until("wide", () -> pictures().size() > 0 && pictures().get(0).getWidth() > 900);
         View first = onMain(() -> pictures().get(0));
         assertEquals("16:9", first.getWidth() * 9f / 16, first.getHeight(), 2);
-        assertTrue(onMain(() -> row("A folder").getHeight() < 400));
+        assertEquals("folders, too", first.getWidth(), (int) onMain(() -> row("A folder").findViewById(R.id.art).getWidth()));
+        assertTrue("not the way back", onMain(() -> row("..") == null || row("..").getHeight() < 400));
         SystemClock.sleep(1500);
         take("wide");
 
@@ -129,19 +129,32 @@ public class VideoListsOnPhoneTest extends OnPhone {
         assertEquals(1, java.util.Collections.frequency(titles, "Mara - Until Silence.mp4"));
     }
 
+    /** Switched in the settings, it shows as soon as one is back */
+    @Test
+    public void everyArtistRightAway() throws Exception {
+        settings().edit().putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST).putString(Settings.KEY_PREF_FOLDER_CACHE, Settings.FOLDER_CACHE_MANUAL).commit();
+        open(FileActivity.class);
+        tap("Duets");
+        until("by artist", () -> row("Mara - Until Silence.mp4") != null);
+        int before = onMain(() -> list().getAdapter().getItemCount());
+        app.startActivity(new Intent(app, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until("the settings", () -> resumed() instanceof SettingsActivity);
+        settings().edit().putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
+        onMain(() -> { resumed().finish(); return null; });
+        until("back", () -> resumed() instanceof FileActivity);
+        until("more of them", () -> list().getAdapter().getItemCount() == before + 2);
+    }
+
     @Test
     public void musicVideosToo() throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
-        c.setDoOutput(true);
-        c.getOutputStream().write("{\"id\":1,\"method\":\"VideoLibrary.Scan\",\"params\":{\"directory\":\"/singles/\"}}".getBytes("UTF-8"));
-        assertEquals(200, c.getResponseCode());
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/singles/\"}");
 
         // The section with Kodi's own views of them
         settings().edit().putString("pref_music_sort_music_videos", "artist").putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST)
                   .putBoolean(Settings.KEY_PREF_EVERY_ARTIST, true).commit();
         open(MusicVideosActivity.class);
         until("Kodi's", () -> row("Until Silence") != null);
-        assertEquals("in the library", View.GONE, (int) onMain(() -> row("Until Silence").findViewById(R.id.not_in_library).getVisibility()));
+        assertEquals("in the library", View.GONE, (int) onMain(() -> row("Until Silence").findViewById(R.id.mark).getVisibility()));
         SystemClock.sleep(1000);
         take("music videos section");
         int listed = onMain(() -> list().getAdapter().getItemCount());

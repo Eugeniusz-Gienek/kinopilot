@@ -50,6 +50,7 @@ import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.service.library.LibrarySyncService;
+import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
 import org.xbmc.kore.utils.ArtLoader;
 import org.xbmc.kore.utils.LibraryText;
 
@@ -192,7 +193,7 @@ public final class LibraryEditor {
                         Kind kind = kindFor(details.path("type").asText(null));
                         int id = details.path("id").asInt(-1);
                         if (kind == null || id <= 0) {
-                            Toast.makeText(context, R.string.edit_not_in_library, Toast.LENGTH_LONG).show();
+                            notInLibrary(context, file, filesMediaType, onSaved);
                             return;
                         }
                         load(context, kind, id, KodiImagePicker.parentOf(file), onSaved);
@@ -203,6 +204,23 @@ public final class LibraryEditor {
                         Toast.makeText(context, R.string.edit_not_in_library, Toast.LENGTH_LONG).show();
                     }
                 }, handler);
+    }
+
+    /** Nothing to edit then; a video can be added first */
+    private static void notInLibrary(final Context context, final String file, final String filesMediaType,
+                                     @Nullable final Runnable onSaved) {
+        final String folder = KodiImagePicker.parentOf(file);
+        if (Files.Media.MUSIC.equalsIgnoreCase(filesMediaType) || folder == null) {
+            Toast.makeText(context, R.string.edit_not_in_library, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.not_in_library)
+                .setMessage(R.string.way_edit_first)
+                .setPositiveButton(R.string.menu_add_to_library, (d, w) -> PlaylistChooser.addToLibrary(
+                        context, file, folder, () -> editFile(context, file, filesMediaType, onSaved), onSaved))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /**

@@ -34,8 +34,8 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Kore.Image.List"/>
 
     <ImageView
-        android:id="@+id/not_in_library"
-        style="@style/Widget.Kore.NotInLibrary"
+        android:id="@+id/mark"
+        style="@style/Widget.Kore.PictureMark"
         android:layout_margin="@dimen/small_padding"
         app:layout_constraintEnd_toEndOf="@id/art"
         app:layout_constraintTop_toTopOf="@id/art" />

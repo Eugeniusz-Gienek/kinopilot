@@ -48,6 +48,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
@@ -130,6 +133,15 @@ public abstract class OnPhone {
         } catch (IOException e) {
             Log.e("OnPhone", "no picture", e);
         }
+    }
+
+    /** Something Kodi is told by somebody else */
+    protected void tellKodi(String method, String params) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
+        c.setDoOutput(true);
+        c.getOutputStream().write(("{\"id\":1,\"method\":\"" + method + "\",\"params\":" + params + "}").getBytes(StandardCharsets.UTF_8));
+        assertTrue(c.getResponseCode() == 200);
+        c.disconnect();
     }
 
     /** Leaves every screen */

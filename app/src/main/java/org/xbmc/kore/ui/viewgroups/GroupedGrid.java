@@ -39,8 +39,11 @@ final class GroupedGrid {
         String groupAt(int position);
     }
 
-    /** @param fullWidth The items that have a row of their own (folders) */
-    GroupedGrid(int count, int columns, Groups groups, IntPredicate fullWidth) {
+    /**
+     * @param fullWidth The items that have a row of their own
+     * @param newRow The items that start one, besides those that start a group
+     */
+    GroupedGrid(int count, int columns, Groups groups, IntPredicate fullWidth, IntPredicate newRow) {
         this.columns = columns;
         span = new int[count];
         column = new int[count];
@@ -53,7 +56,7 @@ final class GroupedGrid {
             String its = groups.groupAt(i);
             boolean starts = its != null && (i == 0 || !its.equals(group));
             boolean full = fullWidth.test(i);
-            if (nextColumn > 0 && (starts || full || (its == null && group != null))) {
+            if (nextColumn > 0 && (starts || full || newRow.test(i) || (its == null && group != null))) {
                 // The row ends here
                 rest[i - 1] = columns - nextColumn;
                 span[i - 1] += rest[i - 1];

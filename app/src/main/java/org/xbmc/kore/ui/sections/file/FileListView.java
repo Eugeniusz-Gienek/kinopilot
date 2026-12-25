@@ -68,7 +68,7 @@ public final class FileListView {
      * "Nightwish - Moondance.mp3" -> {"Nightwish", "Moondance"}; null when the name isn't "Artist - Title".
      * Used for files without tags, where Kodi only knows the file name.
      */
-    static String[] artistTitleFromFileName(String fileName) {
+    public static String[] artistTitleFromFileName(String fileName) {
         String name = withoutExtension(fileName);
         if (name == null) return null;
         // "Artist - Title", also with en/em dashes, and "Artist- Title" (the space before the dash forgotten):

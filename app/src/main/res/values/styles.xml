@@ -298,8 +298,8 @@
         <item name="android:gravity">center</item>
     </style>
 
-    <!-- On the picture of a video that isn't in Kodi's library -->
-    <style name="Widget.Kore.NotInLibrary" parent="">
+    <!-- A small icon on a picture: a folder, or a video that isn't in Kodi's library -->
+    <style name="Widget.Kore.PictureMark" parent="">
         <item name="android:layout_width">24dp</item>
         <item name="android:layout_height">24dp</item>
         <item name="android:padding">5dp</item>

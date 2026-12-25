@@ -54,7 +54,7 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
     private final int touchSlop;
     private boolean downOnPinned;
     private float downX, downY;
-    private IntPredicate fullWidth = position -> false;
+    private IntPredicate fullWidth = position -> false, newRow = position -> false;
     private GroupedGrid grid;
 
     /** Adds itself to the list; nothing shows until {@link #setGroups} */
@@ -114,10 +114,25 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
         });
     }
 
-    /** The items that take a whole row (folders in the wide view); none by default */
-    public void setFullWidth(@NonNull IntPredicate fullWidth) {
+    /**
+     * @param fullWidth The items that take a whole row ("..", in the wide view)
+     * @param newRow The items that start a row, besides a band's first one (the first video after the folders)
+     */
+    public void setRows(@NonNull IntPredicate fullWidth, @NonNull IntPredicate newRow) {
         this.fullWidth = fullWidth;
+        this.newRow = newRow;
         grid = null;
+    }
+
+    /** Not while the list has changed and hasn't been laid out again yet */
+    private static IntPredicate safely(IntPredicate p) {
+        return position -> {
+            try {
+                return p.test(position);
+            } catch (IndexOutOfBoundsException e) {
+                return false;
+            }
+        };
     }
 
     private int columns() {
@@ -129,13 +144,7 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
     private GroupedGrid grid() {
         int count = list.getAdapter() == null ? 0 : list.getAdapter().getItemCount(), columns = columns();
         if (grid == null || grid.columns != columns || grid.span.length != count) {
-            grid = new GroupedGrid(count, columns, this::groupAt, position -> {
-                try {
-                    return fullWidth.test(position);
-                } catch (IndexOutOfBoundsException e) {
-                    return false;
-                }
-            });
+            grid = new GroupedGrid(count, columns, this::groupAt, safely(fullWidth), safely(newRow));
         }
         return grid;
     }

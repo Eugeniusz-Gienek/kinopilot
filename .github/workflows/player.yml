@@ -10,6 +10,7 @@ on:
       - 'app/src/main/res/layout/*player*'
       - 'app/src/main/java/org/xbmc/kore/ui/sections/playlists/**'
       - 'app/src/main/java/org/xbmc/kore/ui/sections/file/**'
+      - 'app/src/main/java/org/xbmc/kore/ui/sections/library/**'
       - 'app/src/main/java/org/xbmc/kore/ui/viewgroups/**'
       - 'app/src/androidTest/java/org/xbmc/kore/OnPhone.java'
       - 'app/src/androidTest/java/org/xbmc/kore/player/**'

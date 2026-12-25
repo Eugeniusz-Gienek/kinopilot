@@ -64,6 +64,7 @@ import org.xbmc.kore.jsonrpc.type.PlaylistType;
 import org.xbmc.kore.ui.AbstractListFragment;
 import org.xbmc.kore.ui.generic.KodiImagePicker;
 import org.xbmc.kore.ui.generic.LibraryEditor;
+import org.xbmc.kore.ui.sections.library.NotAddedActivity;
 import org.xbmc.kore.ui.sections.playlists.PlaylistChooser;
 import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
@@ -88,6 +89,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Presents a list of files of different types (Video/Music)
@@ -192,12 +194,16 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         letterIndex = LetterIndex.attach(view, binding.list);
         bandHeaders = new BandHeaderDecoration(binding.list);
-        bandHeaders.setFullWidth(position -> isWide() && !((MediaFileListAdapter) getAdapter()).isVideo(position));
+        MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
+        bandHeaders.setRows(position -> isWide() && FileListView.isParent(adapter.getItem(position)),
+                            position -> isWide() && position > 0 && !adapter.getItem(position).isDirectory
+                                        && adapter.getItem(position - 1).isDirectory
+                                        && !Settings.foldersAmongFiles(requireContext(), mediaType));
         // What kind of media is known by now
         applyColumns();
     }
 
-    /** Whether videos are shown big, one below the other (see WideView) */
+    /** Whether videos and folders are shown big, one below the other (see WideView) */
     private boolean isWide() {
         return Files.Media.VIDEO.equalsIgnoreCase(mediaType) && isAdded() && WideView.isOn(requireContext());
     }
@@ -840,6 +846,31 @@ public class MediaFileListFragment extends AbstractListFragment {
         ((MediaFileListAdapter) getAdapter()).applyView();
     }
 
+    /** The folder's list with what the library has now; and if Kodi left videos out, what can be done about that */
+    private void afterFolderScan(final FileLocation scanned) {
+        if (!isAdded() || getView() == null || currentLocation != scanned) return;
+        refreshKeepingPlace();
+        if (!Files.Media.VIDEO.equalsIgnoreCase(mediaType)) return;
+        FolderListing.fetch(requireContext(), hostManager, scanned, mediaType, sortMethod, Settings.PREVIEWS_OFF, callbackHandler,
+                            new FolderListing.Result() {
+            @Override
+            public void onListed(List<FileLocation> items) {
+                if (!isAdded() || getView() == null || currentLocation != scanned) return;
+                List<FileLocation> out = new ArrayList<>();
+                for (FileLocation f : items) if (!f.isDirectory && f.libraryType == null) out.add(f);
+                if (out.isEmpty()) return;
+                Snackbar.make(requireView(), getResources().getQuantityString(R.plurals.way_left_out, out.size(), out.size()),
+                              Snackbar.LENGTH_LONG)
+                        .setAction(R.string.way_why_action, v -> startActivity(NotAddedActivity.intent(
+                                requireContext(), out.get(0).file, scanned.file, out.size() - 1)))
+                        .show();
+            }
+
+            @Override
+            public void onError(int errorCode, String description) { }
+        });
+    }
+
     /** Applies and remembers a sort/style change, for all three Files tabs */
     private void changeView(String sort, boolean descending, String style) {
         sortMode = sort;
@@ -884,7 +915,8 @@ public class MediaFileListFragment extends AbstractListFragment {
                 // Kodi's library views, playlists... aren't folders on a disk
                 showToast(R.string.library_scan_not_here);
             } else {
-                LibraryUpdater.scan(requireContext(), mediaType, currentLocation.file);
+                final FileLocation scanned = currentLocation;
+                LibraryUpdater.scan(requireContext(), mediaType, scanned.file, () -> afterFolderScan(scanned));
             }
             return true;
         } else if (id == R.id.library_scan_all) {
@@ -1149,7 +1181,7 @@ public class MediaFileListFragment extends AbstractListFragment {
         final String cacheMode = Settings.getFolderCache(requireContext());
         if (Settings.FOLDER_CACHE_OFF.equals(cacheMode)) return;
         final String cacheKey = sourcesCacheKey();
-        FolderCache.get(requireContext(), cacheKey, null, cached -> {
+        FolderCache.get(requireContext(), cacheKey, null, (cached, old) -> {
             if (cached == null || !isAdded() || binding == null || currentLocation != null ||
                 lastConnectionStatusResult == CONNECTION_ERROR) return;
             // Kodi may have answered in the meantime, its list wins
@@ -1185,7 +1217,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             fetchSources(cacheKey, cacheMode, null, false);
             return;
         }
-        FolderCache.get(requireContext(), cacheKey, null, cached -> {
+        FolderCache.get(requireContext(), cacheKey, null, (cached, old) -> {
             if (!isAdded() || requestedLocation != SOURCES_REQUEST) return;
             if (cached != null) {
                 if (binding != null) binding.list.hideEmptyView();
@@ -1291,12 +1323,12 @@ public class MediaFileListFragment extends AbstractListFragment {
             fetchDirectory(dir, cacheKey, previews, cacheMode, null);
             return;
         }
-        FolderCache.get(requireContext(), cacheKey, dir, cached -> {
+        FolderCache.get(requireContext(), cacheKey, dir, (cached, old) -> {
             if (!isAdded() || requestedLocation != dir) return;
             if (cached != null) {
                 showDirectory(dir, cached, true);
                 // Not playlists: they change from here, and what was just added has to be there
-                if (Settings.FOLDER_CACHE_MANUAL.equals(cacheMode) && tagPlaylist == null) {
+                if (Settings.FOLDER_CACHE_MANUAL.equals(cacheMode) && tagPlaylist == null && !old) {
                     hideRefreshAnimation();
                     return;
                 }
@@ -1821,13 +1853,8 @@ public class MediaFileListFragment extends AbstractListFragment {
 
         @Override
         public int getItemViewType(int position) {
-            return isWide() && isVideo(position) ? TYPE_WIDE : TYPE_ROW;
-        }
-
-        /** Not a folder: those are rows in the wide view, too */
-        boolean isVideo(int position) {
-            FileLocation f = getItem(position);
-            return f != null && !f.isDirectory;
+            // The way back up is a row in any view
+            return isWide() && !FileListView.isParent(getItem(position)) ? TYPE_WIDE : TYPE_ROW;
         }
 
         @Override
@@ -1835,7 +1862,9 @@ public class MediaFileListFragment extends AbstractListFragment {
             FileLocation fileLocation = this.getItem(position);
             if (fileLocation != null) {
                 holder.bindView(fileLocation, position, listStyle);
-                holder.notInLibrary.setVisibility(isMarked(fileLocation) ? View.VISIBLE : View.GONE);
+                boolean folder = fileLocation.isDirectory && holder.getItemViewType() == TYPE_WIDE;
+                holder.showMark(folder ? R.drawable.ic_round_folder_24 : R.drawable.ic_round_library_add_24,
+                                folder ? R.string.folder : R.string.not_in_library, folder || isMarked(fileLocation));
                 holder.showSelection(selection == null ? ViewHolder.NOT_SELECTING :
                                      !isSelectable(fileLocation) ? ViewHolder.NOT_SELECTABLE :
                                      selection.contains(fileLocation.file) ? ViewHolder.TICKED : ViewHolder.UNTICKED);
@@ -1867,7 +1896,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      * View holder pattern
      */
     private static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView art, notInLibrary;
+        ImageView art, mark;
         TextView title;
         TextView details;
         TextView sizeDuration;
@@ -1888,7 +1917,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.artWidth = artWidth;
             this.artHeight = artHeight;
             art = itemView.findViewById(R.id.art);
-            notInLibrary = itemView.findViewById(R.id.not_in_library);
+            mark = itemView.findViewById(R.id.mark);
             title = itemView.findViewById(R.id.title);
             details = itemView.findViewById(R.id.details);
             contextMenu = itemView.findViewById(R.id.list_context_menu);
@@ -1906,6 +1935,14 @@ public class MediaFileListFragment extends AbstractListFragment {
                 itemMenuClickListener.onClick(contextMenu);
                 return true;
             });
+        }
+
+        /** The small icon on the picture */
+        void showMark(int icon, int says, boolean show) {
+            mark.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (!show) return;
+            mark.setImageResource(icon);
+            mark.setContentDescription(context.getString(says));
         }
 
         public void bindView(FileLocation fileLocation, int position, String listStyle) {
@@ -1936,7 +1973,9 @@ public class MediaFileListFragment extends AbstractListFragment {
                 String folderArt = FolderArt.get(context, hostManager.getHostInfo().getId(), fileLocation.file);
                 if (folderArt != null) artUrl = folderArt;
             }
-            ArtLoader.load(context, hostManager, artUrl, fileLocation.title, art, artWidth, artHeight);
+            // The letter that stands in for a picture: not the dash of "- UPnP"
+            String letter = fileLocation.title == null ? null : fileLocation.title.replaceFirst("^[\\s–-]+(?=.)", "");
+            ArtLoader.load(context, hostManager, artUrl, letter, art, artWidth, artHeight);
             // For the popup menu. folders have one too (folder image, library scan), ".." doesn't
             if (fileLocation.isDirectory && (fileLocation.file == null || "..".equals(fileLocation.title))) {
                 contextMenu.setVisibility(View.GONE);

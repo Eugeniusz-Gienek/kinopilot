@@ -24,6 +24,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = sys.argv[1]
 library = {"/clips/Singer - Known.mkv": {"id": 7, "tag": ["Live"]}}
 asked_for = []
+# The add-on that has Kodi go by file names: "unknown" (nor its repository), "repository", or there; and where it's used
+by_names = {"addon": "unknown", "folders": [], "answer": ""}
 
 
 class NotThere(Exception):
@@ -85,7 +87,32 @@ def set_details(p):
     return "OK"
 
 
+def addon(p):
+    there = {"unknown": [], "repository": ["repository.eugeniusz-gienek"]}.get(by_names["addon"])
+    if there is not None and p["addonid"] not in there:
+        raise NotThere()
+    return {"addon": {"addonid": p["addonid"], "enabled": True}}
+
+
+def notified(p):
+    if p["message"].startswith("filenames.") and by_names["addon"] == "there":
+        folder = p["data"]["folder"]
+        if p["message"].endswith("use"):
+            by_names["folders"].append(folder)
+        by_names["answer"] = json.dumps({"id": p["data"]["id"], "folder": folder, "state": "ours" if folder in by_names["folders"] else "none"})
+    return "OK"
+
+
+def labels(p):
+    there = by_names["addon"] == "there"
+    say = {"Window(Home).Property(filenames.answer)": by_names["answer"], "Window(Home).Property(filenames.version)": "0.2.0" if there else ""}
+    return {name: say.get(name, "") for name in p["labels"]}
+
+
 def scan(p):
+    if p.get("directory") == "/own/" and "/own/" not in by_names["folders"]:
+        # Not without an .nfo
+        return "OK"
     for n in names_in(p.get("directory", "")):
         if os.path.isdir(os.path.join(ROOT, p["directory"].strip("/"), n)):
             continue
@@ -96,7 +123,8 @@ def scan(p):
 ANSWERS = {
     "JSONRPC.Ping": lambda p: "pong",
     "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
-                                               {"label": "Duets", "file": "/duets/"}]
+                                               {"label": "Duets", "file": "/duets/"},
+                                               {"label": "My own", "file": "/own/"}]
                                    if p["media"] == "video" else []},
     "Files.GetDirectory": directory,
     "Files.GetFileDetails": lambda p: {"filedetails": item(p["file"])},
@@ -107,6 +135,13 @@ ANSWERS = {
     "VideoLibrary.GetMusicVideoDetails": lambda p: {"musicvideodetails": item(by_id(p["musicvideoid"]))},
     "VideoLibrary.SetMusicVideoDetails": set_details,
     "VideoLibrary.Scan": scan,
+    "Addons.GetAddonDetails": addon,
+    "JSONRPC.NotifyAll": notified,
+    "XBMC.GetInfoLabels": labels,
+    "XBMC.GetInfoBooleans": lambda p: {name: False for name in p["booleans"]},
+    "GUI.ActivateWindow": lambda p: "OK",
+    # For the tests: how far the add-on is
+    "Test.Addon": lambda p: by_names.update(addon=p["is"]) or "OK",
     "Playlist.Add": lambda p: "OK",
     "Player.Open": lambda p: "OK",
     "Player.GetActivePlayers": lambda p: [],

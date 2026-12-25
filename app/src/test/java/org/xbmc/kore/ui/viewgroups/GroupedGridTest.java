@@ -23,7 +23,7 @@ import org.junit.Test;
 /** Groups in a grid of several columns */
 public class GroupedGridTest {
     private static GroupedGrid grid(int columns, String... groups) {
-        return new GroupedGrid(groups.length, columns, i -> "/".equals(groups[i]) ? null : groups[i], i -> "/".equals(groups[i]));
+        return new GroupedGrid(groups.length, columns, i -> "/".equals(groups[i]) ? null : groups[i], i -> "/".equals(groups[i]), i -> false);
     }
 
     @Test
@@ -56,10 +56,18 @@ public class GroupedGridTest {
 
     @Test
     public void withoutGroupsItsAPlainGrid() {
-        GroupedGrid g = new GroupedGrid(5, 2, i -> null, i -> i == 0);
+        GroupedGrid g = new GroupedGrid(5, 2, i -> null, i -> i == 0, i -> false);
         assertArrayEquals(new int[] {0, 1, 1, 2, 2}, g.row);
         assertArrayEquals(new int[] {2, 1, 1, 1, 1}, g.span);
         assertArrayEquals(new int[] {0, 0, 0, 0, 0}, g.rest);
-        assertEquals(0, new GroupedGrid(0, 2, i -> null, i -> false).rows());
+        assertEquals(0, new GroupedGrid(0, 2, i -> null, i -> false, i -> false).rows());
+    }
+
+    @Test
+    public void videosStartBelowTheFolders() {
+        // "..", three folders, then two videos
+        GroupedGrid g = new GroupedGrid(6, 2, i -> null, i -> i == 0, i -> i == 4);
+        assertArrayEquals(new int[] {0, 1, 1, 2, 3, 3}, g.row);
+        assertArrayEquals(new int[] {0, 0, 0, 1, 0, 0}, g.rest);
     }
 }

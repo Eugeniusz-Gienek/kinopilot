@@ -172,7 +172,7 @@ final class CopyPictureBrowser {
             final String previews = Settings.getFilePreviews(context);
             final String key = FolderCache.key(hostId, mediaType, dir.file, previews);
             // A folder seen in Files is usually cached already: same pictures as there, right away
-            FolderCache.get(context, key, dir, cached -> {
+            FolderCache.get(context, key, dir, (cached, old) -> {
                 if (myRequest != request) return;
                 if (cached != null) {
                     show(dir, cached);

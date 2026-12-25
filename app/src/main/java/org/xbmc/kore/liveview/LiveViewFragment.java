@@ -19,7 +19,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -38,7 +37,6 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -50,12 +48,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.xbmc.kore.R;
@@ -66,6 +62,7 @@ import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.phoneaudio.AddonOnTv;
 import org.xbmc.kore.ui.BaseMediaActivity;
+import org.xbmc.kore.ui.widgets.TvPad;
 import org.xbmc.kore.utils.UIUtils;
 
 /**
@@ -412,55 +409,6 @@ public class LiveViewFragment extends Fragment {
         status.addView(b, lp);
     }
 
-    /** Back ▲ · / ◀ OK ▶ / · ▼ · like the remote's pad, for getting around on the TV */
-    private void addPad() {
-        LinearLayout grid = new LinearLayout(requireContext());
-        grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setGravity(Gravity.CENTER_HORIZONTAL);
-        grid.addView(padRow(tvKey(R.drawable.remote_back_white, R.string.back, "Input.Back"),
-                            tvKey(R.drawable.remote_up_white, R.string.up, "Input.Up"), new View(requireContext())));
-        grid.addView(padRow(tvKey(R.drawable.remote_left_white, R.string.left, "Input.Left"),
-                            tvKey(R.drawable.remote_select_white, R.string.select, "Input.Select"),
-                            tvKey(R.drawable.remote_right_white, R.string.right, "Input.Right")));
-        grid.addView(padRow(new View(requireContext()),
-                            tvKey(R.drawable.remote_down_white, R.string.down, "Input.Down"),
-                            new View(requireContext())));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                                                                     ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(16);
-        lp.gravity = Gravity.CENTER_HORIZONTAL;
-        status.addView(grid, lp);
-    }
-
-    private LinearLayout padRow(View a, View b, View c) {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        int size = dp(56);
-        row.addView(a, new LinearLayout.LayoutParams(size, size));
-        row.addView(b, new LinearLayout.LayoutParams(size, size));
-        row.addView(c, new LinearLayout.LayoutParams(size, size));
-        return row;
-    }
-
-    private ImageView tvKey(int icon, @StringRes int label, String method) {
-        ImageView k = new ImageView(requireContext());
-        k.setImageResource(icon);
-        k.setContentDescription(getString(label));
-        k.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int p = dp(12);
-        k.setPadding(p, p, p, p);
-        TypedValue ripple = new TypedValue();
-        requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
-        k.setBackgroundResource(ripple.resourceId);
-        ImageViewCompat.setImageTintList(k, ColorStateList.valueOf(
-                MaterialColors.getColor(root, com.google.android.material.R.attr.colorOnSurfaceVariant)));
-        k.setOnClickListener(v -> {
-            UIUtils.haptic(v);
-            new GenericApiMethod(method).execute(connection(), null, null);
-        });
-        return k;
-    }
-
     private HostConnection connection() {
         return hostManager.getConnection();
     }
@@ -522,7 +470,7 @@ public class LiveViewFragment extends Fragment {
         addButton(R.string.live_view_open_settings, true, () -> openAddonPage(
                 new String[]{"addons://user/xbmc.service/"}, text, R.string.live_view_settings_page,
                 R.string.live_view_settings_not_found));
-        addPad();
+        status.addView(new TvPad(requireContext()));
         watch();
     }
 
@@ -602,7 +550,7 @@ public class LiveViewFragment extends Fragment {
             // Once the repository is in, the look done meanwhile brings the Install button
             addText(getString(R.string.live_view_repo_step3));
         }
-        addPad();
+        status.addView(new TvPad(requireContext()));
         addText(getString(R.string.live_view_carries_on));
         addManualLink();
         watch();
