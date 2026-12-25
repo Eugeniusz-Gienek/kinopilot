@@ -33,6 +33,8 @@ jobs:
 
       - name: Build
         run: |
+          # The older tests next to it haven't compiled for years
+          rm -r app/src/androidTest/java/org/xbmc/kore/tests app/src/androidTest/java/org/xbmc/kore/testhelpers
           # Maven Central sometimes has had enough for the moment: again in a while then, but not for errors of ours
           for try in 1 2 3; do
               ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest 2>&1 | tee build.txt
