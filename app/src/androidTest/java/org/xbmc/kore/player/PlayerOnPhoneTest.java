@@ -321,6 +321,25 @@ public class PlayerOnPhoneTest extends OnPhone {
 
     // ---- Helpers
 
+    @Override
+    protected String state() {
+        try {
+            return onMain(() -> {
+                androidx.media3.session.MediaController p = it().player();
+                android.view.SurfaceView stage = (android.view.SurfaceView) view().getVideoSurfaceView();
+                return " (state " + p.getPlaybackState() + (p.isPlaying() ? " playing" : " not playing, wanted " + p.getPlayWhenReady()
+                       + ", held back by " + p.getPlaybackSuppressionReason()) + " item " + p.getCurrentMediaItemIndex() + " at " + p.getCurrentPosition()
+                       + " of " + p.getDuration() + ", loaded to " + p.getBufferedPosition() + ", size " + p.getVideoSize().width + "x" + p.getVideoSize().height
+                       + ", there " + it().picture.isThere() + ", decoders " + Now.INSTANCE.videoDecoder + " and " + Now.INSTANCE.audioDecoder
+                       + ", format " + Now.INSTANCE.videoFormat + ", surface " + stage.getHolder().getSurface().isValid() + " " + stage.getWidth() + "x"
+                       + stage.getHeight() + (stage.isShown() ? "" : " hidden") + ", error " + p.getPlayerError() + ", language "
+                       + it().getResources().getConfiguration().locale + ")";
+            });
+        } catch (Exception e) {
+            return " (" + e + ")";
+        }
+    }
+
     private void play(String... files) {
         ArrayList<Bundle> list = new ArrayList<>();
         for (String f : files) list.add(new PlayItem(f, f.replaceAll(".* - |\\.[^.]*$", ""), !f.endsWith(".mp3")).subtitle("Band").toBundle());

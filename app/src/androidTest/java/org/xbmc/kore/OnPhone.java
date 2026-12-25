@@ -94,6 +94,11 @@ public abstract class OnPhone {
         return is.get();
     }
 
+    /** What there's to know when something didn't happen */
+    protected String state() {
+        return "";
+    }
+
     protected void until(String what, Callable<Boolean> is) {
         long end = SystemClock.uptimeMillis() + LONG_MS;
         while (true) {
@@ -104,7 +109,7 @@ public abstract class OnPhone {
             }
             if (SystemClock.uptimeMillis() > end) {
                 take("NOT " + what);
-                throw new AssertionError("Not within " + LONG_MS / 1000 + " s: " + what);
+                throw new AssertionError("Not within " + LONG_MS / 1000 + " s: " + what + state());
             }
             SystemClock.sleep(100);
         }

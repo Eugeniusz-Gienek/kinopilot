@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
@@ -179,6 +180,9 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String chosen = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                                                             .getString(Settings.KEY_PREF_SELECTED_LANGUAGE, null);
+        language = TextUtils.isEmpty(chosen) ? null : chosen;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // Beside the camera, too: the buttons keep clear of it by themselves
@@ -358,13 +362,29 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         if (lying != null) outState.putBoolean(STATE_LYING, lying);
     }
 
+    /** The one chosen in the app's settings, if any */
+    @Nullable
+    private String language;
+    private boolean speaking;
+
+    /**
+     * The app's language is lost when Android updates the configuration, like when the phone turns. This screen isn't made
+     * again then, and isn't always told either: so it's looked at whenever a text is asked for.
+     */
+    @Override
+    public Resources getResources() {
+        Resources resources = super.getResources();
+        if (language != null && !speaking && !Utils.getLocale(language).equals(resources.getConfiguration().locale)) {
+            speaking = true;
+            Utils.setLocale(this, language);
+            speaking = false;
+        }
+        return resources;
+    }
+
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // The language chosen in the app's settings goes with each change like this one
-        String language = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-                                                               .getString(Settings.KEY_PREF_SELECTED_LANGUAGE, null);
-        if (!TextUtils.isEmpty(language)) Utils.setLocale(this, language);
         if (newConfig.orientation != orientation) calm(CALM_TURN_MS);
         orientation = newConfig.orientation;
         controls.changed();
