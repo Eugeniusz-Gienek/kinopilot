@@ -103,7 +103,7 @@ public final class PlaylistChooser {
     private static void offerLibraryAdd(final Context context, final String file, final String name,
                                         @Nullable final String folder, @Nullable final Runnable onChanged) {
         if (folder == null) {
-            explainContentType(context);
+            explain(context, file, R.string.library_not_added);
             return;
         }
         new MaterialAlertDialogBuilder(context)
@@ -151,11 +151,11 @@ public final class PlaylistChooser {
         final Runnable answered = () -> {
             if (--left[0] > 0) return;
             if (!known[0]) {
-                explainContentType(context);
+                explain(context, file, R.string.library_not_added);
                 return;
             }
             hasNfo(context, file, folder, nfo ->
-                    explain(context, nfo ? R.string.library_not_added_seen : R.string.library_not_added_no_info));
+                    explain(context, file, nfo ? R.string.library_not_added_seen : R.string.library_not_added_no_info));
         };
         for (String method : methods) {
             new GenericApiMethod(method)
@@ -214,11 +214,9 @@ public final class PlaylistChooser {
         return (dot > 0 ? name.substring(0, dot) : name) + ".nfo";
     }
 
-    private static void explainContentType(Context context) {
-        explain(context, R.string.library_not_added);
-    }
-
-    private static void explain(Context context, @StringRes int message) {
+    /** Says which file it's about: by the time Kodi is done with the library, something else is on the screen */
+    private static void explain(Context context, String file, @StringRes int why) {
+        String message = nameOf(file) + "\n\n" + context.getString(why);
         try {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.library_not_added_title)

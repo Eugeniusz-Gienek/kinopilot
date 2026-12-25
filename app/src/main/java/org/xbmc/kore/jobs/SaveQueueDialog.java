@@ -17,22 +17,30 @@ package org.xbmc.kore.jobs;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.xbmc.kore.R;
+import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.jsonrpc.ApiCallback;
+import org.xbmc.kore.jsonrpc.GenericApiMethod;
+import org.xbmc.kore.ui.generic.LibraryEditor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -168,11 +176,40 @@ public final class SaveQueueDialog implements CastSaving.Listener {
             if ("done".equals(item.state)) {
                 icon(row, item.problem() ? R.drawable.ic_round_info_24 : R.drawable.ic_round_check_24,
                      item.problem() ? R.attr.colorTertiary : R.attr.colorPrimary);
+                if (!item.file.isEmpty() && !Boolean.FALSE.equals(item.inLibrary)) {
+                    // Straight to its title, artist and pictures, to check or to correct them
+                    ImageButton edit = row.view.findViewById(R.id.save_remove);
+                    edit.setImageResource(R.drawable.ic_round_edit_24);
+                    edit.setContentDescription(context.getString(R.string.menu_library_edit));
+                    edit.setVisibility(View.VISIBLE);
+                    edit.setOnClickListener(v -> edit(item));
+                    row.view.setOnClickListener(v -> edit(item));
+                }
             } else {
                 icon(row, R.drawable.ic_round_close_24,
                      "failed".equals(item.state) ? R.attr.colorError : R.attr.colorOnSurfaceVariant);
             }
         }
+    }
+
+    /** The receiver tells the file's name, and Kodi knows what it is in its library */
+    private void edit(CastSaving.Item item) {
+        new GenericApiMethod("VideoLibrary.GetMusicVideos")
+                .param("filter", GenericApiMethod.object().put("field", "filename").put("operator", "startswith")
+                                                 .put("value", item.file + "."))
+                .execute(HostManager.getInstance(context).getConnection(), new ApiCallback<JsonNode>() {
+                    @Override
+                    public void onSuccess(JsonNode result) {
+                        int id = result.path("musicvideos").path(0).path("musicvideoid").asInt(-1);
+                        if (id > 0) LibraryEditor.editItem(context, "musicvideo", id, null);
+                        else Toast.makeText(context, R.string.edit_not_in_library, Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) {
+                        Toast.makeText(context, description, Toast.LENGTH_LONG).show();
+                    }
+                }, new Handler(Looper.getMainLooper()));
     }
 
     private void header(int text) {
