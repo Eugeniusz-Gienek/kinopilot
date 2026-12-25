@@ -17,9 +17,15 @@ package org.xbmc.kore.ui.sections.playlists;
 
 import static org.junit.Assert.assertEquals;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.annotation.Config;
 
 /** The .nfo looked for next to a video that Kodi didn't take into its library */
+@RunWith(AndroidJUnit4.class)
+@Config(sdk = 28)
 public class PlaylistChooserTest {
     @Test
     public void nfoName() {
