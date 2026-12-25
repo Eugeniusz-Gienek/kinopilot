@@ -150,6 +150,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     /** On the way out of 4K, because something else comes after that */
     private boolean shrinking;
     private long calmUntil;
+    private int orientation;
     /** What the screen's pixels were when this was made. In 4K there are more of them */
     private int density;
     private long densityOddSince;
@@ -237,6 +238,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
             if (r - l != or - ol || b - t != ob - ot) root.post(this::applyLayout);
         });
         density = getResources().getConfiguration().densityDpi;
+        orientation = getResources().getConfiguration().orientation;
         panel = new Panel(this);
         picture = new VideoPicture(view, () -> controls.say(R.string.player_bubble_cut));
         controls = new VideoControls(this, findViewById(R.id.player_over));
@@ -357,6 +359,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         String language = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                                                                .getString(Settings.KEY_PREF_SELECTED_LANGUAGE, null);
         if (!TextUtils.isEmpty(language)) Utils.setLocale(this, language);
+        if (newConfig.orientation != orientation) calm(CALM_TURN_MS);
+        orientation = newConfig.orientation;
         controls.changed();
         applyLayout();
     }
@@ -1266,6 +1270,12 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void listenToTouches() {
         view.setOnTouchListener(touches);
+        // A tap, or a screen reader's click. PlayerView shows and hides music's buttons by itself
+        view.setOnClickListener(v -> {
+            if (!isVideo()) return;
+            if (controls.sheet.isOpen()) controls.sheet.close();
+            else controls.show(!controls.shown());
+        });
     }
 
     /**
@@ -1277,9 +1287,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     private final Touches.Does fingers = new Touches.Does() {
         @Override
         public void tap() {
-            if (!isVideo()) view.performClick();
-            else if (controls.sheet.isOpen()) controls.sheet.close();
-            else controls.show(!controls.shown());
+            view.performClick();
         }
 
         @Override

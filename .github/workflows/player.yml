@@ -32,7 +32,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Build
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+        run: |
+          # Maven Central sometimes has had enough for the moment: again in a while then, but not for errors of ours
+          for try in 1 2 3; do
+              ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest 2>&1 | tee build.txt
+              [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+              grep -q "Could not \(resolve\|GET\)" build.txt || exit 1
+              sleep 60
+          done
+          exit 1
 
       - name: Something to play
         run: |

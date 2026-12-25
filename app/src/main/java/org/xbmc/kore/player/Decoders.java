@@ -36,13 +36,20 @@ final class Decoders {
         return false;
     }
 
-    /** Null: no decoder of that name */
+    /** The last one somebody asked about: that's a few times a second */
+    private static String askedFor;
+    private static Boolean answer;
+
+    /** Null: no decoder of that name. For the main thread */
     @Nullable
     static Boolean hardware(@Nullable String name) {
         if (name == null) return null;
+        if (name.equals(askedFor)) return answer;
+        answer = null;
+        askedFor = name;
         for (MediaCodecInfo c : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos())
-            if (c.getName().equalsIgnoreCase(name)) return hardware(c);
-        return null;
+            if (c.getName().equalsIgnoreCase(name)) answer = hardware(c);
+        return answer;
     }
 
     static boolean hardware(MediaCodecInfo c) {
