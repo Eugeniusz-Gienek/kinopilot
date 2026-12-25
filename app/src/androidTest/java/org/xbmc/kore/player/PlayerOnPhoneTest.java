@@ -17,20 +17,13 @@ package org.xbmc.kore.player;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
-import android.app.Instrumentation;
-import android.app.UiAutomation;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,7 +31,6 @@ import android.view.View;
 import androidx.media3.common.Player;
 import androidx.preference.PreferenceManager;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 
@@ -46,49 +38,23 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.xbmc.kore.OnPhone;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
-import org.xbmc.kore.host.HostConnection;
-import org.xbmc.kore.host.HostInfo;
-import org.xbmc.kore.host.HostManager;
-import org.xbmc.kore.ui.generic.NavigationDrawerFragment;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.concurrent.Callable;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The phone's player with real videos, from something that answers like Kodi's web server (.github/player). It leaves
  * pictures of what it looked like. Run by .github/workflows/player.yml
  */
 @RunWith(AndroidJUnit4.class)
-public class PlayerOnPhoneTest {
+public class PlayerOnPhoneTest extends OnPhone {
     private static final String WIDE = "/videos/Band - Wide.mp4", TALL = "/videos/Band - Tall.mp4", SONG = "/music/Band - Song.mp3";
-    private static final int LONG_MS = 40_000;
-
-    private final Instrumentation phone = InstrumentationRegistry.getInstrumentation();
-    private final UiAutomation fingers = phone.getUiAutomation();
-    private final Context app = phone.getTargetContext();
-    private static int pictures;
 
     @Before
     public void aKodi() throws Exception {
-        onMain(() -> {
-            HostManager hosts = HostManager.getInstance(app);
-            if (hosts.getHostInfo() == null)
-                hosts.switchHost(hosts.addHost(new HostInfo("Kodi", "10.0.2.2", HostConnection.PROTOCOL_HTTP, 8080, 9090, null, null,
-                                                            false, 9777, false, false)));
-            // The side menu comes out by itself the first time
-            PreferenceManager.getDefaultSharedPreferences(app).edit().remove(Settings.KEY_PREF_SELECTED_LANGUAGE)
-                             .putBoolean(NavigationDrawerFragment.PREF_USER_LEARNED_DRAWER, true).commit();
-            return null;
-        });
-        shell("settings put system accelerometer_rotation 0");
-        shell("settings put system user_rotation 0");
+        connect();
     }
 
     @After
@@ -436,60 +402,5 @@ public class PlayerOnPhoneTest {
             SystemClock.sleep(16);
         }
         SystemClock.sleep(400);
-    }
-
-    private <T> T onMain(Callable<T> what) throws Exception {
-        AtomicReference<T> is = new AtomicReference<>();
-        AtomicReference<Exception> failed = new AtomicReference<>();
-        phone.runOnMainSync(() -> {
-            try {
-                is.set(what.call());
-            } catch (Exception e) {
-                failed.set(e);
-            }
-        });
-        if (failed.get() != null) throw failed.get();
-        return is.get();
-    }
-
-    private void until(String what, Callable<Boolean> is) {
-        long end = SystemClock.uptimeMillis() + LONG_MS;
-        while (true) {
-            try {
-                if (onMain(is)) return;
-            } catch (Exception ignored) {
-                // Not there yet, or being made again
-            }
-            if (SystemClock.uptimeMillis() > end) {
-                take("NOT " + what);
-                throw new AssertionError("Not within " + LONG_MS / 1000 + " s: " + what);
-            }
-            SystemClock.sleep(100);
-        }
-    }
-
-    private void shell(String command) throws IOException {
-        ParcelFileDescriptor out = fingers.executeShellCommand(command);
-        try (FileInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(out)) {
-            while (in.read(new byte[1024]) >= 0) {
-                // Until it's done
-            }
-        }
-    }
-
-    private void take(String name) {
-        // What was asked for just now has to be drawn first
-        SystemClock.sleep(300);
-        Bitmap all = fingers.takeScreenshot();
-        assertNotNull(all);
-        float by = 900f / Math.max(all.getWidth(), all.getHeight());
-        Bitmap b = Bitmap.createScaledBitmap(all, Math.round(all.getWidth() * by), Math.round(all.getHeight() * by), true);
-        File dir = new File(app.getExternalFilesDir(null), "pictures");
-        dir.mkdirs();
-        try (FileOutputStream o = new FileOutputStream(new File(dir, String.format("%02d %s.jpg", ++pictures, name)))) {
-            b.compress(Bitmap.CompressFormat.JPEG, 70, o);
-        } catch (IOException e) {
-            Log.e("PlayerOnPhoneTest", "no picture", e);
-        }
     }
 }

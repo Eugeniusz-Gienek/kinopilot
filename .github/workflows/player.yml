@@ -1,5 +1,5 @@
-# The phone's player on an emulator, with real videos from something that answers like Kodi. Only when it changed, as it
-# takes a while. The pictures it takes are in the log ("Pictures", base64) and in the run's downloads.
+# The phone's player and the playlists on an emulator, with real videos from something that answers like Kodi. Only when
+# they changed, as it takes a while. The pictures it takes are in the log ("Pictures", base64) and in the run's downloads.
 name: Player on a phone
 
 on:
@@ -8,7 +8,10 @@ on:
     paths:
       - 'app/src/main/java/org/xbmc/kore/player/**'
       - 'app/src/main/res/layout/*player*'
+      - 'app/src/main/java/org/xbmc/kore/ui/sections/playlists/**'
+      - 'app/src/androidTest/java/org/xbmc/kore/OnPhone.java'
       - 'app/src/androidTest/java/org/xbmc/kore/player/**'
+      - 'app/src/androidTest/java/org/xbmc/kore/ui/sections/playlists/**'
       - '.github/player/**'
       - 'native/**'
       - '.github/workflows/player.yml'

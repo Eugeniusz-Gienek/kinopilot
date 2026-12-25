@@ -12,7 +12,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# Runs PlayerOnPhoneTest on the phone that's connected, and prints the pictures it took, small enough for the log
+# Runs the tests on the phone that's connected, and prints the pictures it took, small enough for the log
 set -u
 app=io.github.eugeniusz_gienek.kinopilot
 adb shell settings put global hide_error_dialogs 1
@@ -20,7 +20,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
 adb logcat -G 16M; adb logcat -c
-adb shell am instrument -w -r -e class org.xbmc.kore.player.PlayerOnPhoneTest "$app.test/androidx.test.runner.AndroidJUnitRunner" | tee result.txt
+adb shell am instrument -w -r -e class "${TESTS:-org.xbmc.kore.player.PlayerOnPhoneTest,org.xbmc.kore.ui.sections.playlists.PlaylistsOnPhoneTest}" "$app.test/androidx.test.runner.AndroidJUnitRunner" | tee result.txt
 mkdir -p pictures
 adb pull "/sdcard/Android/data/$app/files/pictures/." pictures/ || true
 echo "::group::Pictures"

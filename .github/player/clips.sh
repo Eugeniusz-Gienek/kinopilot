@@ -15,7 +15,10 @@
 # Something to play: a wide video with black bars of its own and subtitles, a tall one, a song, and some that phones have
 # no decoders for
 set -eu
-mkdir -p "$1/videos" "$1/music"
+mkdir -p "$1/videos" "$1/music" "$1/songs" "$1/clips"
+# For playlists: only their names matter
+for n in One Two Three Four Five; do echo "$n" > "$1/songs/Band - $n.mp4"; done
+echo known > "$1/clips/Singer - Known.mkv"
 sound="sine=frequency=330:beep_factor=3:duration=90"
 make() {
     ffmpeg -v error -y -f lavfi -i "$1" -f lavfi -i "$sound" -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p \

@@ -151,7 +151,8 @@ public final class FileListView {
     }
 
     public static String displayDetails(FileLocation f, String style) {
-        if (f.isDirectory) return f.details;
+        // That Kodi can't find it matters in any style
+        if (f.isDirectory || f.missing) return f.details;
         if (STYLE_FILENAME.equals(style)) return null;
         if (STYLE_ARTIST_TITLE.equals(style) && notEmpty(effectiveArtist(f))) {
             String title = effectiveTitle(f);
