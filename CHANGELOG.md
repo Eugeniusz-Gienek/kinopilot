@@ -1,6 +1,20 @@
 Changelog
 ---------
 
+Kinopilot 1.5.0
+---------------
+Videos that Kodi leaves out of its library: when Kodi doesn't add a video, Kinopilot now opens a page with what gets it in. For music videos with names like "Band - Song" there's a free add-on, Music Videos by File Name; Kinopilot walks you through installing it on any Kodi and uses it for that folder after asking. Or it writes an .nfo file for you, and can have Kodi read it. Updating the library from a folder also says how many of its videos were left out. Videos that aren't in the library have a small mark in the lists (can be turned off in the settings).
+
+Wide view: lists of videos with big pictures, one per row, two when the phone lies on its side, or three if you like. Files, playlists and music videos have it in the toolbar's View menu.
+
+Playlists take any video now, not only those in Kodi's library; the others are remembered on the phone. Selected files have a menu with Queue, Play, Add to playlist and Remove.
+
+Sorted by artist, a song with guests or several artists can be listed under each of them (off by default, in the settings).
+
+Long lists are a lot faster: turning the phone with hundreds of videos on the screen took seconds, now it's quick and Kodi isn't asked for all of them again. Pictures take less of the phone's memory, and most of that is given back when you leave the app.
+
+Also fixed: the built-in player could switch to the phone's language after turning, and an add-on's page didn't open on the TV while Kodi was showing a dialog.
+
 Kinopilot 1.4.0
 ---------------
 Built-in player: on phones with a 4K screen, 4K videos in full screen are shown in real 4K (Android normally runs such screens at a lower resolution, also for videos). Black bars that are a part of the video are cut off, and the player remembers that for each video. Two fingers zoom, a button fills the screen, holding the picture plays it at double speed. The full screen button lays a wide video on its side however you hold the phone, and another button turns it.

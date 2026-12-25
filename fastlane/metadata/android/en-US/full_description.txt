@@ -24,6 +24,7 @@ More
 – Weather from Kodi's weather add-on (works with any of them), with help to pick the provider and location
 – Music videos section with Kodi's own views (artists, genres, years, tags…)
 – Playlists for any video, also for files that aren't in Kodi's library
+– Videos that Kodi leaves out of its library are marked, with a page that helps to get them in
 – A wide view with big pictures for lists of videos, one, two or three in a row
 – Start screen setting: open on the remote, Now playing, Files, Movies, Weather and more
 – Text input fits what Kodi asks for (password, number, date…) and shows what Kodi answered
