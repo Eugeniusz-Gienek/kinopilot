@@ -96,6 +96,10 @@
     <string name="player_4k_setting_about">Schaltet den Bildschirm auf 4K um, solange so ein Video im Vollbild läuft</string>
     <string name="player_cut_bars_setting_about">Balken, die zum Video selbst gehören. Zwei Finger holen sie zurück</string>
     <string name="player_wave_setting_about">Der Regler zeigt, wie laut ein Video oder ein Song ist, so siehst du die leisen Stellen. Aus: nur eine Linie. Nicht über mobile Daten, weil die Datei dafür noch einmal gelesen wird</string>
+    <string name="video_here">Auf diesem Gerät</string>
+    <string name="video_here_hardware">Mit seinem Hardware-Decoder</string>
+    <string name="video_here_software">Nur per Software: Es kann ruckeln und das Gerät warm werden</string>
+    <string name="video_here_software_easy">Per Software, was bei dieser Größe kein Problem ist</string>
     <string name="player_heat_setting">Temperatur des Handys über Videos</string>
     <string name="player_heat_setting_about">Mit den Knöpfen des Players, und eine Warnung, wenn es zu heiß wird</string>
     <string name="player_previous">Vorheriges</string>

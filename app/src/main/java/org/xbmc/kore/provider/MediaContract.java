@@ -131,6 +131,7 @@ public class MediaContract {
         String VIDEO_CODEC = "video_codec";
         String VIDEO_HEIGHT = "video_height";
         String VIDEO_WIDTH = "video_width";
+        String VIDEO_HDR = "video_hdr";
         String COUNTRIES = "countries";
         String GENRES = "genres";
         String IMDBNUMBER = "imdbnumber";
@@ -181,7 +182,7 @@ public class MediaContract {
         public final static String[] ALL_COLUMNS = {
                 _ID, UPDATED, HOST_ID, MOVIEID, FANART, POSTER, PLAYCOUNT, TITLE, FILE, PLOT,
                 DIRECTOR, RUNTIME, AUDIO_CHANNELS, AUDIO_CODEC, AUDIO_LANGUAGE,
-                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH,
+                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH, VIDEO_HDR,
                 COUNTRIES, GENRES, IMDBNUMBER, MPAA, RATING, SET, SETID, STUDIOS, TAGLINE,
                 TOP250, TRAILER, VOTES, WRITERS, YEAR, DATEADDED
         };
@@ -398,6 +399,7 @@ public class MediaContract {
         String VIDEO_CODEC = "video_codec";
         String VIDEO_HEIGHT = "video_height";
         String VIDEO_WIDTH = "video_width";
+        String VIDEO_HDR = "video_hdr";
 
         String VOTES = "votes";
     }
@@ -467,7 +469,7 @@ public class MediaContract {
                 _ID, UPDATED, HOST_ID, EPISODEID, TVSHOWID, SEASON, EPISODE, FANART, THUMBNAIL,
                 PLAYCOUNT, TITLE, DATEADDED, FILE, PLOT, DIRECTOR, RUNTIME, FIRSTAIRED, RATING,
                 SHOWTITLE, WRITER, AUDIO_CHANNELS, AUDIO_CODEC, AUDIO_LANGUAGE,
-                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH,
+                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH, VIDEO_HDR,
                 VOTES,
         };
     }
@@ -835,6 +837,7 @@ public class MediaContract {
         String VIDEO_CODEC = "video_codec";
         String VIDEO_HEIGHT = "video_height";
         String VIDEO_WIDTH = "video_width";
+        String VIDEO_HDR = "video_hdr";
 
         // MusicVideo
         String ALBUM = "album";
@@ -880,7 +883,7 @@ public class MediaContract {
         public final static String[] ALL_COLUMNS = {
                 _ID, UPDATED, HOST_ID, MUSICVIDEOID, FANART, THUMBNAIL, PLAYCOUNT, TITLE, FILE,
                 PLOT, DIRECTOR, RUNTIME, AUDIO_CHANNELS, AUDIO_CODEC, AUDIO_LANGUAGE,
-                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH,
+                SUBTITLES_LANGUAGES, VIDEO_ASPECT, VIDEO_CODEC, VIDEO_HEIGHT, VIDEO_WIDTH, VIDEO_HDR,
                 ALBUM, ARTIST, GENRES, STUDIOS, TAG, TRACK, YEAR
         };
     }

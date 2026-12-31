@@ -1,1 +1,3 @@
-A waveform instead of the plain slider in the built-in player, for videos and music: you see where a song gets loud and where it's quiet. Made on the phone while something plays, not over mobile data. If you like the line better, there's a switch. Fixed: a video opened right after closing another one could play without its picture; the weather page showed °C next to numbers in °F.
+Built-in player: a waveform instead of the plain slider, so you see where a song gets loud. Not made over mobile data, and there's a switch.
+Lists: 4K and HDR videos have a mark. It's orange when they'd play on this device and it has no hardware for them.
+Fixed: a video opened right after closing another one could play without its picture; the weather page showed °C next to numbers in °F.

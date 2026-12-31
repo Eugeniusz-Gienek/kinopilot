@@ -5,6 +5,8 @@ Kinopilot 1.6.0
 ---------------
 A waveform instead of the plain slider in the built-in player, for videos and music: you see where a song gets loud and where it's quiet. It's made on the phone while something plays, only when the player has enough loaded, and kept for the next time. Not over mobile data, because the file is read once more for it. If you like the line better, there's a switch in the player and in the settings.
 
+4K and HDR videos have a mark on their picture in all the lists, as far as Kodi's library knows them. When taps play on the phone or tablet and it has no hardware decoder for a video, the mark is orange and has a warning sign (videos in Full HD get one then, too), and the video's technical details say it in words. Small videos like DVDs play well in software, so there's no warning on them.
+
 Also fixed: a video opened right after closing another one could play without its picture. And the weather page showed °C next to numbers in °F, and a dew point of 0° when the weather add-on hadn't given any.
 
 Kinopilot 1.5.1

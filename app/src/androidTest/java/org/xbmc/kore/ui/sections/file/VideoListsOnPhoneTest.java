@@ -40,6 +40,8 @@ import org.xbmc.kore.OnPhone;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.player.PlayTarget;
+import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.ui.sections.audio.MusicActivity;
 import org.xbmc.kore.ui.sections.musicvideos.MusicVideosActivity;
@@ -130,6 +132,86 @@ public class VideoListsOnPhoneTest extends OnPhone {
         assertEquals(2, java.util.Collections.frequency(titles, "Mara & Dora - Walking With the Angels of a Rather Long Title.mp4"));
         assertEquals(1, java.util.Collections.frequency(titles, "Salt & Pepper - The Boxer.mp4"));
         assertEquals(1, java.util.Collections.frequency(titles, "Mara - Until Silence.mp4"));
+    }
+
+    /** What the library knows about their pictures, and which of them are too much for the hardware of the phone */
+    @Test
+    public void markedAsWhatTheyAre() throws Exception {
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/sizes/\"}");
+        tellKodi("VideoLibrary.Scan", "{\"directory\":\"/singles/\"}");
+        PlayTarget.set(app, false);
+        try {
+            open(FileActivity.class);
+            tapRow("Sizes");
+            until("the videos", () -> row("Big") != null && row("Unusual") != null);
+            assertEquals("4K HDR", videoMark("Big"));
+            assertEquals("without its black bars", "4K", videoMark("Odd"));
+            assertEquals("", videoMark("Small"));
+            assertEquals("", videoMark("Unusual"));
+            int usual = onMain(() -> tint("Odd"));
+            SystemClock.sleep(1000);
+            take("marks");
+
+            // From now on they'd play here. The emulated phone has no hardware for AV1
+            onMain(() -> { PlayTarget.set(app, true); return null; });
+            until("a warning", () -> tint("Odd") == app.getColor(R.color.player_software));
+            assertTrue(usual != app.getColor(R.color.player_software));
+            assertEquals("4K", videoMark("Odd"));
+            assertEquals("AV1", videoMark("Unusual"));
+            assertEquals("", videoMark("Small"));
+            assertEquals("a DVD is no trouble", "", videoMark("Disc"));
+            assertTrue(onMain(() -> String.valueOf(row("Odd").findViewById(R.id.video_mark).getContentDescription()).contains(app.getString(R.string.video_here_software))));
+            SystemClock.sleep(1000);
+            take("marks for here");
+            // In words, too
+            menuOf("Odd");
+            tap(app.getString(R.string.menu_file_details));
+            node(app.getString(R.string.video_here_software));
+            SystemClock.sleep(500);
+            take("marks in words");
+            tap(app.getString(R.string.close));
+            menu(R.string.view_wide);
+            until("wide", () -> pictures().size() > 0 && pictures().get(0).getWidth() > 900);
+            SystemClock.sleep(1500);
+            take("marks wide");
+            onMain(() -> { PlayTarget.set(app, false); return null; });
+            until("nothing to worry about", () -> row("Big") != null && tint("Big") == usual);
+            closeAll();
+
+            // The same from the phone's own copy of the library
+            settings().edit().remove("pref_videos_wide").commit();
+            musicVideos("Big");
+            assertEquals("4K HDR", videoMark("Big"));
+            take("marks in Music videos");
+        } finally {
+            PlayTarget.set(app, false);
+        }
+    }
+
+    private String videoMark(String title) throws Exception {
+        return onMain(() -> {
+            android.widget.TextView m = row(title).findViewById(R.id.video_mark);
+            return m.getVisibility() == View.VISIBLE ? m.getText().toString() : "";
+        });
+    }
+
+    /** On the main thread */
+    private int tint(String title) {
+        android.content.res.ColorStateList t = row(title).findViewById(R.id.video_mark).getBackgroundTintList();
+        return t == null ? 0 : t.getDefaultColor();
+    }
+
+    /** The phone's copy of the library, as version 1.5 made it */
+    @Test
+    public void anOlderLibrary() {
+        try (android.database.sqlite.SQLiteDatabase db = android.database.sqlite.SQLiteDatabase.create(null);
+             MediaDatabase now = new MediaDatabase(app)) {
+            now.onCreate(db);
+            String[] tables = {MediaDatabase.Tables.MOVIES, MediaDatabase.Tables.EPISODES, MediaDatabase.Tables.MUSIC_VIDEOS};
+            for (String table : tables) db.execSQL("ALTER TABLE " + table + " DROP COLUMN video_hdr");
+            now.onUpgrade(db, 14, 15);
+            for (String table : tables) db.rawQuery("SELECT video_width, video_height, video_codec, video_hdr FROM " + table, null).close();
+        }
     }
 
     /** Switched in the settings, it shows as soon as one is back */
@@ -338,10 +420,15 @@ public class VideoListsOnPhoneTest extends OnPhone {
 
     /** The Music section's list, from the phone's copy of the library */
     private void musicVideos() throws Exception {
+        musicVideos("Until Silence");
+    }
+
+    /** @param first One that's among the first of them */
+    private void musicVideos(String first) throws Exception {
         open(MusicActivity.class);
         app.startService(new Intent(app, LibrarySyncService.class).putExtra(LibrarySyncService.SYNC_ALL_MUSIC_VIDEOS, true));
         onMain(() -> { ((ViewPager2) find(resumed().getWindow().getDecorView(), v -> v instanceof ViewPager2)).setCurrentItem(4, false); return null; });
-        until("the phone's", () -> text("Until Silence") != null);
+        until("the phone's", () -> text(first) != null);
         SystemClock.sleep(1500);
     }
 

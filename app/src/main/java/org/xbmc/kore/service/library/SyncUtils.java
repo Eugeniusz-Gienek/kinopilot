@@ -101,6 +101,8 @@ public class SyncUtils {
                         movie.streamdetails.video.get(0).height);
                 movieValues.put(MediaContract.MoviesColumns.VIDEO_WIDTH,
                         movie.streamdetails.video.get(0).width);
+                movieValues.put(MediaContract.MoviesColumns.VIDEO_HDR,
+                        movie.streamdetails.video.get(0).hdrtype);
             }
         }
         movieValues.put(MediaContract.MoviesColumns.COUNTRIES,
@@ -260,6 +262,8 @@ public class SyncUtils {
                     episode.streamdetails.video.get(0).height);
             episodeValues.put(MediaContract.EpisodesColumns.VIDEO_WIDTH,
                     episode.streamdetails.video.get(0).width);
+            episodeValues.put(MediaContract.EpisodesColumns.VIDEO_HDR,
+                    episode.streamdetails.video.get(0).hdrtype);
         }
 
         return episodeValues;
@@ -402,6 +406,8 @@ public class SyncUtils {
                         musicVideo.streamdetails.video.get(0).height);
                 musicVideoValues.put(MediaContract.MusicVideosColumns.VIDEO_WIDTH,
                         musicVideo.streamdetails.video.get(0).width);
+                musicVideoValues.put(MediaContract.MusicVideosColumns.VIDEO_HDR,
+                        musicVideo.streamdetails.video.get(0).hdrtype);
             }
         }
         musicVideoValues.put(MediaContract.MusicVideosColumns.ALBUM, musicVideo.album);

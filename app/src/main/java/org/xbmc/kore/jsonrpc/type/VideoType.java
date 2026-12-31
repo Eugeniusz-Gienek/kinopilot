@@ -147,12 +147,15 @@ public class VideoType {
             public static final String DURATION = "duration";
             public static final String HEIGHT = "height";
             public static final String WIDTH = "width";
+            public static final String HDRTYPE = "hdrtype";
 
             public final double aspect;
             public final String codec;
             public final int duration;
             public final int height;
             public final int width;
+            /** "hdr10", "dolbyvision", "hlg"... Empty for the others, and null before Kodi 20 */
+            public final String hdrtype;
 
             public Video(JsonNode node) {
                 aspect = JsonUtils.doubleFromJsonNode(node, ASPECT, 0);
@@ -160,6 +163,7 @@ public class VideoType {
                 duration = JsonUtils.intFromJsonNode(node, DURATION, -1);
                 height = JsonUtils.intFromJsonNode(node, HEIGHT, -1);
                 width = JsonUtils.intFromJsonNode(node, WIDTH, -1);
+                hdrtype = JsonUtils.stringFromJsonNode(node, HDRTYPE, null);
             }
         }
 

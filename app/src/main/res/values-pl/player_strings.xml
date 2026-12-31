@@ -96,6 +96,10 @@
     <string name="player_4k_setting_about">Na czas takiego filmu na pełnym ekranie przełącza ekran telefonu w tryb 4K</string>
     <string name="player_cut_bars_setting_about">Pasy, które są częścią samego filmu. Dwa palce je przywracają</string>
     <string name="player_wave_setting_about">Suwak pokazuje, jak głośny jest film lub utwór, więc widać ciche fragmenty. Wyłączone: sama linia. Nie przez dane komórkowe, bo plik jest do tego czytany jeszcze raz</string>
+    <string name="video_here">Na tym urządzeniu</string>
+    <string name="video_here_hardware">Dekoderem sprzętowym</string>
+    <string name="video_here_software">Tylko programowo: może się zacinać i rozgrzewać urządzenie</string>
+    <string name="video_here_software_easy">Programowo, co przy tym rozmiarze nie jest problemem</string>
     <string name="player_heat_setting">Temperatura telefonu na filmach</string>
     <string name="player_heat_setting_about">Razem z przyciskami odtwarzacza, z ostrzeżeniem, gdy robi się za gorąco</string>
     <string name="player_previous">Poprzedni</string>

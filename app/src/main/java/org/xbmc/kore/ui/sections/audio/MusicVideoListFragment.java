@@ -20,6 +20,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
 import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -32,6 +33,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
@@ -39,6 +41,7 @@ import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.player.VideoMark;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
@@ -67,6 +70,12 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
 
     // Activity listener
     private OnMusicVideoSelectedListener listenerActivity;
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        VideoMark.follow(getViewLifecycleOwner(), binding.list);
+    }
 
     @Override
     public void onAttach(@NonNull Context ctx) {
@@ -242,6 +251,10 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
                 MediaContract.MusicVideos.YEAR,
                 MediaContract.MusicVideos.PLOT,
                 MediaContract.MusicVideos.BAND,
+                MediaContract.MusicVideos.VIDEO_WIDTH,
+                MediaContract.MusicVideos.VIDEO_HEIGHT,
+                MediaContract.MusicVideos.VIDEO_CODEC,
+                MediaContract.MusicVideos.VIDEO_HDR,
         };
 
         String SORT = MediaDatabase.sortCommonTokens(MediaContract.MusicVideos.TITLE) + " COLLATE NOCASE ASC";
@@ -257,6 +270,10 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
         int YEAR = 8;
         int PLOT = 9;
         int BAND = 10;
+        int VIDEO_WIDTH = 11;
+        int VIDEO_HEIGHT = 12;
+        int VIDEO_CODEC = 13;
+        int VIDEO_HDR = 14;
     }
 
     private static class MusicVideosAdapter extends MusicCursorListFragment.Adapter {
@@ -311,7 +328,7 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
     public static class ViewHolder extends RecyclerViewCursorAdapter.CursorViewHolder {
         TextView titleView;
         TextView artistAlbumView;
-        TextView durationGenresView;
+        TextView durationGenresView, videoMark;
         ImageView artView, contextMenu;
         HostManager hostManager;
         int artWidth;
@@ -333,6 +350,7 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
             artistAlbumView = itemView.findViewById(R.id.details);
             durationGenresView = itemView.findViewById(R.id.other_info);
             artView = itemView.findViewById(R.id.art);
+            videoMark = itemView.findViewById(R.id.video_mark);
             contextMenu = itemView.findViewById(R.id.list_context_menu);
         }
         @Override
@@ -364,6 +382,8 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
             durationGenresView.setText(durationGenres);
             dataHolder.setDetails(durationGenres);
 
+            VideoMark.show(videoMark, cursor.getInt(MusicVideosListQuery.VIDEO_WIDTH), cursor.getInt(MusicVideosListQuery.VIDEO_HEIGHT),
+                           cursor.getString(MusicVideosListQuery.VIDEO_CODEC), cursor.getString(MusicVideosListQuery.VIDEO_HDR));
             String posterUrl = cursor.getString(MusicVideosListQuery.THUMBNAIL);
             dataHolder.setPosterUrl(posterUrl);
             UIUtils.loadImageWithCharacterAvatar(context, hostManager, posterUrl

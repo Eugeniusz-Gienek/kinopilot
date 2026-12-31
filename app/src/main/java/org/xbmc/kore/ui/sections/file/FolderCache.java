@@ -62,7 +62,7 @@ public final class FolderCache {
     private static final String[] PREVIEWS = {Settings.PREVIEWS_FRAME, Settings.PREVIEWS_ARTWORK, Settings.PREVIEWS_OFF, Settings.PREVIEWS_OWN};
 
     /** Goes up when more is kept about files: listings from before lack that, also where they're never refreshed */
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     public interface Result {
         /** @param old Kept by an earlier version of the app, so something about the files is missing: to be fetched again */
@@ -225,7 +225,9 @@ public final class FolderCache {
                 !Objects.equals(x.artists, y.artists) ||
                 !Objects.equals(x.album, y.album) ||
                 !Objects.equals(x.rawTitle, y.rawTitle) || !Objects.equals(x.modifiedFull, y.modifiedFull) ||
-                !Objects.equals(x.libraryType, y.libraryType) || x.libraryId != y.libraryId) {
+                !Objects.equals(x.libraryType, y.libraryType) || x.libraryId != y.libraryId ||
+                x.videoWidth != y.videoWidth || x.videoHeight != y.videoHeight ||
+                !Objects.equals(x.videoCodec, y.videoCodec) || !Objects.equals(x.videoHdr, y.videoHdr)) {
                 return false;
             }
         }
@@ -269,6 +271,12 @@ public final class FolderCache {
             o.put("libType", f.libraryType);
             o.put("libId", f.libraryId);
             if (f.missing) o.put("missing", true);
+            if (f.videoWidth > 0) {
+                o.put("width", f.videoWidth);
+                o.put("height", f.videoHeight);
+                o.put("codec", f.videoCodec);
+                o.put("hdr", f.videoHdr);
+            }
         }
         return array;
     }
@@ -293,6 +301,10 @@ public final class FolderCache {
             f.libraryType = text(o, "libType");
             f.libraryId = o.path("libId").asInt(-1);
             f.missing = o.path("missing").asBoolean(false);
+            f.videoWidth = o.path("width").asInt(0);
+            f.videoHeight = o.path("height").asInt(0);
+            f.videoCodec = text(o, "codec");
+            f.videoHdr = text(o, "hdr");
             items.add(f);
         }
         return items;

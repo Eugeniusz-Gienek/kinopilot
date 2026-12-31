@@ -45,6 +45,7 @@ import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.type.PlaylistType;
+import org.xbmc.kore.player.VideoMark;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.service.library.LibrarySyncService;
 import org.xbmc.kore.ui.AbstractCursorListFragment;
@@ -135,6 +136,12 @@ public class TVShowEpisodeListFragment extends AbstractCursorListFragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        VideoMark.follow(getViewLifecycleOwner(), binding.list);
+    }
+
+    @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         try {
@@ -196,6 +203,10 @@ public class TVShowEpisodeListFragment extends AbstractCursorListFragment {
                 MediaContract.Episodes.TITLE,
                 MediaContract.Episodes.RUNTIME,
                 MediaContract.Episodes.FIRSTAIRED,
+                MediaContract.Episodes.VIDEO_WIDTH,
+                MediaContract.Episodes.VIDEO_HEIGHT,
+                MediaContract.Episodes.VIDEO_CODEC,
+                MediaContract.Episodes.VIDEO_HDR,
         };
 
         String SORT = MediaContract.Episodes.EPISODE + " ASC";
@@ -208,6 +219,10 @@ public class TVShowEpisodeListFragment extends AbstractCursorListFragment {
         int TITLE = 5;
         int RUNTIME = 6;
         int FIRSTAIRED = 7;
+        int VIDEO_WIDTH = 8;
+        int VIDEO_HEIGHT = 9;
+        int VIDEO_CODEC = 10;
+        int VIDEO_HDR = 11;
     }
 
 
@@ -298,6 +313,8 @@ public class TVShowEpisodeListFragment extends AbstractCursorListFragment {
                               cursor.getString(EpisodesListQuery.FIRSTAIRED);
 
             titleView.setText(title);
+            VideoMark.show(itemView.findViewById(R.id.video_mark), cursor.getInt(EpisodesListQuery.VIDEO_WIDTH), cursor.getInt(EpisodesListQuery.VIDEO_HEIGHT),
+                           cursor.getString(EpisodesListQuery.VIDEO_CODEC), cursor.getString(EpisodesListQuery.VIDEO_HDR));
             detailsView.setText(seasonEpisode);
             durationView.setText(duration);
 

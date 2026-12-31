@@ -31,6 +31,11 @@ by_names = {"addon": "unknown", "folders": [], "answer": ""}
 saved = []
 
 
+# What the library knows about their pictures: width, height, codec, HDR
+PICTURES = {"Violet - Big.mkv": (3840, 2160, "hevc", "hdr10"), "Violet - Odd.mkv": (3840, 1600, "av1", ""), "Violet - Small.mkv": (1280, 720, "h264", ""),
+            "Violet - Unusual.mkv": (1920, 1080, "av1", ""), "Violet - Disc.mkv": (720, 576, "mpeg2video", "")}
+
+
 class NotThere(Exception):
     pass
 
@@ -51,8 +56,10 @@ def item(path):
     if not known:
         return {"file": path, "filetype": "file", "label": name, "type": "unknown", "size": os.path.getsize(there)}
     artist, title = (["Nobody"] + name.rsplit(".", 1)[0].split(" - ", 1))[-2:]
+    w, h, codec, hdr = PICTURES.get(name, (0, 0, "", ""))
+    picture = [{"width": w, "height": h, "codec": codec, "hdrtype": hdr, "aspect": w / h, "duration": 215}] if w else []
     return {"file": path, "filetype": "file", "label": title, "title": title, "artist": [artist], "type": "musicvideo",
-            "id": known["id"], "musicvideoid": known["id"], "tag": known["tag"], "size": os.path.getsize(there), "runtime": 215,
+            "streamdetails": {"video": picture, "audio": [], "subtitle": []}, "id": known["id"], "musicvideoid": known["id"], "tag": known["tag"], "size": os.path.getsize(there), "runtime": 215,
             "thumbnail": "image://video@%s/" % urllib.parse.quote(path, safe="")}
 
 
@@ -159,6 +166,7 @@ ANSWERS = {
     "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
                                                {"label": "Duets", "file": "/duets/"},
                                                {"label": "My own", "file": "/own/"},
+                                               {"label": "Sizes", "file": "/sizes/"},
                                                {"label": "Saved ones", "file": "/saved/"},
                                                {"label": "Many", "file": "/many/"}]
                                    if p["media"] == "video" else []},

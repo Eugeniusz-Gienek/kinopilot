@@ -40,6 +40,12 @@
         app:layout_constraintEnd_toEndOf="@id/art" />
 
     <TextView
+        android:id="@+id/video_mark"
+        style="@style/Widget.Kore.VideoMark"
+        app:layout_constraintStart_toStartOf="@id/art"
+        app:layout_constraintTop_toTopOf="@id/art" />
+
+    <TextView
         android:id="@+id/title"
         style="@style/Widget.Kore.TextView.MediaList.Title"
         android:layout_width="0dp"

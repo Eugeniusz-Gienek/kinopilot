@@ -74,6 +74,8 @@ final class FolderListing {
                 ListType.FieldsFiles.SHOWTITLE, ListType.FieldsFiles.THUMBNAIL, ListType.FieldsFiles.FILE,
                 ListType.FieldsFiles.DISPLAYARTIST,
                 ListType.FieldsFiles.SIZE, ListType.FieldsFiles.LASTMODIFIED, ListType.FieldsFiles.MIMETYPE));
+        // What's in the library comes with its size, codec and HDR. Kodi has them at hand, so it takes no longer
+        if (Files.Media.VIDEO.equalsIgnoreCase(mediaType)) properties.add(ListType.FieldsFiles.STREAMDETAILS);
         // In "own picture" mode the video's own picture is found from the folder's picture files instead
         if (Files.Media.VIDEO.equalsIgnoreCase(mediaType) &&
             (Settings.PREVIEWS_FRAME.equals(previews) || Settings.PREVIEWS_OWN.equals(previews)) &&

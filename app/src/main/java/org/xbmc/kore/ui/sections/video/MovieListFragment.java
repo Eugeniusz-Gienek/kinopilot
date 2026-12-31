@@ -20,6 +20,7 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
 import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -32,6 +33,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.loader.content.CursorLoader;
 import androidx.preference.PreferenceManager;
 
@@ -39,6 +41,7 @@ import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.player.VideoMark;
 import org.xbmc.kore.provider.MediaContract;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.service.library.LibrarySyncService;
@@ -139,6 +142,12 @@ public class MovieListFragment extends AbstractCursorListFragment {
 
         return new CursorLoader(requireContext(), uri,
                                 MovieListQuery.PROJECTION, selection.toString(), selectionArgs, sortOrderStr);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        VideoMark.follow(getViewLifecycleOwner(), binding.list);
     }
 
     @Override
@@ -297,6 +306,10 @@ public class MovieListFragment extends AbstractCursorListFragment {
                 MediaContract.Movies.RATING,
                 MediaContract.Movies.TAGLINE,
                 MediaContract.Movies.PLAYCOUNT,
+                MediaContract.Movies.VIDEO_WIDTH,
+                MediaContract.Movies.VIDEO_HEIGHT,
+                MediaContract.Movies.VIDEO_CODEC,
+                MediaContract.Movies.VIDEO_HDR,
                 };
 
 
@@ -318,6 +331,10 @@ public class MovieListFragment extends AbstractCursorListFragment {
         int RATING = 7;
         int TAGLINE = 8;
         int PLAYCOUNT = 9;
+        int VIDEO_WIDTH = 10;
+        int VIDEO_HEIGHT = 11;
+        int VIDEO_CODEC = 12;
+        int VIDEO_HDR = 13;
     }
 
     private class MoviesAdapter extends RecyclerViewCursorAdapter {
@@ -407,6 +424,8 @@ public class MovieListFragment extends AbstractCursorListFragment {
             dataHolder.setRating(cursor.getDouble(MovieListQuery.RATING));
 
             titleView.setText(dataHolder.getTitle());
+            VideoMark.show(itemView.findViewById(R.id.video_mark), cursor.getInt(MovieListQuery.VIDEO_WIDTH), cursor.getInt(MovieListQuery.VIDEO_HEIGHT),
+                           cursor.getString(MovieListQuery.VIDEO_CODEC), cursor.getString(MovieListQuery.VIDEO_HDR));
 
             String genres = cursor.getString(MovieListQuery.GENRES);
             String details = TextUtils.isEmpty(dataHolder.getUnderTitle()) ?

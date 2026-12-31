@@ -33,6 +33,7 @@ import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.ApiCallback;
 import org.xbmc.kore.jsonrpc.method.Files;
+import org.xbmc.kore.player.VideoMark;
 import org.xbmc.kore.utils.UIUtils;
 
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ public final class FileDetailsDialog {
             @Override
             public void onSuccess(JsonNode details) {
                 detailsView.setSections(build(context, file, details));
+                VideoMark.ask(() -> detailsView.setSections(build(context, file, details)));
                 JsonNode streams = details == null ? null : details.get("streamdetails");
                 boolean hasStreams = streams != null &&
                                      (hasItems(streams, "video") || hasItems(streams, "audio"));
@@ -148,6 +150,7 @@ public final class FileDetailsDialog {
                     aspect > 0 ? String.format(Locale.ROOT, "%.2f", aspect) : null);
                 add(context, video, "vhdr", R.string.tech_hdr, upper(text(v, "hdrtype")));
                 add(context, video, "v3d", R.string.tech_3d, text(v, "stereomode"));
+                add(context, video, "vhere", R.string.video_here, VideoMark.here(context, width, height, text(v, "codec"), text(v, "hdrtype")));
                 addSection(context, sections, R.string.tech_video, video);
             }
 

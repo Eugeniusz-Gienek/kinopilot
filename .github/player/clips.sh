@@ -24,6 +24,7 @@ for n in "Violet - Paradise (feat. Mara)" "Mara - Until Silence" "Mara & Dora - 
          "Violet - Mother Earth" "noname"; do echo "$n" > "$1/duets/$n.mp4"; done
 cp -r "$1/duets" "$1/singles"
 mkdir "$1/own"; for n in "Violet - At Home (Official Video)" "Violet - In the Garden"; do echo "$n" > "$1/own/$n.mp4"; done
+mkdir "$1/sizes"; for n in Big Odd Small Unusual Disc; do echo "$n" > "$1/sizes/Violet - $n.mkv"; done
 mkdir "$1/saved"; for n in "Band - Before" "Zoo - Last"; do echo "$n" > "$1/saved/$n.mp4"; done
 # As many as a real collection has
 mkdir "$1/many"; for i in $(seq 1 100); do for n in "Ünïcode Bänd $((i % 37)) - Sóng number $i (Official Video)" "Band $((i % 23)) - Another $i (feat. Singer $((i % 11)))" \

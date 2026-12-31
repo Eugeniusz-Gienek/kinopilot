@@ -104,6 +104,10 @@
     <string name="player_4k_setting_about">Switches the phone\'s screen to 4K while such a video is in full screen</string>
     <string name="player_cut_bars_setting_about">Bars that are a part of the video itself. Two fingers bring them back</string>
     <string name="player_wave_setting_about">The slider shows how loud a video or a song is, so you can see its quiet parts. Off: just a line. Not over mobile data, as the file is read once more for it</string>
+    <string name="video_here">On this device</string>
+    <string name="video_here_hardware">With its hardware decoder</string>
+    <string name="video_here_software">In software only: it may stutter, and get the device warm</string>
+    <string name="video_here_software_easy">In software, which is no trouble at this size</string>
     <string name="player_heat_setting">The phone\'s temperature over videos</string>
     <string name="player_heat_setting_about">With the player\'s buttons, and a warning when it gets too hot</string>
     <string name="player_previous">Previous</string>

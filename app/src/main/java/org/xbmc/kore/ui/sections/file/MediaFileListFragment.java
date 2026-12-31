@@ -59,8 +59,10 @@ import org.xbmc.kore.jsonrpc.method.Player;
 import org.xbmc.kore.jsonrpc.method.Playlist;
 import org.xbmc.kore.jsonrpc.type.ItemType;
 import org.xbmc.kore.jsonrpc.type.ListType;
+import org.xbmc.kore.jsonrpc.type.VideoType;
 import org.xbmc.kore.jsonrpc.type.PlayerType;
 import org.xbmc.kore.jsonrpc.type.PlaylistType;
+import org.xbmc.kore.player.VideoMark;
 import org.xbmc.kore.ui.AbstractListFragment;
 import org.xbmc.kore.ui.generic.KodiImagePicker;
 import org.xbmc.kore.ui.generic.LibraryEditor;
@@ -197,6 +199,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             wasUpToDate = savedInstanceState.getBoolean(UP_TO_DATE, false);
         }
 
+        VideoMark.follow(getViewLifecycleOwner(), binding.list);
         letterIndex = LetterIndex.attach(view, binding.list);
         bandHeaders = new BandHeaderDecoration(binding.list);
         MediaFileListAdapter adapter = (MediaFileListAdapter) getAdapter();
@@ -1956,6 +1959,7 @@ public class MediaFileListFragment extends AbstractListFragment {
      */
     private static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView art, mark;
+        TextView videoMark;
         TextView title;
         TextView details;
         TextView sizeDuration;
@@ -1977,6 +1981,7 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.artHeight = artHeight;
             art = itemView.findViewById(R.id.art);
             mark = itemView.findViewById(R.id.mark);
+            videoMark = itemView.findViewById(R.id.video_mark);
             title = itemView.findViewById(R.id.title);
             details = itemView.findViewById(R.id.details);
             contextMenu = itemView.findViewById(R.id.list_context_menu);
@@ -2032,6 +2037,7 @@ public class MediaFileListFragment extends AbstractListFragment {
                 String folderArt = FolderArt.get(context, hostManager.getHostInfo().getId(), fileLocation.file);
                 if (folderArt != null) artUrl = folderArt;
             }
+            VideoMark.show(videoMark, fileLocation.videoWidth, fileLocation.videoHeight, fileLocation.videoCodec, fileLocation.videoHdr);
             // The letter that stands in for a picture: not the dash of "- UPnP"
             String letter = fileLocation.title == null ? null : fileLocation.title.replaceFirst("^[\\s–-]+(?=.)", "");
             ArtLoader.load(context, hostManager, artUrl, letter, art, artWidth, artHeight);
@@ -2104,6 +2110,9 @@ public class MediaFileListFragment extends AbstractListFragment {
         public int libraryId = -1;
         /** On a playlist, but Kodi can't find it (right now) */
         public boolean missing;
+        /** What Kodi's library knows about its picture (see VideoMark). 0 and null: nothing */
+        public int videoWidth, videoHeight;
+        @Nullable public String videoCodec, videoHdr;
 
         public final String file;
         public final boolean isDirectory;
@@ -2148,6 +2157,10 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.libraryType = f.libraryType;
             this.libraryId = f.libraryId;
             this.missing = f.missing;
+            this.videoWidth = f.videoWidth;
+            this.videoHeight = f.videoHeight;
+            this.videoCodec = f.videoCodec;
+            this.videoHdr = f.videoHdr;
             this.listedUnder = listedUnder;
         }
 
@@ -2247,6 +2260,15 @@ public class MediaFileListFragment extends AbstractListFragment {
                 fileLocation.libraryType = itemFile.type;
                 fileLocation.libraryId = itemFile.id;
             }
+            if (!isDirectory && itemFile.streamdetails != null && !itemFile.streamdetails.video.isEmpty()) {
+                VideoType.Streams.Video video = itemFile.streamdetails.video.get(0);
+                if (video.width > 0 && video.height > 0) {
+                    fileLocation.videoWidth = video.width;
+                    fileLocation.videoHeight = video.height;
+                    fileLocation.videoCodec = TextUtils.isEmpty(video.codec) ? null : video.codec;
+                    fileLocation.videoHdr = TextUtils.isEmpty(video.hdrtype) ? null : video.hdrtype;
+                }
+            }
             return fileLocation;
         }
 
@@ -2283,6 +2305,10 @@ public class MediaFileListFragment extends AbstractListFragment {
             this.libraryType = in.readString();
             this.libraryId = in.readInt();
             this.missing = in.readInt() != 0;
+            this.videoWidth = in.readInt();
+            this.videoHeight = in.readInt();
+            this.videoCodec = in.readString();
+            this.videoHdr = in.readString();
 
             this.isRoot = (in.readInt() != 0);
             this.parentDirectory = in.readParcelable(getClass().getClassLoader());
@@ -2311,6 +2337,10 @@ public class MediaFileListFragment extends AbstractListFragment {
             out.writeString(libraryType);
             out.writeInt(libraryId);
             out.writeInt(missing ? 1 : 0);
+            out.writeInt(videoWidth);
+            out.writeInt(videoHeight);
+            out.writeString(videoCodec);
+            out.writeString(videoHdr);
 
             out.writeInt(isRoot ? 1 : 0);
             out.writeParcelable(parentDirectory, flags);

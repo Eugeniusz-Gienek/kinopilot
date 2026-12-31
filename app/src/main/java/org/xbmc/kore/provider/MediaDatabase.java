@@ -42,7 +42,8 @@ public class MediaDatabase extends SQLiteOpenHelper {
             DB_VERSION_PER_HOST_DIRECT_SHARE_TARGET = 11,
             DB_VERSION_PRE_VOTES_ON_TV_SHOW = 12,
             DB_VERSION_PRE_MUSIC_VIDEO_BAND = 13,
-            DB_VERSION = 14;
+            DB_VERSION_PRE_VIDEO_HDR = 14,
+            DB_VERSION = 15;
 
 	/**
 	 * Tables exposed
@@ -189,6 +190,7 @@ public class MediaDatabase extends SQLiteOpenHelper {
                    MediaContract.MoviesColumns.VIDEO_CODEC + " TEXT, " +
                    MediaContract.MoviesColumns.VIDEO_HEIGHT + " INTEGER, " +
                    MediaContract.MoviesColumns.VIDEO_WIDTH + " INTEGER, " +
+                   MediaContract.MoviesColumns.VIDEO_HDR + " TEXT, " +
                    MediaContract.MoviesColumns.COUNTRIES + " TEXT, " +
                    MediaContract.MoviesColumns.GENRES + " TEXT, " +
                    MediaContract.MoviesColumns.IMDBNUMBER + " TEXT, " +
@@ -322,6 +324,7 @@ public class MediaDatabase extends SQLiteOpenHelper {
                    MediaContract.EpisodesColumns.VIDEO_CODEC + " TEXT, " +
                    MediaContract.EpisodesColumns.VIDEO_HEIGHT + " INTEGER, " +
                    MediaContract.EpisodesColumns.VIDEO_WIDTH + " INTEGER, " +
+                   MediaContract.EpisodesColumns.VIDEO_HDR + " TEXT, " +
                    "UNIQUE (" +
                    MediaContract.EpisodesColumns.HOST_ID + ", " +
                    MediaContract.EpisodesColumns.EPISODEID +
@@ -452,6 +455,7 @@ public class MediaDatabase extends SQLiteOpenHelper {
                    MediaContract.MusicVideosColumns.VIDEO_CODEC + " TEXT, " +
                    MediaContract.MusicVideosColumns.VIDEO_HEIGHT + " INTEGER, " +
                    MediaContract.MusicVideosColumns.VIDEO_WIDTH + " INTEGER, " +
+                   MediaContract.MusicVideosColumns.VIDEO_HDR + " TEXT, " +
                    MediaContract.MusicVideosColumns.ALBUM + " TEXT, " +
                    MediaContract.MusicVideosColumns.ARTIST + " TEXT, " +
                    MediaContract.MusicVideosColumns.BAND + " TEXT, " +
@@ -555,6 +559,11 @@ public class MediaDatabase extends SQLiteOpenHelper {
                 db.execSQL("ALTER TABLE " + Tables.MUSIC_VIDEOS +
                            " ADD COLUMN " + MediaContract.MusicVideosColumns.BAND +
                            " TEXT;");
+            case DB_VERSION_PRE_VIDEO_HDR:
+                // Filled in by the next sync. The size and the codec are there already
+                for (String table : new String[] {Tables.MOVIES, Tables.EPISODES, Tables.MUSIC_VIDEOS}) {
+                    db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + MediaContract.MoviesColumns.VIDEO_HDR + " TEXT;");
+                }
         }
 	}
 
