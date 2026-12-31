@@ -3,6 +3,12 @@
 
 Kinopilot is a remote for [Kodi](https://kodi.tv)® on Android. It's based on [Kore](https://github.com/xbmc/Kore), the official Kodi remote, keeps everything Kore does and adds a lot on top.
 
+[<img src=".github/badges/apk.png" alt="Download the APK" height="48" align="middle">](https://github.com/Eugeniusz-Gienek/kinopilot/releases/latest)
+[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48" align="middle">](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopilot)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72" align="middle">](https://eugeniusz-gienek.github.io/kinopilot/fdroid/repo?fingerprint=C999584EADFD131230D4F513F1496D2922AF21FD23FB5091BBE56EF3BE7CDBDF)
+
+The first button opens the newest release, tap the file ending in `.apk` there. It's for Android 7 or newer. With Obtainium or F-Droid you also get the updates. [More about that](#download)
+
 The thing that started it: in Kore (and in other remotes), one careless tap on a file in Files replaces the whole playlist. In Kinopilot you choose: add to queue, play next or play now.
 
 <p>
@@ -46,10 +52,7 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 
 ## Download
 
-APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases). If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you:
-
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2Fkinopilot)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://eugeniusz-gienek.github.io/kinopilot/fdroid/repo?fingerprint=C999584EADFD131230D4F513F1496D2922AF21FD23FB5091BBE56EF3BE7CDBDF)
+The buttons are [at the top](#kinopilot--remote-for-kodi). APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/kinopilot/releases). If you want updates without checking that page, [Obtainium](https://github.com/ImranR98/Obtainium) can follow the releases for you.
 
 There's also an F-Droid repository with the same APKs, for F-Droid and the other apps that read F-Droid repos. [Open it on your phone](https://eugeniusz-gienek.github.io/kinopilot/fdroid/repo?fingerprint=C999584EADFD131230D4F513F1496D2922AF21FD23FB5091BBE56EF3BE7CDBDF), or add it in the app under Settings → Repositories:
 
