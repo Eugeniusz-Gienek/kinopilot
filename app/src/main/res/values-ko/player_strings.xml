@@ -31,6 +31,7 @@
     <string name="player_speed">속도</string>
     <string name="player_normal_speed">보통</string>
     <string name="player_cut_bars">검은 띠 잘라내기</string>
+    <string name="player_wave">소리 파형</string>
     <string name="player_details">기술 세부정보</string>
     <string name="player_on">켜짐</string>
     <string name="player_off">꺼짐</string>

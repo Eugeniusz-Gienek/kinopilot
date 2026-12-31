@@ -31,6 +31,7 @@
     <string name="player_speed">Hız</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Siyah şeritleri kes</string>
+    <string name="player_wave">Ses dalgası</string>
     <string name="player_details">Teknik ayrıntılar</string>
     <string name="player_on">Açık</string>
     <string name="player_off">Kapalı</string>

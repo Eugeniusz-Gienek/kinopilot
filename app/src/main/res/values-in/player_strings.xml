@@ -31,6 +31,7 @@
     <string name="player_speed">Kecepatan</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Potong bilah hitam</string>
+    <string name="player_wave">Gelombang suara</string>
     <string name="player_details">Detail teknis</string>
     <string name="player_on">Aktif</string>
     <string name="player_off">Nonaktif</string>

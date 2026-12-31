@@ -31,6 +31,7 @@
     <string name="player_speed">Скорост</string>
     <string name="player_normal_speed">Нормална</string>
     <string name="player_cut_bars">Изрязване на черните ленти</string>
+    <string name="player_wave">Звукова вълна</string>
     <string name="player_details">Технически подробности</string>
     <string name="player_on">Включено</string>
     <string name="player_off">Изключено</string>

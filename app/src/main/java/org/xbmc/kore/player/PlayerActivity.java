@@ -56,6 +56,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
 import androidx.media3.ui.PlayerView;
@@ -139,6 +140,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     private OrientationEventListener lean;
     /** What's going to play as soon as Kodi has said where it was left */
     @Nullable private PlayItem coming;
+    /** Music's slider */
+    private WaveTimeBar musicBar;
     /** The one everything about the picture belongs to, and whether there was a picture of it yet */
     private String shownFile;
     private boolean pictured;
@@ -295,6 +298,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
 
         Drawable placeholder = ContextCompat.getDrawable(this, R.drawable.ic_round_headphones_24);
         view.setDefaultArtwork(placeholder);
+        musicBar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
         view.setShowNextButton(true);
         view.setShowPreviousButton(true);
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) visibility ->
@@ -1077,12 +1081,38 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
             picture.bars.is(shownFile, Math.max(0, controller.getDuration()), picture.width(), picture.height());
     }
 
+    /** So long the player can do without Kodi */
+    private static final long EASY_MS = 6000;
+
+    /** How loud it is where: on whichever slider is there now. It's made while it plays, when the player has enough for a while */
+    void followWave() {
+        MediaItem now = controller == null || coming != null ? null : controller.getCurrentMediaItem();
+        PlayItem item = PlayItem.of(now);
+        long length = controller == null ? 0 : controller.getDuration();
+        Wave wave = null;
+        if (item != null && length > 0 && !controller.isCurrentMediaItemLive() && !KodiStream.isWeb(item.file)
+            && PlayerSettings.on(this, PlayerSettings.WAVE)) {
+            HostInfo host = ResumePoints.host(this, PlayItem.hostOf(now));
+            if (host != null) {
+                android.net.ConnectivityManager net = getSystemService(android.net.ConnectivityManager.class);
+                wave = Waves.of(this, host.getAddress() + "|" + item.file + "|" + length / 1000, android.net.Uri.parse(KodiStream.url(host, item.file)),
+                                KodiStream.dataSources(this), new DefaultExtractorsFactory(), length, true, () -> net != null && net.isActiveNetworkMetered(), true);
+            }
+            long ahead = controller.getBufferedPosition() - controller.getCurrentPosition();
+            if (controller.getPlaybackState() == Player.STATE_ENDED || controller.getPlaybackState() == Player.STATE_READY
+                && (ahead >= EASY_MS || controller.getBufferedPosition() >= length - 1000)) Waves.easy();
+        } else Waves.leave();
+        controls.wave(item != null && item.video ? wave : null);
+        if (musicBar != null) musicBar.wave(item == null || item.video ? null : wave);
+    }
+
     /** A few times a second while it's visible */
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
             main.postDelayed(this, TICK_MS);
             checkDensity();
+            followWave();
             if (!isVideo()) return;
             SoundDelay.screen(PlayerActivity.this, panel.isHigh());
             decidePanel();

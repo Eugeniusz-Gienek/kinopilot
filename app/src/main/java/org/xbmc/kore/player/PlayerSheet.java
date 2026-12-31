@@ -201,6 +201,11 @@ final class PlayerSheet {
             PlayerSettings.set(screen, PlayerSettings.CUT_BARS, !cut);
             screen.picture.bars.on(!cut);
         });
+        boolean wave = PlayerSettings.on(screen, PlayerSettings.WAVE);
+        toggle(R.string.player_wave, wave, () -> {
+            PlayerSettings.set(screen, PlayerSettings.WAVE, !wave);
+            screen.followWave();
+        });
         row(text(R.string.player_details), null, false, () -> open(this::details));
     }
 

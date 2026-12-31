@@ -31,6 +31,7 @@
     <string name="player_speed">Rychlost</string>
     <string name="player_normal_speed">Běžná</string>
     <string name="player_cut_bars">Oříznout černé pruhy</string>
+    <string name="player_wave">Zvuková vlna</string>
     <string name="player_details">Technické podrobnosti</string>
     <string name="player_on">Zapnuto</string>
     <string name="player_off">Vypnuto</string>

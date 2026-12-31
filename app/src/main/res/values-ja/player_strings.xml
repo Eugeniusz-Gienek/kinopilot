@@ -31,6 +31,7 @@
     <string name="player_speed">速度</string>
     <string name="player_normal_speed">標準</string>
     <string name="player_cut_bars">黒い帯を切り取る</string>
+    <string name="player_wave">音の波形</string>
     <string name="player_details">技術的な詳細</string>
     <string name="player_on">オン</string>
     <string name="player_off">オフ</string>

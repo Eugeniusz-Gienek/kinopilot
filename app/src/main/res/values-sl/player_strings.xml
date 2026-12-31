@@ -31,6 +31,7 @@
     <string name="player_speed">Hitrost</string>
     <string name="player_normal_speed">Običajna</string>
     <string name="player_cut_bars">Obreži črne pasove</string>
+    <string name="player_wave">Zvočni val</string>
     <string name="player_details">Tehnične podrobnosti</string>
     <string name="player_on">Vklopljeno</string>
     <string name="player_off">Izklopljeno</string>

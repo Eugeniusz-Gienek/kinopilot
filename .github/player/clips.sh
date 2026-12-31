@@ -32,7 +32,8 @@ mkdir "$1/many"; for i in $(seq 1 100); do for n in "Ünïcode Bänd $((i % 37))
 i=0; for c in 205080:e07030 104030:90d060 502010:f0d080 101018:7080f0 601040:f080a0 104050:60e0e0; do
     ffmpeg -v error -y -f lavfi -i "gradients=size=1280x720:c0=0x${c%:*}:c1=0x${c#*:}:x0=0:y0=0:x1=1280:y1=720:duration=1:rate=1" -frames:v 1 "$1/pictures/$i.jpg"; i=$((i + 1))
 done
-sound="sine=frequency=330:beep_factor=3:duration=90"
+# Ten seconds quiet, ten loud, ten in between, and so on: that's what the slider has to look like
+sound="sine=frequency=330:beep_factor=3:duration=90,volume='if(lt(mod(t,30),10),0.1,if(lt(mod(t,30),20),1,0.4))':eval=frame"
 make() {
     ffmpeg -v error -y -f lavfi -i "$1" -f lavfi -i "$sound" -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p \
         -g 25 -c:a aac -b:a 128k -shortest -movflags +faststart "$2"
@@ -47,3 +48,6 @@ ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v libx264 -preset 
 ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 25 \
     -c:a dca -strict -2 -ar 48000 -ac 2 -b:a 768k -shortest "$1/videos/Band - DTS.mkv"
 ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v mpeg2video -b:v 4M -g 12 -c:a ac3 -ar 48000 -b:a 192k -shortest "$1/videos/Band - Old.mkv"
+# A film: 40 minutes, the first and the third ten are quiet
+ffmpeg -v error -y -f lavfi -i "testsrc2=size=192x108:rate=5:duration=2400" -f lavfi -i "sine=frequency=330:duration=2400,volume='if(lt(mod(t,1200),600),0.1,1)':eval=frame" \
+    -c:v libx264 -preset ultrafast -profile:v baseline -pix_fmt yuv420p -g 25 -c:a aac -b:a 64k -shortest "$1/videos/Band - Film.mkv"

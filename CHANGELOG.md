@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+Kinopilot 1.6.0
+---------------
+A waveform instead of the plain slider in the built-in player, for videos and music: you see where a song gets loud and where it's quiet. It's made on the phone while something plays, only when the player has enough loaded, and kept for the next time. Not over mobile data, because the file is read once more for it. If you like the line better, there's a switch in the player and in the settings.
+
+Also fixed: a video opened right after closing another one could play without its picture. And the weather page showed °C next to numbers in °F, and a dew point of 0° when the weather add-on hadn't given any.
+
 Kinopilot 1.5.1
 ---------------
 Band names in lists of videos and music can have the size and colour you like: "Band names: size and colour" in the list's menu when it's sorted by artist, also in the settings. The list follows while you try.

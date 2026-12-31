@@ -31,6 +31,7 @@
     <string name="player_speed">Prędkość</string>
     <string name="player_normal_speed">Normalna</string>
     <string name="player_cut_bars">Obcinaj czarne pasy</string>
+    <string name="player_wave">Fala dźwięku</string>
     <string name="player_details">Szczegóły techniczne</string>
     <string name="player_on">Włączone</string>
     <string name="player_off">Wyłączone</string>
@@ -94,6 +95,7 @@
     <string name="player_4k_setting">Filmy 4K w prawdziwym 4K</string>
     <string name="player_4k_setting_about">Na czas takiego filmu na pełnym ekranie przełącza ekran telefonu w tryb 4K</string>
     <string name="player_cut_bars_setting_about">Pasy, które są częścią samego filmu. Dwa palce je przywracają</string>
+    <string name="player_wave_setting_about">Suwak pokazuje, jak głośny jest film lub utwór, więc widać ciche fragmenty. Wyłączone: sama linia. Nie przez dane komórkowe, bo plik jest do tego czytany jeszcze raz</string>
     <string name="player_heat_setting">Temperatura telefonu na filmach</string>
     <string name="player_heat_setting_about">Razem z przyciskami odtwarzacza, z ostrzeżeniem, gdy robi się za gorąco</string>
     <string name="player_previous">Poprzedni</string>

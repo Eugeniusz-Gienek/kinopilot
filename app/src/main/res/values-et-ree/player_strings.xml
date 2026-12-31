@@ -31,6 +31,7 @@
     <string name="player_speed">Kiirus</string>
     <string name="player_normal_speed">Tavaline</string>
     <string name="player_cut_bars">Lõika mustad ribad ära</string>
+    <string name="player_wave">Helilaine</string>
     <string name="player_details">Tehnilised üksikasjad</string>
     <string name="player_on">Sees</string>
     <string name="player_off">Väljas</string>

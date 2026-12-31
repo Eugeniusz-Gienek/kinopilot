@@ -34,7 +34,7 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 - Volume keys control Kodi by default, one volume popup at a time
 
 **On the phone**
-- Built-in player for Kodi's files and library: real 4K on phones that have such a screen, black bars cut off, zoom, sound delay for Bluetooth, own decoders for DTS and other things phones don't play, picture in picture, music in the background. Playback moves between Kodi and the phone
+- Built-in player for Kodi's files and library: real 4K on phones that have such a screen, black bars cut off, zoom, sound delay for Bluetooth, a waveform instead of the plain slider, own decoders for DTS and other things phones don't play, picture in picture, music in the background. Playback moves between Kodi and the phone
 - Kodi's sound on the phone instead of the TV, in sync with the picture
 - Live view: Kodi's screen on the phone, used as a touchpad
 

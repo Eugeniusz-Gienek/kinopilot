@@ -401,7 +401,80 @@ public class PlayerOnPhoneTest extends OnPhone {
         until("music again", () -> view().getUseController() && !it().findViewById(R.id.player_over).isShown());
     }
 
+    /** Quiet, loud and in between (see clips.sh): in each kind of file, also with sound only the player's own decoders know */
+    @Test
+    public void howLoudItIsWhere() throws Exception {
+        Waves.clear(app);
+        play(WIDE, "/videos/Band - 444.mkv", "/videos/Band - DTS.mkv", "/videos/Band - Old.mkv", SONG, "/videos/Band - Film.mkv");
+        Wave[] before = new Wave[1];
+        for (String what : new String[]{"AAC", "FLAC", "DTS", "AC-3", "MP3"}) {
+            long begin = SystemClock.elapsedRealtime();
+            until("the wave of " + what, () -> isNew(before[0]) && it().player().isPlaying());
+            before[0] = onMain(() -> bar().wave());
+            android.util.Log.i("Player", what + ": a wave after " + (SystemClock.elapsedRealtime() - begin) + " ms");
+            assertEquals(what, Wave.State.DONE, before[0].state());
+            float[] b = onMain(() -> bar().wave().bars((int) Math.round(it().player().getDuration() / 10000.0)));
+            for (int n = 0; n + 2 < b.length; n += 3)
+                assertTrue(what + " " + java.util.Arrays.toString(b), b[n] < 0.3f && b[n + 1] > 0.9f && b[n + 2] > b[n] + 0.1f && b[n + 2] < 0.7f);
+            if (what.equals("AAC")) {
+                SystemClock.sleep(1500);
+                onMain(() -> { controls().show(true); return null; });
+                take("a wave");
+                press(R.id.over_full);
+                until("it lies", this::lies);
+                SystemClock.sleep(1000);
+                onMain(() -> { controls().show(true); return null; });
+                take("a wave in full screen");
+                press(R.id.over_full);
+                until("upright", () -> !lies());
+            }
+            if (what.equals("MP3")) {
+                SystemClock.sleep(1000);
+                onMain(() -> { view().showController(); return null; });
+                take("music's wave");
+                // A finger on its middle
+                int[] at = new int[2], wide = onMain(() -> { bar().getLocationOnScreen(at); return new int[]{bar().getWidth(), bar().getHeight()}; });
+                tap(at[0] + wide[0] / 2f, at[1] + wide[1] / 2f);
+                until("the middle of the song", () -> it().player().getCurrentPosition() > 40_000 && it().player().getCurrentPosition() < 55_000);
+            }
+            onMain(() -> { it().player().seekToNextMediaItem(); return null; });
+        }
+        // Long ones aren't read from beginning to end
+        until("a film", () -> bar().wave() != null && bar().wave() != before[0]);
+        // Its shape first, and then the rest
+        until("the shape of a film", () -> {
+            for (float v : bar().wave().bars(40)) if (v < 0) return false;
+            return true;
+        });
+        float[] b = onMain(() -> bar().wave().bars(4));
+        assertTrue(java.util.Arrays.toString(b), b[0] < 0.3f && b[1] > 0.9f && b[2] < 0.3f && b[3] > 0.9f);
+        for (int n = 0; n < 180 && !onMain(() -> isNew(before[0])); n++) SystemClock.sleep(1000);
+        until("all of its wave", () -> isNew(before[0]));
+        assertEquals("kept", 6, new java.io.File(app.getCacheDir(), "waves").list().length);
+
+        // And without it
+        settings().edit().putBoolean(PlayerSettings.WAVE, false).commit();
+        try {
+            until("just a line", () -> !bar().isWave());
+            onMain(() -> { controls().show(true); return null; });
+            take("no wave");
+        } finally {
+            settings().edit().remove(PlayerSettings.WAVE).commit();
+        }
+        until("the wave again", () -> bar().isWave());
+    }
+
     // ---- Helpers
+
+    private boolean isNew(Wave before) {
+        Wave w = bar().wave();
+        return w != null && w != before && w.state() != Wave.State.LISTENING;
+    }
+
+    private WaveBar bar() {
+        PlayItem i = it() == null || it().player() == null ? null : PlayItem.of(it().player().getCurrentMediaItem());
+        return it().findViewById(i == null || i.video ? R.id.over_bar : androidx.media3.ui.R.id.exo_progress);
+    }
 
     @Override
     protected String state() {

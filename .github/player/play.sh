@@ -33,6 +33,6 @@ echo "::endgroup::"
 adb logcat -d -s VideoLists:I
 echo "::group::Errors on the phone"
 adb logcat -d -v time AndroidRuntime:E ExoPlayerImplInternal:E MediaCodecVideoRenderer:E TestRunner:E '*:S' | tail -n 400
-adb logcat -d -v time | grep -i "kinopilot_Now\|kore_Now\|_Now " | tail -n 150
+adb logcat -d -v time | grep "[DI]/Now *(" | tail -n 150
 echo "::endgroup::"
 grep -q '^OK (' result.txt

@@ -31,6 +31,7 @@
     <string name="player_speed">Hastighed</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Skær sorte bjælker væk</string>
+    <string name="player_wave">Lydbølge</string>
     <string name="player_details">Tekniske detaljer</string>
     <string name="player_on">Til</string>
     <string name="player_off">Fra</string>

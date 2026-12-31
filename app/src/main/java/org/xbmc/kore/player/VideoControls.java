@@ -77,7 +77,9 @@ final class VideoControls {
     private View controls, top, middle, bottom, busy, banner, alert;
     private TextView title, subtitle, time, pill4k, pillDecoder, bubble, bannerText, alertText, heat, heatPinned;
     private ImageButton play, previous, next, fill, turn, subtitles, full, pip, toKodi, queue;
-    private SeekBar bar;
+    private WaveBar bar;
+    /** What it shows (null: a line) */
+    @Nullable private Wave wave;
     private Context dark;
     private int density;
 
@@ -125,6 +127,7 @@ final class VideoControls {
         time = holder.findViewById(R.id.over_time);
         bubble = holder.findViewById(R.id.over_bubble);
         bar = holder.findViewById(R.id.over_bar);
+        bar.wave(wave);
         fill = holder.findViewById(R.id.over_fill);
         dragging = false;
 
@@ -250,6 +253,11 @@ final class VideoControls {
         this.title.setText(title);
         this.subtitle.setText(subtitle);
         this.subtitle.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    void wave(@Nullable Wave wave) {
+        this.wave = wave;
+        bar.wave(wave);
     }
 
     void buttons(boolean pip, boolean kodi, boolean queue) {

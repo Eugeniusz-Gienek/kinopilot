@@ -12,6 +12,7 @@ Kinopilot is a remote for Kodi. It doesn't collect any data about you and nothin
 ## What stays on the phone
 
 - Settings, the media centers you added (with their usernames and passwords, if your Kodi needs them), the cached library, pictures you set for folders and the list of folders added to Local Files are kept in the app's own storage.
+- How loud a video or a song is where, for the waveform in the player. That's about 1 kB for each one you played, in Android's cache folder, under a number that doesn't tell which one it was.
 - If the app crashes, the error is saved on the phone and shown to you the next time you open it. It goes somewhere only if you share it yourself.
 - Settings export writes a file to a place you pick. Usernames, passwords and the Local Files folders are never in that file.
 

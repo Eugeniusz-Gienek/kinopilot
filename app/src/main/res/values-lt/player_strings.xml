@@ -31,6 +31,7 @@
     <string name="player_speed">Greitis</string>
     <string name="player_normal_speed">Įprastas</string>
     <string name="player_cut_bars">Nukirpti juodas juostas</string>
+    <string name="player_wave">Garso banga</string>
     <string name="player_details">Techninė informacija</string>
     <string name="player_on">Įjungta</string>
     <string name="player_off">Išjungta</string>

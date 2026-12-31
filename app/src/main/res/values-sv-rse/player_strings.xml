@@ -31,6 +31,7 @@
     <string name="player_speed">Hastighet</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Skär bort svarta fält</string>
+    <string name="player_wave">Ljudvåg</string>
     <string name="player_details">Tekniska detaljer</string>
     <string name="player_on">På</string>
     <string name="player_off">Av</string>

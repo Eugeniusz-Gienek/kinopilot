@@ -26,6 +26,8 @@ final class PlayerSettings {
     /** The screen runs in 4K for a 4K video in full screen */
     static final String IN_4K = "pref_player_4k";
     static final String CUT_BARS = "pref_player_cut_bars";
+    /** The slider shows how loud it is where */
+    static final String WAVE = "pref_player_wave";
     /** Says when the phone gets too hot */
     static final String HEAT = "pref_player_heat";
     /** The temperature stays on the screen when the buttons go */

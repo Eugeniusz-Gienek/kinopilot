@@ -31,6 +31,7 @@
     <string name="player_speed">Brzina</string>
     <string name="player_normal_speed">Obična</string>
     <string name="player_cut_bars">Odreži crne trake</string>
+    <string name="player_wave">Valni oblik zvuka</string>
     <string name="player_details">Tehničke pojedinosti</string>
     <string name="player_on">Uključeno</string>
     <string name="player_off">Isključeno</string>

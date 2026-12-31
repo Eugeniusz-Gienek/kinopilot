@@ -31,6 +31,7 @@
     <string name="player_speed">Viteză</string>
     <string name="player_normal_speed">Normală</string>
     <string name="player_cut_bars">Taie benzile negre</string>
+    <string name="player_wave">Forma de undă</string>
     <string name="player_details">Detalii tehnice</string>
     <string name="player_on">Pornit</string>
     <string name="player_off">Oprit</string>

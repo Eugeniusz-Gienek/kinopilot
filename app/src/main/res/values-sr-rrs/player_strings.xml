@@ -31,6 +31,7 @@
     <string name="player_speed">Брзина</string>
     <string name="player_normal_speed">Обична</string>
     <string name="player_cut_bars">Одсеци црне траке</string>
+    <string name="player_wave">Таласни облик звука</string>
     <string name="player_details">Технички детаљи</string>
     <string name="player_on">Укључено</string>
     <string name="player_off">Искључено</string>

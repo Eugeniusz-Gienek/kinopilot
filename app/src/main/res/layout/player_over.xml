@@ -222,10 +222,10 @@
                     android:src="@drawable/ic_round_fullscreen_24" />
             </LinearLayout>
 
-            <SeekBar
+            <org.xbmc.kore.player.WaveBar
                 android:id="@+id/over_bar"
                 android:layout_width="match_parent"
-                android:layout_height="32dp"
+                android:layout_height="40dp"
                 android:contentDescription="@string/player_position"
                 android:progressBackgroundTint="#66FFFFFF"
                 android:progressTint="?attr/colorPrimary"

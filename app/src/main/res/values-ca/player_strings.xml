@@ -31,6 +31,7 @@
     <string name="player_speed">Velocitat</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Retalla les franges negres</string>
+    <string name="player_wave">Forma d\'ona</string>
     <string name="player_details">Detalls tècnics</string>
     <string name="player_on">Activat</string>
     <string name="player_off">Desactivat</string>

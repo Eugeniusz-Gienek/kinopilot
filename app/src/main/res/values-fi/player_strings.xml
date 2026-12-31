@@ -31,6 +31,7 @@
     <string name="player_speed">Nopeus</string>
     <string name="player_normal_speed">Tavallinen</string>
     <string name="player_cut_bars">Rajaa mustat palkit pois</string>
+    <string name="player_wave">Ääniaalto</string>
     <string name="player_details">Tekniset tiedot</string>
     <string name="player_on">Päällä</string>
     <string name="player_off">Pois</string>

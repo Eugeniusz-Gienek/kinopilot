@@ -33,6 +33,7 @@
     <string name="player_speed">Speed</string>
     <string name="player_normal_speed">Normal</string>
     <string name="player_cut_bars">Cut off black bars</string>
+    <string name="player_wave">Waveform</string>
     <string name="player_details">Technical details</string>
     <string name="player_on">On</string>
     <string name="player_off">Off</string>
@@ -102,6 +103,7 @@
     <string name="player_4k_setting">4K videos in real 4K</string>
     <string name="player_4k_setting_about">Switches the phone\'s screen to 4K while such a video is in full screen</string>
     <string name="player_cut_bars_setting_about">Bars that are a part of the video itself. Two fingers bring them back</string>
+    <string name="player_wave_setting_about">The slider shows how loud a video or a song is, so you can see its quiet parts. Off: just a line. Not over mobile data, as the file is read once more for it</string>
     <string name="player_heat_setting">The phone\'s temperature over videos</string>
     <string name="player_heat_setting_about">With the player\'s buttons, and a warning when it gets too hot</string>
     <string name="player_previous">Previous</string>

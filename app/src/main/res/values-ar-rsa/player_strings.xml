@@ -31,6 +31,7 @@
     <string name="player_speed">السرعة</string>
     <string name="player_normal_speed">عادية</string>
     <string name="player_cut_bars">قص الأشرطة السوداء</string>
+    <string name="player_wave">شكل موجة الصوت</string>
     <string name="player_details">التفاصيل التقنية</string>
     <string name="player_on">مفعّل</string>
     <string name="player_off">متوقف</string>

@@ -31,6 +31,7 @@
     <string name="player_speed">Sebesség</string>
     <string name="player_normal_speed">Normál</string>
     <string name="player_cut_bars">Fekete sávok levágása</string>
+    <string name="player_wave">Hullámforma</string>
     <string name="player_details">Műszaki részletek</string>
     <string name="player_on">Be</string>
     <string name="player_off">Ki</string>

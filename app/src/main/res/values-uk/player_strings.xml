@@ -31,6 +31,7 @@
     <string name="player_speed">Швидкість</string>
     <string name="player_normal_speed">Звичайна</string>
     <string name="player_cut_bars">Обрізати чорні смуги</string>
+    <string name="player_wave">Звукова хвиля</string>
     <string name="player_details">Технічні подробиці</string>
     <string name="player_on">Увімкнено</string>
     <string name="player_off">Вимкнено</string>
@@ -94,6 +95,7 @@
     <string name="player_4k_setting">Відео 4K у справжньому 4K</string>
     <string name="player_4k_setting_about">Перемикає екран телефона в режим 4K, поки таке відео на повному екрані</string>
     <string name="player_cut_bars_setting_about">Смуги, які є частиною самого відео. Два пальці повертають їх</string>
+    <string name="player_wave_setting_about">Повзунок показує, наскільки гучне відео чи пісня, тож видно тихі місця. Вимкнено: просто лінія. Не через мобільні дані, бо файл для цього читається ще раз</string>
     <string name="player_heat_setting">Температура телефона поверх відео</string>
     <string name="player_heat_setting_about">Разом із кнопками програвача, з попередженням, коли стає надто гаряче</string>
     <string name="player_previous">Попереднє</string>

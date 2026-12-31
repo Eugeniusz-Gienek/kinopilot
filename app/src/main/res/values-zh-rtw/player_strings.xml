@@ -31,6 +31,7 @@
     <string name="player_speed">速度</string>
     <string name="player_normal_speed">正常</string>
     <string name="player_cut_bars">裁掉黑邊</string>
+    <string name="player_wave">聲音波形</string>
     <string name="player_details">技術詳細資料</string>
     <string name="player_on">開啟</string>
     <string name="player_off">關閉</string>

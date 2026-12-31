@@ -31,6 +31,7 @@
     <string name="player_speed">Ātrums</string>
     <string name="player_normal_speed">Parasts</string>
     <string name="player_cut_bars">Nogriezt melnās joslas</string>
+    <string name="player_wave">Skaņas vilnis</string>
     <string name="player_details">Tehniskā informācija</string>
     <string name="player_on">Ieslēgts</string>
     <string name="player_off">Izslēgts</string>

@@ -31,6 +31,7 @@
     <string name="player_speed">Vitesse</string>
     <string name="player_normal_speed">Normale</string>
     <string name="player_cut_bars">Couper les bandes noires</string>
+    <string name="player_wave">Forme d\'onde</string>
     <string name="player_details">Détails techniques</string>
     <string name="player_on">Activé</string>
     <string name="player_off">Désactivé</string>
