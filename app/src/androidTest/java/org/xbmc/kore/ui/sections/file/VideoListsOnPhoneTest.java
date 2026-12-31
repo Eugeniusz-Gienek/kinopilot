@@ -162,9 +162,9 @@ public class VideoListsOnPhoneTest extends OnPhone {
         settings().edit().putString(Settings.KEY_PREF_FOLDER_CACHE, Settings.FOLDER_CACHE_MANUAL).commit();
         open(FileActivity.class);
         tapRow("Saved ones");
-        until("as it was", () -> row("Zoo - Last.mp4") != null && row("Hall - First New.mp4") == null);
+        until("as it was", () -> row("Zoo - Last.mp4") != null && row("First New") == null);
         tellKodi("Test.Save", "{\"file\":\"/saved/Hall - First New.mp4\"}");
-        until("the new one, by itself", () -> row("Hall - First New.mp4") != null);
+        until("the new one, by itself", () -> row("First New") != null);
         SystemClock.sleep(500);
         take("saved from elsewhere");
 
@@ -174,14 +174,14 @@ public class VideoListsOnPhoneTest extends OnPhone {
         tellKodi("Test.Save", "{\"file\":\"/saved/Hall - Second New.mp4\"}");
         SystemClock.sleep(6000);
         tapRow("Saved ones");
-        until("the second one", () -> row("Hall - Second New.mp4") != null);
+        until("the second one", () -> row("Second New") != null);
 
         // And while the app isn't there at all
         closeAll();
         tellKodi("Test.Save", "{\"file\":\"/saved/Hall - Third New.mp4\"}");
         open(FileActivity.class);
         tapRow("Saved ones");
-        until("the third one", () -> row("Hall - Third New.mp4") != null);
+        until("the third one", () -> row("Third New") != null);
         assertEquals("all of them once", 6, (int) onMain(() -> list().getAdapter().getItemCount()));
     }
 
