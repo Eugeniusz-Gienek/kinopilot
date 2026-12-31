@@ -32,6 +32,7 @@ import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
 import org.xbmc.kore.provider.MediaDatabase;
 import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
+import org.xbmc.kore.ui.viewgroups.BandLookSheet;
 import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.utils.BandName;
 
@@ -117,6 +118,7 @@ final class MusicListTools {
 
     private LetterIndex letterIndex;
     private BandHeaderDecoration bandHeaders;
+    private MenuItem bandLook;
     private Cursor cursor;
     /** The screen's context, in the app's language (for "Unknown artist") */
     private Context viewContext;
@@ -227,11 +229,21 @@ final class MusicListTools {
         if (styleMenu != null) styleMenu.setVisible(hasStyle);
         MenuItem styleItem = menu.findItem(artistOnTop() ? R.id.music_style_artist_title : R.id.music_style_title_artist);
         if (styleItem != null) styleItem.setChecked(true);
+        bandLook = menu.findItem(R.id.action_band_look);
+        if (bandLook != null) bandLook.setVisible(showsBandNames());
+    }
+
+    private boolean showsBandNames() {
+        return sort.byArtist && Settings.showBandNames(context);
     }
 
     /** @return Whether the item was one of these tools' (the list is then reloaded through onChanged) */
     boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+        if (id == R.id.action_band_look) {
+            if (viewContext != null) BandLookSheet.show(viewContext);
+            return true;
+        }
         SharedPreferences.Editor editor = prefs().edit();
         if (id == R.id.music_sort_descending) {
             descending = !descending;
@@ -278,6 +290,7 @@ final class MusicListTools {
 
     /** Updates the A–Z strip and band names, e.g. after the settings changed */
     void refresh() {
+        if (bandLook != null) bandLook.setVisible(showsBandNames());
         Cursor c = cursor;
         if (c == null || c.isClosed() || sort.keyColumn < 0 || sort.keyType != TEXT) {
             if (letterIndex != null) letterIndex.hide();
@@ -304,7 +317,7 @@ final class MusicListTools {
         }
 
         if (bandHeaders != null) {
-            if (sort.byArtist && Settings.showBandNames(context)) {
+            if (showsBandNames()) {
                 String unknown = (viewContext != null ? viewContext : context).getString(R.string.unknown_artist);
                 List<String> bands = new ArrayList<>(keys.size());
                 for (String k : keys) {

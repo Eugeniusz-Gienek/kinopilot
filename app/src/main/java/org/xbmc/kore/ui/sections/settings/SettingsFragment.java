@@ -56,6 +56,7 @@ import org.xbmc.kore.ui.generic.LibraryReport;
 import org.xbmc.kore.service.MediaSessionService;
 import org.xbmc.kore.ui.sections.file.FolderCache;
 import org.xbmc.kore.ui.sections.remote.RemoteActivity;
+import org.xbmc.kore.ui.viewgroups.BandLookSheet;
 import org.xbmc.kore.utils.LogUtils;
 import org.xbmc.kore.utils.PictureRefresh;
 import org.xbmc.kore.utils.SettingsBackup;
@@ -332,6 +333,16 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (phoneAudio != null) {
             phoneAudio.setOnPreferenceClickListener(preference -> {
                 org.xbmc.kore.phoneaudio.PhoneAudioSettings.show(requireContext(), this::updatePhoneAudio);
+                return true;
+            });
+        }
+
+        // How band names look, with a sample
+        Preference bandLook = findPreference(Settings.KEY_PREF_BAND_NAMES_LOOK);
+        if (bandLook != null) {
+            bandLook.setSummary(BandLookSheet.summary(context));
+            bandLook.setOnPreferenceClickListener(preference -> {
+                BandLookSheet.show(requireContext());
                 return true;
             });
         }

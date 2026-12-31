@@ -68,7 +68,8 @@ public class VideoListsOnPhoneTest extends OnPhone {
         shell("settings put system user_rotation 0");
         shell("wm size reset");
         settings().edit().remove("pref_videos_wide").remove("pref_videos_wide_three").remove(Settings.KEY_PREF_FILE_SORT)
-                  .remove(Settings.KEY_PREF_EVERY_ARTIST).remove("pref_music_sort_music_videos").remove(Settings.KEY_PREF_FOLDER_CACHE).commit();
+                  .remove(Settings.KEY_PREF_EVERY_ARTIST).remove("pref_music_sort_music_videos").remove(Settings.KEY_PREF_FOLDER_CACHE)
+                  .remove(Settings.KEY_PREF_BAND_NAMES_SIZE).remove(Settings.KEY_PREF_BAND_NAMES_COLOR).commit();
         closeAll();
     }
 
@@ -183,6 +184,99 @@ public class VideoListsOnPhoneTest extends OnPhone {
         tapRow("Saved ones");
         until("the third one", () -> row("Third New") != null);
         assertEquals("all of them once", 6, (int) onMain(() -> list().getAdapter().getItemCount()));
+    }
+
+    /** Bigger band names in another colour: the list follows while they're chosen */
+    @Test
+    public void bandNamesLook() throws Exception {
+        open(FileActivity.class);
+        tapRow("Duets");
+        until("the duets", () -> row("Mara - Until Silence.mp4") != null);
+        // Only offered where there are some
+        assertTrue("no names, nothing to choose", onMain(() -> !((androidx.appcompat.widget.Toolbar) find(resumed().getWindow().getDecorView(),
+                v -> v instanceof androidx.appcompat.widget.Toolbar)).getMenu().findItem(R.id.action_band_look).isVisible()));
+        closeAll();
+        settings().edit().putString(Settings.KEY_PREF_FILE_SORT, FileListView.SORT_ARTIST).commit();
+        open(FileActivity.class);
+        tapRow("Duets");
+        until("by artist", () -> nameHeight() > 0);
+        SystemClock.sleep(1000);
+        take("band names as always");
+        int before = onMain(this::nameHeight);
+        tapDescribed("More options");
+        tap(app.getString(R.string.action_band_look));
+        until("the sheet", () -> sheet() != null && sheet().isShown());
+        SystemClock.sleep(600);
+        take("band names sheet");
+        tapDescribed(app.getString(R.string.color_orange));
+        onMain(() -> { ((com.google.android.material.slider.Slider) sheet().findViewById(R.id.band_look_size)).setValue(28); return null; });
+        until("more room for them", () -> nameHeight() > before);
+        SystemClock.sleep(600);
+        take("band names big and orange");
+        assertTrue("orange behind the sheet", orange() > 200);
+        tapDescribed(app.getString(R.string.band_look_color_own));
+        onMain(() -> { ((com.google.android.material.slider.Slider) sheet().findViewById(R.id.band_look_hue)).setValue(300); return null; });
+        SystemClock.sleep(600);
+        take("band names in an own colour");
+        // Turned, it's still there
+        shell("settings put system user_rotation 1");
+        until("it lies", () -> lies() && sheet() != null && sheet().isShown());
+        SystemClock.sleep(1000);
+        take("band names sheet lying");
+        shell("settings put system user_rotation 0");
+        until("it stands", () -> !lies() && sheet() != null && sheet().isShown());
+        tap(app.getString(R.string.band_look_reset));
+        until("as before", () -> nameHeight() == before);
+        shell("input keyevent 4");
+        until("closed", () -> sheet() == null);
+
+        // In the settings, with a sample instead of a list
+        settings().edit().putInt(Settings.KEY_PREF_BAND_NAMES_SIZE, 22).putInt(Settings.KEY_PREF_BAND_NAMES_COLOR, 0xFF43A047).commit();
+        until("changed from elsewhere", () -> nameHeight() > before);
+        closeAll();
+        open(SettingsActivity.class);
+        String title = app.getString(R.string.pref_band_look_title);
+        RecyclerView settings = onMain(() -> (RecyclerView) find(resumed().getWindow().getDecorView(), v -> v instanceof RecyclerView));
+        for (int i = 0; i < 60 && onMain(() -> text(title) == null); i++) {
+            onMain(() -> { settings.scrollBy(0, 400); return null; });
+            SystemClock.sleep(100);
+        }
+        onMain(() -> { settings.scrollBy(0, 200); return null; });
+        SystemClock.sleep(300);
+        take("band names in the settings");
+        tap(title);
+        until("the sheet there", () -> sheet() != null && sheet().isShown());
+        SystemClock.sleep(600);
+        take("band names sheet in the settings");
+    }
+
+    /** How much room the first band name in the list has, 0 without one */
+    private int nameHeight() {
+        RecyclerView list = list();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            int height = list.getLayoutManager().getTopDecorationHeight(list.getChildAt(i));
+            if (height > 0) return height;
+        }
+        return 0;
+    }
+
+    private View sheet() {
+        androidx.fragment.app.Fragment f = ((androidx.fragment.app.FragmentActivity) resumed()).getSupportFragmentManager().findFragmentByTag("band_look");
+        return f == null ? null : f.getView();
+    }
+
+    /** How many orange dots the upper third of the screen has, light or dark ones */
+    private int orange() {
+        android.graphics.Bitmap all = fingers.takeScreenshot().copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+        int dots = 0;
+        float[] hsv = new float[3];
+        for (int y = 0; y < all.getHeight() / 3; y++) {
+            for (int x = 0; x < all.getWidth(); x++) {
+                android.graphics.Color.colorToHSV(all.getPixel(x, y), hsv);
+                if (hsv[0] > 25 && hsv[0] < 42 && hsv[1] > 0.8f && hsv[2] > 0.5f) dots++;
+            }
+        }
+        return dots;
     }
 
     /** Hundreds of videos: turned quickly, at the same place, and Kodi isn't asked for all of them again */

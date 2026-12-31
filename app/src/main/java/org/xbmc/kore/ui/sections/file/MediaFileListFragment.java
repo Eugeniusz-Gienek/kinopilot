@@ -70,6 +70,7 @@ import org.xbmc.kore.ui.sections.playlists.PlaylistFiles;
 import org.xbmc.kore.ui.sections.remote.FileDetailsDialog;
 import org.xbmc.kore.ui.widgets.LetterIndex;
 import org.xbmc.kore.ui.viewgroups.BandHeaderDecoration;
+import org.xbmc.kore.ui.viewgroups.BandLookSheet;
 import org.xbmc.kore.ui.viewgroups.WideView;
 import org.xbmc.kore.utils.ArtLoader;
 import org.xbmc.kore.utils.BandName;
@@ -262,6 +263,10 @@ public class MediaFileListFragment extends AbstractListFragment {
         final String[] groups = Settings.showBandNames(requireContext()) ?
                                 FileListView.groups(shown, sortMode, getString(R.string.unknown_artist)) : null;
         bandHeaders.setGroups(groups == null ? null : position -> position < groups.length ? groups[position] : null);
+    }
+
+    private boolean showsBandNames() {
+        return FileListView.SORT_ARTIST.equals(sortMode) && Settings.showBandNames(requireContext());
     }
 
     @Override
@@ -680,6 +685,8 @@ public class MediaFileListFragment extends AbstractListFragment {
         MenuItem descending = menu.findItem(R.id.sort_descending);
         if (descending != null) descending.setChecked(sortDescending);
         checkMenuItem(menu, styleItemId(listStyle));
+        MenuItem bandLook = menu.findItem(R.id.action_band_look);
+        if (bandLook != null) bandLook.setVisible(showsBandNames());
 
         if (Files.Media.VIDEO.equalsIgnoreCase(mediaType)) WideView.onCreateOptionsMenu(requireContext(), menu, inflater);
 
@@ -923,6 +930,9 @@ public class MediaFileListFragment extends AbstractListFragment {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (WideView.onOptionsItemSelected(requireContext(), item, this::videoViewChanged)) {
+            return true;
+        } else if (id == R.id.action_band_look) {
+            BandLookSheet.show(requireContext());
             return true;
         } else if (id == R.id.action_refresh_folder) {
             refreshKeepingPlace();

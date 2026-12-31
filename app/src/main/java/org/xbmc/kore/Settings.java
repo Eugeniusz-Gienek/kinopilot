@@ -375,6 +375,10 @@ public class Settings {
                                                                                  DEFAULT_PREF_BAND_NAMES);
     }
 
+    /** How big band names are (sp) and their colour (see BandLook) */
+    public static final String KEY_PREF_BAND_NAMES_SIZE = "pref_band_names_size", KEY_PREF_BAND_NAMES_COLOR = "pref_band_names_color",
+            KEY_PREF_BAND_NAMES_LOOK = "pref_band_names_look";
+
     /** In lists sorted by artist, a song by several artists is listed under each of them */
     public static final String KEY_PREF_EVERY_ARTIST = "pref_every_artist";
 

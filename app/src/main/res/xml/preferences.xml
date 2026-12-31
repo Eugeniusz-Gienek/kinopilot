@@ -321,6 +321,13 @@
             android:defaultValue="true"
             app:singleLineTitle="false"/>
 
+        <!-- Opens BandLookSheet -->
+        <Preference
+            android:key="pref_band_names_look"
+            android:title="@string/pref_band_look_title"
+            android:dependency="pref_band_names"
+            app:singleLineTitle="false"/>
+
         <SwitchPreferenceCompat
             android:key="pref_every_artist"
             android:title="@string/pref_every_artist_title"

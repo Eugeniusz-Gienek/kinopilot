@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.ui.viewgroups;
 
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.view.LayoutInflater;
@@ -25,6 +26,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -48,7 +50,8 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
 
     private final RecyclerView list;
     private final TextView header;
-    private final int height;
+    /** Of a name, depending on how big it is (see BandLook) */
+    private int height;
     private Groups groups;
     private final Rect pinned = new Rect();
     private final int touchSlop;
@@ -61,9 +64,22 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
     public BandHeaderDecoration(@NonNull RecyclerView list) {
         this.list = list;
         header = (TextView) LayoutInflater.from(list.getContext()).inflate(R.layout.list_band_header, list, false);
-        height = list.getResources().getDimensionPixelSize(R.dimen.band_header_height);
+        BandLook.apply(header);
+        height = BandLook.height(header);
         touchSlop = ViewConfiguration.get(list.getContext()).getScaledTouchSlop();
         list.addItemDecoration(this);
+        // Chosen anew while the list is there (it's behind the sheet for that, or under the settings)
+        list.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View v) {
+                PreferenceManager.getDefaultSharedPreferences(v.getContext()).registerOnSharedPreferenceChangeListener(lookListener);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View v) {
+                PreferenceManager.getDefaultSharedPreferences(v.getContext()).unregisterOnSharedPreferenceChangeListener(lookListener);
+            }
+        });
         if (list.getLayoutManager() instanceof GridLayoutManager) {
             ((GridLayoutManager) list.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
                 @Override
@@ -112,6 +128,24 @@ public class BandHeaderDecoration extends RecyclerView.ItemDecoration {
                 }
             }
         });
+    }
+
+    /** Kept here, as the settings don't hold on to who listens */
+    private final SharedPreferences.OnSharedPreferenceChangeListener lookListener = (prefs, key) -> {
+        if (BandLook.isAbout(key)) lookChanged();
+    };
+
+    private void lookChanged() {
+        BandLook.apply(header);
+        int now = BandLook.height(header);
+        if (now == height) {
+            list.invalidate();
+        } else if (list.isComputingLayout() || list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
+            list.post(this::lookChanged);
+        } else {
+            height = now;
+            list.invalidateItemDecorations();
+        }
     }
 
     /**

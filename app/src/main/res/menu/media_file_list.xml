@@ -69,6 +69,13 @@
             </group>
         </menu>
     </item>
+    <!-- Only while there are some (see BandLookSheet) -->
+    <item
+        android:id="@+id/action_band_look"
+        android:orderInCategory="21"
+        android:title="@string/action_band_look"
+        android:visible="false"
+        app:showAsAction="never" />
     <!-- Make Kodi and the phone fetch this folder's pictures again -->
     <item
         android:id="@+id/action_refresh_pictures"
