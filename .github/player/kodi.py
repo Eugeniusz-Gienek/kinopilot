@@ -27,6 +27,8 @@ library = {"/clips/Singer - Known.mkv": {"id": 7, "tag": ["Live"]}}
 asked_for = []
 # The add-on that has Kodi go by file names: "unknown" (nor its repository), "repository", or there; and where it's used
 by_names = {"addon": "unknown", "folders": [], "answer": ""}
+# What YouTube Cast Receiver saved, newest first
+saved = []
 
 
 class NotThere(Exception):
@@ -60,7 +62,9 @@ def tags():
 
 def music_videos(p):
     by = p.get("filter") or {}
-    if by.get("field") == "tag":
+    if "or" in by:
+        found = [f for f in library if any(r["field"] == "filename" and os.path.basename(f).startswith(r["value"]) for r in by["or"])]
+    elif by.get("field") == "tag":
         found = [f for f in library if by["value"] in library[f]["tag"]]
     else:
         found = [f for f in library if f.startswith(by.get("value", ""))]
@@ -109,7 +113,8 @@ def notified(p):
 
 def labels(p):
     there = by_names["addon"] == "there"
-    say = {"Window(Home).Property(filenames.answer)": by_names["answer"], "Window(Home).Property(filenames.version)": "0.2.0" if there else ""}
+    say = {"Window(Home).Property(filenames.answer)": by_names["answer"], "Window(Home).Property(filenames.version)": "0.2.0" if there else "",
+           "Window(Home).Property(ytcast.save.queue)": json.dumps({"jobs": [], "done": saved}) if saved else ""}
     return {name: say.get(name, "") for name in p["labels"]}
 
 
@@ -121,6 +126,20 @@ def scan(p):
         if os.path.isdir(os.path.join(ROOT, p["directory"].strip("/"), n)):
             continue
         library.setdefault(p["directory"].rstrip("/") + "/" + n, {"id": 100 + len(library), "tag": []})
+    return "OK"
+
+
+def save(p):
+    """The receiver saves a video, asked by something else than the app"""
+    there = os.path.join(ROOT, p["file"].strip("/"))
+    with open(there, "w") as f:
+        f.write("new")
+    library[p["file"]] = {"id": 100 + len(library), "tag": []}
+    name = os.path.basename(p["file"]).rsplit(".", 1)[0]
+    # Later than the one before, also within the same second
+    at = max(int(time.time()), saved[0]["at"] + 1 if saved else 0)
+    saved.insert(0, {"id": len(saved) + 1, "video_id": "x", "title": name, "state": "done", "where": "box", "file": name, "sure": True,
+                     "in_library": True, "at": at})
     return "OK"
 
 
@@ -140,6 +159,7 @@ ANSWERS = {
     "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
                                                {"label": "Duets", "file": "/duets/"},
                                                {"label": "My own", "file": "/own/"},
+                                               {"label": "Saved ones", "file": "/saved/"},
                                                {"label": "Many", "file": "/many/"}]
                                    if p["media"] == "video" else []},
     "Files.GetDirectory": directory,
@@ -158,6 +178,7 @@ ANSWERS = {
     "GUI.ActivateWindow": lambda p: "OK",
     # For the tests: how far the add-on is
     "Test.Addon": lambda p: by_names.update(addon=p["is"]) or "OK",
+    "Test.Save": save,
     "Playlist.Add": lambda p: "OK",
     "Player.Open": lambda p: "OK",
     "Player.GetActivePlayers": lambda p: [{"playerid": 1, "playertype": "internal", "type": "video"}] if playing else [],

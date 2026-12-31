@@ -156,6 +156,35 @@ public class VideoListsOnPhoneTest extends OnPhone {
         until("as before", () -> resumed() instanceof MusicActivity && list().getAdapter().getItemCount() == fewer);
     }
 
+    /** A video saved from a browser, say: it's in the folder without refreshing that, also for those who only do it by hand */
+    @Test
+    public void savedFromElsewhere() throws Exception {
+        settings().edit().putString(Settings.KEY_PREF_FOLDER_CACHE, Settings.FOLDER_CACHE_MANUAL).commit();
+        open(FileActivity.class);
+        tapRow("Saved ones");
+        until("as it was", () -> row("Zoo - Last.mp4") != null && row("Hall - First New.mp4") == null);
+        tellKodi("Test.Save", "{\"file\":\"/saved/Hall - First New.mp4\"}");
+        until("the new one, by itself", () -> row("Hall - First New.mp4") != null);
+        SystemClock.sleep(500);
+        take("saved from elsewhere");
+
+        // Saved while another folder is open: there when one comes back
+        tap("..");
+        until("the folders", () -> row("Saved ones") != null);
+        tellKodi("Test.Save", "{\"file\":\"/saved/Hall - Second New.mp4\"}");
+        SystemClock.sleep(6000);
+        tapRow("Saved ones");
+        until("the second one", () -> row("Hall - Second New.mp4") != null);
+
+        // And while the app isn't there at all
+        closeAll();
+        tellKodi("Test.Save", "{\"file\":\"/saved/Hall - Third New.mp4\"}");
+        open(FileActivity.class);
+        tapRow("Saved ones");
+        until("the third one", () -> row("Hall - Third New.mp4") != null);
+        assertEquals("all of them once", 6, (int) onMain(() -> list().getAdapter().getItemCount()));
+    }
+
     /** Hundreds of videos: turned quickly, at the same place, and Kodi isn't asked for all of them again */
     @Test
     public void aLongOneTurns() throws Exception {
