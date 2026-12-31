@@ -412,6 +412,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        mine = ++starts;
         SessionToken token = new SessionToken(this, new ComponentName(this, PlayerService.class));
         future = new MediaController.Builder(this, token).buildAsync();
         future.addListener(() -> {
@@ -460,12 +461,20 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         touches.forget();
         controls.gone();
         if (controller != null) controller.removeListener(listener);
+        // Android can say this long after the next one has started: taking the player's surface away now would leave that
+        // one with sound only. Without its controller this one can't
+        boolean last = mine == starts;
+        if (!last && future != null) MediaController.releaseFuture(future);
         view.setPlayer(null);
-        if (future != null) MediaController.releaseFuture(future);
+        if (last && future != null) MediaController.releaseFuture(future);
         controller = null;
         future = null;
         main.removeCallbacksAndMessages(null);
     }
+
+    /** Which of these screens is the newest one */
+    private static int starts;
+    private int mine;
 
     // Paused in onPause because it was closing: onStop leaves the player alone
     private boolean pausedOnClose;
