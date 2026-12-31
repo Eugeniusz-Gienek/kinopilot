@@ -203,6 +203,7 @@ public class VideoListsOnPhoneTest extends OnPhone {
         SystemClock.sleep(1000);
         take("band names as always");
         int before = onMain(this::nameHeight);
+        assertEquals("as high as always", app.getResources().getDimensionPixelSize(R.dimen.band_header_height), before);
         tapDescribed("More options");
         tap(app.getString(R.string.action_band_look));
         until("the sheet", () -> sheet() != null && sheet().isShown());

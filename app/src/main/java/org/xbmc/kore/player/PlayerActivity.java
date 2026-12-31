@@ -148,6 +148,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     private boolean inFront;
     /** In the small window, as far as this screen is laid out for it */
     private boolean small;
+    /** It has been in the small window since it was in front the last time */
+    private boolean wasSmall;
     /** On the way out of 4K, because something else comes after that */
     private boolean shrinking;
     private long calmUntil;
@@ -396,6 +398,9 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         super.onResume();
         inFront = true;
         smallOrNot();
+        wasSmall = false;
+        // The setting may have changed meanwhile
+        updatePip();
         updateControls();
         decidePanel();
         picture.bars.on(PlayerSettings.on(this, PlayerSettings.CUT_BARS));
@@ -447,9 +452,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        // Stopped with the screen on: left without picture in picture, or its small window was closed, so the video
-        // pauses. The screen locked: as set (paused, or its sound goes on). Closed: already done in onPause
-        if (!pausedOnClose && !isChangingConfigurations() && (!screenLocked() || !soundWhenLocked(this))) pauseVideo();
+        // Closed: already done in onPause
+        if (!pausedOnClose && !isChangingConfigurations() && !soundGoesOn()) pauseVideo();
         panel.ask(false);
         SoundDelay.screen(this, false);
         fingers.hold(false);
@@ -881,6 +885,21 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
                                                                     .getString(PREF_SCREEN_LOCK, "pause"));
     }
 
+    /** What a video does when one goes to another app: the small window, and without that a pause or its sound; or its
+     *  sound in any case */
+    static final String PREF_LEAVING = "pref_player_leaving", LEAVING_SMALL = "small", LEAVING_SMALL_SOUND = "small_sound", LEAVING_SOUND = "sound";
+
+    private static String whenLeaving(Context context) {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_LEAVING, LEAVING_SMALL);
+    }
+
+    /** The screen can't be seen any more. As set, for a locked screen and for another app; but whoever closes the small
+     *  window has seen enough */
+    private boolean soundGoesOn() {
+        if (screenLocked()) return soundWhenLocked(this);
+        return !wasSmall && !LEAVING_SMALL.equals(whenLeaving(this));
+    }
+
     private boolean screenLocked() {
         android.os.PowerManager power = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
         android.app.KeyguardManager keyguard = (android.app.KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
@@ -966,6 +985,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     private void smallOrNot() {
         if (small == inPip()) return;
         small = !small;
+        if (small) wasSmall = true;
         calm(small ? CALM_SMALL_MS : CALM_BACK_MS);
         frame.animate().cancel();
         frame.setTranslationY(0);
@@ -1000,7 +1020,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
             if (!inPip() && picture.where(at)) b.setSourceRectHint(at);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            b.setAutoEnterEnabled(playingVideo());
+            b.setAutoEnterEnabled(playingVideo() && !LEAVING_SOUND.equals(whenLeaving(this)));
             b.setSeamlessResizeEnabled(true);
         }
         return b.build();
@@ -1016,7 +1036,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-            && playingVideo()) {
+            && playingVideo() && !LEAVING_SOUND.equals(whenLeaving(this))) {
             try {
                 enterPictureInPictureMode(pipParams());
             } catch (RuntimeException ignored) {

@@ -1246,6 +1246,10 @@
     <string name="pref_player_screen_lock_title">Відео, коли екран блокується</string>
     <string name="pref_player_screen_lock_pause">Призупинити його</string>
     <string name="pref_player_screen_lock_sound">Грати далі його звук</string>
+    <string name="pref_player_leaving_title">Відео, коли ви переходите в інший застосунок</string>
+    <string name="pref_player_leaving_small">Картинка в картинці або призупинити його</string>
+    <string name="pref_player_leaving_small_sound">Картинка в картинці або грати далі його звук</string>
+    <string name="pref_player_leaving_sound">Грати далі його звук</string>
     <string name="player_open_elsewhere">Відкрити в іншому застосунку</string>
     <string name="player_try_again">Спробувати знову</string>
     <string name="player_skip">Пропустити</string>

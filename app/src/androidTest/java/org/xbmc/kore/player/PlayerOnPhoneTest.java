@@ -61,6 +61,7 @@ public class PlayerOnPhoneTest extends OnPhone {
     public void asItWas() throws Exception {
         shell("wm size reset");
         shell("wm density reset");
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).edit().remove(PlayerActivity.PREF_LEAVING).commit();
         onMain(() -> {
             for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED, Stage.STOPPED})
                 for (Activity a : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))) a.finish();
@@ -195,6 +196,50 @@ public class PlayerOnPhoneTest extends OnPhone {
         onMain(() -> { controls().show(true); return null; });
         take("back from the small window");
         assertTrue(onMain(() -> a.player().isPlaying()));
+    }
+
+    /** To another app: as set, with and without a small window */
+    @Test
+    public void toAnotherApp() throws Exception {
+        String kinopilot = app.getPackageName();
+        // Without one (switched off in the phone's settings here): a pause at first, the sound when that's set
+        shell("appops set " + kinopilot + " PICTURE_IN_PICTURE ignore");
+        try {
+            assertEquals("paused", false, goneAndBack(null, false));
+            assertEquals("its sound", true, goneAndBack(PlayerActivity.LEAVING_SMALL_SOUND, false));
+        } finally {
+            shell("appops set " + kinopilot + " PICTURE_IN_PICTURE allow");
+        }
+        // With one
+        assertEquals("small", true, goneAndBack(null, true));
+        assertEquals("small, too", true, goneAndBack(PlayerActivity.LEAVING_SMALL_SOUND, true));
+        assertEquals("only its sound", true, goneAndBack(PlayerActivity.LEAVING_SOUND, false));
+    }
+
+    /** @return Whether the video went on while the home screen was there */
+    private boolean goneAndBack(String setting, boolean small) throws Exception {
+        android.content.SharedPreferences.Editor e = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).edit();
+        (setting == null ? e.remove(PlayerActivity.PREF_LEAVING) : e.putString(PlayerActivity.PREF_LEAVING, setting)).commit();
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        SystemClock.sleep(1000);
+        PlayerActivity a = onMain(this::it);
+        shell("input keyevent 3");
+        SystemClock.sleep(1500);
+        long was = SystemClock.uptimeMillis();
+        assertEquals("a small window with " + setting, small, onMain(a::isInPictureInPictureMode));
+        take("gone with " + setting + (small ? ", small" : ""));
+        SystemClock.sleep(3000);
+        app.startActivity(new Intent(app, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        until("it's back", () -> it() != null && it().player() != null && !it().isInPictureInPictureMode() && it().player().getCurrentPosition() > 0);
+        boolean plays = onMain(() -> it().player().isPlaying());
+        long at = onMain(() -> it().player().getCurrentPosition());
+        android.util.Log.i("Player", "gone with " + setting + ": plays " + plays + " at " + at + " after " + (SystemClock.uptimeMillis() - was));
+        if (plays) assertTrue("all the time", at > 4000);
+        onMain(() -> { it().finish(); return null; });
+        until("closed", () -> it() == null);
+        SystemClock.sleep(500);
+        return plays;
     }
 
     /** As the screen's switch to 4K does it: twice as many pixels, and everything twice as big */

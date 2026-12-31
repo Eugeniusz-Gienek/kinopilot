@@ -58,7 +58,6 @@ public class BandLookTest {
             BandLook.apply(header);
             assertEquals(size, header.getTextSize(), 0.01f);
             assertEquals(color, header.getCurrentTextColor());
-            assertEquals(header.getResources().getDimensionPixelSize(R.dimen.band_header_height), BandLook.height(header));
         }
     }
 

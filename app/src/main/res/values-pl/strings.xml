@@ -1273,6 +1273,10 @@
     <string name="pref_player_screen_lock_title">Film po zablokowaniu ekranu</string>
     <string name="pref_player_screen_lock_pause">Wstrzymaj go</string>
     <string name="pref_player_screen_lock_sound">Graj dalej jego dźwięk</string>
+    <string name="pref_player_leaving_title">Film po przejściu do innej aplikacji</string>
+    <string name="pref_player_leaving_small">Obraz w obrazie albo wstrzymaj go</string>
+    <string name="pref_player_leaving_small_sound">Obraz w obrazie albo graj dalej jego dźwięk</string>
+    <string name="pref_player_leaving_sound">Graj dalej jego dźwięk</string>
     <string name="player_open_elsewhere">Otwórz w innej aplikacji</string>
     <string name="player_try_again">Spróbuj ponownie</string>
     <string name="player_skip">Pomiń</string>

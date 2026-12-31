@@ -292,6 +292,16 @@
             app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"/>
 
+        <!-- And when one goes to another app: picture in picture, or what happens without that -->
+        <ListPreference
+            android:key="pref_player_leaving"
+            android:title="@string/pref_player_leaving_title"
+            android:entries="@array/player_leaving_entries"
+            android:entryValues="@array/player_leaving_values"
+            android:defaultValue="small"
+            app:useSimpleSummaryProvider="true"
+            app:singleLineTitle="false"/>
+
         <!-- Phones with a 4K screen run it at a lower size: 4K videos in full screen switch it over -->
         <SwitchPreferenceCompat
             android:key="pref_player_4k"

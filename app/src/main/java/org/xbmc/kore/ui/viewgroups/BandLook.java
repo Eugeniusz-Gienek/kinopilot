@@ -84,7 +84,7 @@ public final class BandLook {
     /** How high a header with this text size is: as always, or more when the letters need it */
     static int height(@NonNull TextView header) {
         Paint.FontMetricsInt letters = header.getPaint().getFontMetricsInt();
-        float air = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, header.getResources().getDisplayMetrics());
+        float air = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8, header.getResources().getDisplayMetrics());
         return Math.max(header.getResources().getDimensionPixelSize(R.dimen.band_header_height),
                         Math.round(letters.bottom - letters.top + air));
     }

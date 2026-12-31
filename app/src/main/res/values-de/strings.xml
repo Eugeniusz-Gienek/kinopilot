@@ -1246,6 +1246,10 @@
     <string name="pref_player_screen_lock_title">Ein Video, wenn der Bildschirm sperrt</string>
     <string name="pref_player_screen_lock_pause">Anhalten</string>
     <string name="pref_player_screen_lock_sound">Den Ton weiterspielen</string>
+    <string name="pref_player_leaving_title">Ein Video, wenn du zu einer anderen App wechselst</string>
+    <string name="pref_player_leaving_small">Bild im Bild, sonst anhalten</string>
+    <string name="pref_player_leaving_small_sound">Bild im Bild, sonst den Ton weiterspielen</string>
+    <string name="pref_player_leaving_sound">Den Ton weiterspielen</string>
     <string name="player_open_elsewhere">In anderer App öffnen</string>
     <string name="player_try_again">Erneut versuchen</string>
     <string name="player_skip">Überspringen</string>

@@ -1310,6 +1310,10 @@
     <string name="pref_player_screen_lock_title">A video when the screen locks</string>
     <string name="pref_player_screen_lock_pause">Pause it</string>
     <string name="pref_player_screen_lock_sound">Keep its sound playing</string>
+    <string name="pref_player_leaving_title">A video when you go to another app</string>
+    <string name="pref_player_leaving_small">Picture in picture, or pause it</string>
+    <string name="pref_player_leaving_small_sound">Picture in picture, or keep its sound playing</string>
+    <string name="pref_player_leaving_sound">Keep its sound playing</string>
     <string name="player_open_elsewhere">Open in another app</string>
     <string name="player_try_again">Try again</string>
     <string name="player_skip">Skip</string>
