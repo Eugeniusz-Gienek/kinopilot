@@ -18,9 +18,13 @@ package org.xbmc.kore.jobs;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,6 +32,8 @@ import java.util.Collections;
 import java.util.List;
 
 /** Which finished saves are news, and where they went */
+@RunWith(AndroidJUnit4.class)
+@Config(sdk = 28)
 public class SavedVideosTest {
     private static List<String> news(String done, long seen) {
         List<String> files = new ArrayList<>();
