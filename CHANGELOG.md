@@ -1,6 +1,14 @@
 Changelog
 ---------
 
+Kinopilot 1.5.1
+---------------
+Band names in lists of videos and music can have the size and colour you like: "Band names: size and colour" in the list's menu when it's sorted by artist, also in the settings. The list follows while you try.
+
+A video in the built-in player when you go to another app or the screen locks: one setting for both now. Picture in picture or a pause, picture in picture or its sound going on, or its sound in any case. What was set for the locked screen before stays.
+
+Videos saved with YouTube Cast Receiver show up in their folder by themselves, also when they were saved from a browser or the TV. And the saving queue says when the login for YouTube Premium's sound doesn't work any more.
+
 Kinopilot 1.5.0
 ---------------
 Videos that Kodi leaves out of its library: when Kodi doesn't add a video, Kinopilot now opens a page with what gets it in. For music videos with names like "Band - Song" there's a free add-on, Music Videos by File Name; Kinopilot walks you through installing it on any Kodi and uses it for that folder after asking. Or it writes an .nfo file for you, and can have Kodi read it. Updating the library from a folder also says how many of its videos were left out. Videos that aren't in the library have a small mark in the lists (can be turned off in the settings).
