@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -34,9 +35,16 @@ public final class WeatherData {
     static final String KODI_LOCATION = "Weather.Location";
     static final String KODI_TEMPERATURE = "Weather.Temperature";
     static final String KODI_CONDITIONS = "Weather.Conditions";
+    /** The unit it converts temperatures to: "°C", "°F", "K"... */
+    static final String KODI_UNIT = "System.TemperatureUnits";
 
     private static final Pattern NUMBER = Pattern.compile("-?\\d+([.,]\\d+)?");
     private static final Pattern DIGIT = Pattern.compile("\\d");
+
+    /** How far the dew point is from what temperature and humidity say at most: all of them are rounded */
+    private static final double DEW_POINT_OFF = 2;
+    /** More than that is never between the temperature and what it feels like */
+    private static final double FEELS_OFF = 15;
 
     public static final class Hour {
         public String time, date, temperature, outlook, icon, precipitation, wind, humidity, feelsLike;
@@ -80,7 +88,7 @@ public final class WeatherData {
     public static String[] labels() {
         List<String> labels = new ArrayList<>();
         // Asking for Kodi's own labels also makes Kodi refresh the weather if it's stale
-        Collections.addAll(labels, KODI_LOCATION, KODI_TEMPERATURE, KODI_CONDITIONS);
+        Collections.addAll(labels, KODI_LOCATION, KODI_TEMPERATURE, KODI_CONDITIONS, KODI_UNIT);
         for (String p : CURRENT) labels.add(prop("Current." + p));
         for (String p : GENERAL) labels.add(prop(p));
         for (int h = 1; h <= HOURS; h++) for (String p : HOURLY) labels.add(prop("Hourly." + h + "." + p));
@@ -97,18 +105,20 @@ public final class WeatherData {
         w.location = first(get(v, prop("Current.Location")), get(v, prop("Location")), get(v, prop("Forecast.City")),
                            locations == null || locations.equals("1") ? get(v, prop("Location1")) : null);
         w.condition = get(v, prop("Current.Condition"));
-        // Kodi's label is this property converted to Kodi's units (a missing one becomes 0). The property itself is
-        // °C by convention (or already has a unit)
-        w.temperature = temperature(get(v, prop("Current.Temperature")), "°C");
+        // Add-ons set these temperatures in °C. Kodi converts them to its own unit and puts them back as bare numbers
+        String unit = first(get(v, KODI_UNIT), "°");
+        w.temperature = temperature(get(v, prop("Current.Temperature")), unit);
+        // The same with the unit. But it's there without any weather, too
         if (w.temperature != null && w.upToDate) w.temperature = get(v, KODI_TEMPERATURE);
-        w.feelsLike = temperature(get(v, prop("Current.FeelsLike")), "°C");
+        w.feelsLike = temperature(get(v, prop("Current.FeelsLike")), unit);
         w.humidity = percent(get(v, prop("Current.Humidity")));
         w.wind = get(v, prop("Current.Wind"));
         w.windDirection = get(v, prop("Current.WindDirection"));
         w.uvIndex = get(v, prop("Current.UVIndex"));
         w.precipitation = get(v, prop("Current.Precipitation"));
         w.pressure = get(v, prop("Current.Pressure"));
-        w.dewPoint = temperature(get(v, prop("Current.DewPoint")), "°C");
+        w.dewPoint = temperature(get(v, prop("Current.DewPoint")), unit);
+        w.dropMissing();
         w.cloudiness = get(v, prop("Current.Cloudiness"));
         w.icon = get(v, prop("Current.OutlookIcon"));
         w.code = WeatherText.conditionCode(get(v, prop("Current.FanartCode")), w.icon);
@@ -152,15 +162,16 @@ public final class WeatherData {
             day.windDegrees = WeatherText.degrees(get(v, prop(p + "WindDegree")));
             w.days.add(day);
         }
-        // Add-ons that only set the older DayN.* properties (temperatures in °C there)
+        // Add-ons that only set the older DayN.* properties. Kodi converts the temperatures there as well, and makes 0 of
+        // missing ones, also for days that aren't there at all
         if (w.days.isEmpty()) {
             for (int d = 0; d < DAYS; d++) {
                 String p = "Day" + d + ".";
                 Day day = new Day();
                 day.name = get(v, prop(p + "Title"));
-                day.high = temperature(get(v, prop(p + "HighTemp")), "°C");
-                day.low = temperature(get(v, prop(p + "LowTemp")), "°C");
-                if (day.name == null && day.high == null && day.low == null) continue;
+                if (day.name == null) continue;
+                day.high = temperature(get(v, prop(p + "HighTemp")), unit);
+                day.low = temperature(get(v, prop(p + "LowTemp")), unit);
                 day.outlook = get(v, prop(p + "Outlook"));
                 day.icon = get(v, prop(p + "OutlookIcon"));
                 day.code = WeatherText.conditionCode(get(v, prop(p + "FanartCode")), day.icon);
@@ -168,6 +179,45 @@ public final class WeatherData {
             }
         }
         return w;
+    }
+
+    /**
+     * Kodi makes 0 °C of a temperature the add-on didn't set. So a feels-like temperature or a dew point of 0 °C only
+     * stays if it can be true
+     */
+    private void dropMissing() {
+        Double now = celsius(temperature), feels = celsius(feelsLike), dew = celsius(dewPoint);
+        if (isZero(feels) && (now == null || Math.abs(now) > FEELS_OFF)) feelsLike = null;
+        if (isZero(dew)) {
+            Double humid = number(humidity);
+            if (now == null || humid == null || humid <= 0 || Math.abs(dewPoint(now, humid)) > DEW_POINT_OFF) dewPoint = null;
+        }
+    }
+
+    /** Magnus formula, everything in °C and % */
+    static double dewPoint(double temperature, double humidity) {
+        double g = Math.log(humidity / 100) + 17.62 * temperature / (243.12 + temperature);
+        return 243.12 * g / (17.62 - g);
+    }
+
+    /** Kodi rounds to whole degrees in its own unit: 0 °C is 32 °F or 273 K */
+    private static boolean isZero(Double celsius) {
+        return celsius != null && Math.abs(celsius) < 0.3;
+    }
+
+    /** Null if it's in one of the units nobody uses, or no temperature at all */
+    static Double celsius(String temperature) {
+        Double t = number(temperature);
+        if (t == null) return null;
+        if (temperature.endsWith("°C")) return t;
+        if (temperature.endsWith("°F")) return (t - 32) / 1.8;
+        return temperature.endsWith("K") ? t - 273.15 : null;
+    }
+
+    private static Double number(String value) {
+        if (value == null) return null;
+        Matcher m = NUMBER.matcher(value);
+        return m.find() ? Double.valueOf(m.group().replace(',', '.')) : null;
     }
 
     /** Whether Kodi has any weather to show (a weather add-on is set up and has fetched something) */

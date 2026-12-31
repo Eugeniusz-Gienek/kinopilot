@@ -32,6 +32,8 @@ public class WeatherDataTest {
         // Kodi answers every asked label, unset ones with ""
         Map<String, String> v = new HashMap<>();
         for (String label : WeatherData.labels()) v.put(label, "");
+        // This one is always there
+        v.put(WeatherData.KODI_UNIT, "°C");
         return v;
     }
 
@@ -157,20 +159,102 @@ public class WeatherDataTest {
     @Test
     public void keepsPreviousForecastWhileKodiFetches() {
         Map<String, String> v = empty();
+        v.put(WeatherData.KODI_UNIT, "°F");
         v.put("Weather.Conditions", "Busy");
         v.put("Weather.Temperature", "Busy°F");
         v.put(WeatherData.prop("Current.Condition"), "Cloudy");
-        v.put(WeatherData.prop("Current.Temperature"), "5");
+        v.put(WeatherData.prop("Current.Temperature"), "39");
         WeatherData w = WeatherData.from(v);
         assertTrue(w.hasData());
         assertFalse(w.upToDate);
         assertEquals("Cloudy", w.condition);
-        assertEquals("5°C", w.temperature);
-        // Done: the temperature in Kodi's units
+        assertEquals("39°F", w.temperature);
+        // Done
         v.put("Weather.Temperature", "41°F");
         w = WeatherData.from(v);
         assertTrue(w.upToDate);
         assertEquals("41°F", w.temperature);
+    }
+
+    /** What Kodi set to °F answers: it has converted these already, but only its own label says the unit */
+    @Test
+    public void everythingInKodisUnit() {
+        Map<String, String> v = empty();
+        v.put(WeatherData.KODI_UNIT, "°F");
+        v.put("Weather.Temperature", "70°F");
+        v.put(WeatherData.prop("Current.Temperature"), "70");
+        v.put(WeatherData.prop("Current.FeelsLike"), "72");
+        v.put(WeatherData.prop("Current.DewPoint"), "55");
+        v.put(WeatherData.prop("Day0.Title"), "Today");
+        v.put(WeatherData.prop("Day0.HighTemp"), "75");
+        v.put(WeatherData.prop("Day0.LowTemp"), "50");
+        WeatherData w = WeatherData.from(v);
+        assertEquals("70°F", w.temperature);
+        assertEquals("72°F", w.feelsLike);
+        assertEquals("55°F", w.dewPoint);
+        assertEquals("75°F", w.days.get(0).high);
+        assertEquals("50°F", w.days.get(0).low);
+        // Newer Kodis may add it themselves
+        v.put(WeatherData.prop("Current.FeelsLike"), "72°F");
+        assertEquals("72°F", WeatherData.from(v).feelsLike);
+        // And if Kodi doesn't say, neither do we
+        v.put(WeatherData.KODI_UNIT, "");
+        assertEquals("55°", WeatherData.from(v).dewPoint);
+    }
+
+    /** Kodi makes 0 °C of what the add-on didn't set */
+    @Test
+    public void missingTemperaturesAreNotZero() {
+        String[][] units = {{"°C", "21", "0"}, {"°F", "70", "32"}, {"K", "294", "273"}};
+        for (String[] u : units) {
+            Map<String, String> v = empty();
+            v.put(WeatherData.KODI_UNIT, u[0]);
+            v.put("Weather.Temperature", u[1] + u[0]);
+            v.put(WeatherData.prop("Current.Temperature"), u[1]);
+            v.put(WeatherData.prop("Current.FeelsLike"), u[2]);
+            v.put(WeatherData.prop("Current.DewPoint"), u[2]);
+            v.put(WeatherData.prop("Current.Humidity"), "60%");
+            WeatherData w = WeatherData.from(v);
+            assertEquals(u[1] + u[0], w.temperature);
+            assertNull(u[0], w.dewPoint);
+            assertNull(u[0], w.feelsLike);
+            // Without the humidity nobody knows, so it's not shown either
+            v.put(WeatherData.prop("Current.Humidity"), "");
+            assertNull(u[0], WeatherData.from(v).dewPoint);
+        }
+    }
+
+    /** In winter it's often really 0 °C */
+    @Test
+    public void realZerosStay() {
+        String[][] units = {{"°C", "2", "0"}, {"°F", "36", "32"}, {"K", "275", "273"}};
+        for (String[] u : units) {
+            Map<String, String> v = empty();
+            v.put(WeatherData.KODI_UNIT, u[0]);
+            v.put("Weather.Temperature", u[1] + u[0]);
+            v.put(WeatherData.prop("Current.Temperature"), u[1]);
+            v.put(WeatherData.prop("Current.FeelsLike"), u[2]);
+            v.put(WeatherData.prop("Current.DewPoint"), u[2]);
+            v.put(WeatherData.prop("Current.Humidity"), "87%");
+            WeatherData w = WeatherData.from(v);
+            assertEquals(u[2] + u[0], w.dewPoint);
+            assertEquals(u[2] + u[0], w.feelsLike);
+        }
+        assertEquals(12, WeatherData.dewPoint(20, 60), 0.1);
+        assertEquals(-5.2, WeatherData.dewPoint(0, 68), 0.1);
+    }
+
+    /** An add-on without any days: Kodi still answers with seven of them, without a name and with 0 degrees */
+    @Test
+    public void daysWithoutANameAreNotThere() {
+        Map<String, String> v = empty();
+        v.put("Weather.Temperature", "5°C");
+        v.put(WeatherData.prop("Current.Temperature"), "5");
+        for (int d = 0; d < WeatherData.DAYS; d++) {
+            v.put(WeatherData.prop("Day" + d + ".HighTemp"), "0");
+            v.put(WeatherData.prop("Day" + d + ".LowTemp"), "0");
+        }
+        assertTrue(WeatherData.from(v).days.isEmpty());
     }
 
     @Test
