@@ -371,6 +371,7 @@ public final class CastSaving {
             if (queue != null) for (Item i : queue.done) announced.add(i.id);
         }
         answered(value(labels, ANSWER));
+        if (queue != null) SavedVideos.look(app, connection, queue.done);
         if (queue != null) {
             for (int i = queue.done.size() - 1; i >= 0; i--) {  // oldest first, so the newest stays shown
                 Item item = queue.done.get(i);

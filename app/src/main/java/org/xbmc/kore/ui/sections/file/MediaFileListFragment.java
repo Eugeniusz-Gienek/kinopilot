@@ -209,6 +209,28 @@ public class MediaFileListFragment extends AbstractListFragment {
         applyColumns();
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        FolderCache.addListener(folderListener);
+    }
+
+    @Override
+    public void onDestroyView() {
+        FolderCache.removeListener(folderListener);
+        super.onDestroyView();
+    }
+
+    private final FolderCache.ChangeListener folderListener = this::onFolderChanged;
+
+    /** A video was saved, say: the folder that's open shows it without being refreshed by hand */
+    private void onFolderChanged(@Nullable String folder) {
+        if (binding == null || !isAdded() || delayLoad || currentLocation == null || tagPlaylist != null) return;
+        boolean here = folder != null ? FolderCache.shows(currentLocation.file, folder)
+                                      : Files.Media.VIDEO.equalsIgnoreCase(mediaType) && !isVirtualFolder(currentLocation.file);
+        if (here) refreshKeepingPlace();
+    }
+
     /** Whether videos and folders are shown big, one below the other (see WideView) */
     private boolean isWide() {
         return Files.Media.VIDEO.equalsIgnoreCase(mediaType) && isAdded() && WideView.isOn(requireContext());

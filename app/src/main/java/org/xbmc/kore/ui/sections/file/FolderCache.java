@@ -16,6 +16,7 @@
 package org.xbmc.kore.ui.sections.file;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
@@ -26,6 +27,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.xbmc.kore.Settings;
+import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.ui.sections.file.MediaFileListFragment.FileLocation;
 
 import java.io.File;
@@ -55,6 +58,8 @@ public final class FolderCache {
     private static final ExecutorService io = Executors.newSingleThreadExecutor();
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final ObjectMapper mapper = new ObjectMapper();
+
+    private static final String[] PREVIEWS = {Settings.PREVIEWS_FRAME, Settings.PREVIEWS_ARTWORK, Settings.PREVIEWS_OFF, Settings.PREVIEWS_OWN};
 
     /** Goes up when more is kept about files: listings from before lack that, also where they're never refreshed */
     private static final int VERSION = 2;
@@ -126,6 +131,75 @@ public final class FolderCache {
                 file.delete();
             }
         });
+    }
+
+    /** Told on the main thread when something came into a folder */
+    public interface ChangeListener {
+        /** @param folder As Kodi writes it, null when it isn't known which one */
+        void onFolderChanged(@Nullable String folder);
+    }
+
+    private static final List<ChangeListener> listeners = new ArrayList<>();
+
+    static void addListener(ChangeListener listener) {
+        if (!listeners.contains(listener)) listeners.add(listener);
+    }
+
+    static void removeListener(ChangeListener listener) {
+        listeners.remove(listener);
+    }
+
+    /**
+     * Something new is in a folder (on the main thread). Lists that show it are told; what's kept of it is still shown
+     * at first, but fetched again the next time, also by those who otherwise only refresh by hand
+     * @param folder As Kodi writes it, null when it isn't known which one: then only open lists are told
+     */
+    public static void changed(Context context, int hostId, @Nullable String folder) {
+        if (folder != null) {
+            String bare = folder.replaceAll("[/\\\\]+$", "");
+            final List<File> files = new ArrayList<>();
+            for (String path : new String[] {bare, bare + "/", bare + "\\"}) {
+                for (String mediaType : Files.Media.allValues) {
+                    for (String previews : PREVIEWS) {
+                        String key = key(hostId, mediaType, path, previews);
+                        memory.remove(key);
+                        files.add(fileFor(context, key));
+                    }
+                }
+            }
+            io.execute(() -> {
+                for (File file : files) if (file.exists()) markOld(file);
+            });
+        }
+        for (ChangeListener listener : new ArrayList<>(listeners)) listener.onFolderChanged(folder);
+    }
+
+    private static void markOld(File file) {
+        try {
+            JsonNode kept = mapper.readTree(file);
+            ObjectNode old = mapper.createObjectNode();
+            old.put("version", 0);
+            old.set("items", kept.isArray() ? kept : kept.path("items"));
+            mapper.writeValue(file, old);
+        } catch (Exception e) {
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+        }
+    }
+
+    /** Whether a list of shown has what's in folder: that folder itself, a source of several folders with it among
+     *  them, or Kodi's own lists of music videos */
+    static boolean shows(@Nullable String shown, String folder) {
+        if (shown == null) return false;
+        String bare = folder.replaceAll("[/\\\\]+$", "");
+        if (shown.replaceAll("[/\\\\]+$", "").equals(bare)) return true;
+        if (shown.startsWith("multipath://")) {
+            for (String part : shown.substring("multipath://".length()).split("/")) {
+                if (Uri.decode(part).replaceAll("[/\\\\]+$", "").equals(bare)) return true;
+            }
+            return false;
+        }
+        return shown.startsWith("videodb://") && shown.contains("musicvideos");
     }
 
     public static void clear(Context context) {

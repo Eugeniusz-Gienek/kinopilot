@@ -89,4 +89,45 @@ public class FolderCacheTest {
         assertFalse(old);
         assertEquals(null, items);
     }
+
+    /** Something came into a folder: its list is still shown at first, but fetched again; others stay as they are */
+    @Test
+    public void somethingNew() throws Exception {
+        String key = FolderCache.key(1, "video", "/var/media/Wideo/", "own"), other = FolderCache.key(1, "video", "/var/media/Films/", "own"),
+               otherKodi = FolderCache.key(2, "video", "/var/media/Wideo/", "own");
+        FileLocation song = new FileLocation("Song", "/var/media/Wideo/Song.mp4", false, null, false);
+        for (String k : Arrays.asList(key, other, otherKodi)) FolderCache.put(context, k, Collections.singletonList(song));
+        List<String> told = new java.util.ArrayList<>();
+        FolderCache.ChangeListener listener = told::add;
+        FolderCache.addListener(listener);
+        FolderCache.changed(context, 1, "/var/media/Wideo/");
+        FolderCache.removeListener(listener);
+        FolderCache.changed(context, 1, null);
+        assertEquals(Collections.singletonList("/var/media/Wideo/"), told);
+        get(key);
+        assertTrue(old);
+        assertEquals("Song", items.get(0).title);
+        get(other);
+        assertFalse(old);
+        get(otherKodi);
+        assertFalse(old);
+        // Fetched again: as good as new
+        FolderCache.put(context, key, Collections.singletonList(song));
+        get(key);
+        assertFalse(old);
+    }
+
+    @Test
+    public void whatShowsAFolder() {
+        String folder = "/var/media/KitchenMedia/Wideo/";
+        assertTrue(FolderCache.shows("/var/media/KitchenMedia/Wideo/", folder));
+        assertTrue(FolderCache.shows("/var/media/KitchenMedia/Wideo", folder));
+        assertTrue(FolderCache.shows("multipath://%2fmnt%2fa%2f/%2fvar%2fmedia%2fKitchenMedia%2fWideo%2f/", folder));
+        assertTrue(FolderCache.shows("videodb://musicvideos/titles/", folder));
+        assertFalse(FolderCache.shows("/var/media/KitchenMedia/", folder));
+        assertFalse(FolderCache.shows("/var/media/KitchenMedia/Wideo/Live/", folder));
+        assertFalse(FolderCache.shows("multipath://%2fmnt%2fa%2f/", folder));
+        assertFalse(FolderCache.shows("videodb://movies/titles/", folder));
+        assertFalse(FolderCache.shows(null, folder));
+    }
 }
