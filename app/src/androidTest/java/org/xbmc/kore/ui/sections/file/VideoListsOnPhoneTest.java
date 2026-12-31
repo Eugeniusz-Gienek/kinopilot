@@ -266,12 +266,12 @@ public class VideoListsOnPhoneTest extends OnPhone {
         return f == null ? null : f.getView();
     }
 
-    /** How many orange dots the upper third of the screen has, light or dark ones */
+    /** How many orange dots there are above the sheet, light or dark ones */
     private int orange() {
         android.graphics.Bitmap all = fingers.takeScreenshot().copy(android.graphics.Bitmap.Config.ARGB_8888, false);
         int dots = 0;
         float[] hsv = new float[3];
-        for (int y = 0; y < all.getHeight() / 3; y++) {
+        for (int y = 0; y < all.getHeight() * 0.48f; y++) {
             for (int x = 0; x < all.getWidth(); x++) {
                 android.graphics.Color.colorToHSV(all.getPixel(x, y), hsv);
                 if (hsv[0] > 25 && hsv[0] < 42 && hsv[1] > 0.8f && hsv[2] > 0.5f) dots++;
