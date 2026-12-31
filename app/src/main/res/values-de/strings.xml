@@ -1243,10 +1243,7 @@
     <string name="player_pip">Bild im Bild</string>
     <string name="player_pip_off">Bild im Bild ist für Kinopilot in den Einstellungen des Telefons ausgeschaltet. Schalte es dort ein, dann kann das Video in einem kleinen Fenster weiterlaufen.</string>
     <string name="player_pip_settings">Einstellungen öffnen</string>
-    <string name="pref_player_screen_lock_title">Ein Video, wenn der Bildschirm sperrt</string>
-    <string name="pref_player_screen_lock_pause">Anhalten</string>
-    <string name="pref_player_screen_lock_sound">Den Ton weiterspielen</string>
-    <string name="pref_player_leaving_title">Ein Video, wenn du zu einer anderen App wechselst</string>
+    <string name="pref_player_leaving_title">Ein Video, wenn du die App wechselst oder der Bildschirm sperrt</string>
     <string name="pref_player_leaving_small">Bild im Bild, sonst anhalten</string>
     <string name="pref_player_leaving_small_sound">Bild im Bild, sonst den Ton weiterspielen</string>
     <string name="pref_player_leaving_sound">Den Ton weiterspielen</string>

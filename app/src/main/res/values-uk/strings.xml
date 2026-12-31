@@ -1243,10 +1243,7 @@
     <string name="player_pip">Картинка в картинці</string>
     <string name="player_pip_off">Картинку в картинці вимкнено для Kinopilot у налаштуваннях телефона. Увімкніть її там, і відео зможе грати далі в маленькому вікні.</string>
     <string name="player_pip_settings">Відкрити налаштування</string>
-    <string name="pref_player_screen_lock_title">Відео, коли екран блокується</string>
-    <string name="pref_player_screen_lock_pause">Призупинити його</string>
-    <string name="pref_player_screen_lock_sound">Грати далі його звук</string>
-    <string name="pref_player_leaving_title">Відео, коли ви переходите в інший застосунок</string>
+    <string name="pref_player_leaving_title">Відео, коли ви переходите в інший застосунок або екран блокується</string>
     <string name="pref_player_leaving_small">Картинка в картинці або призупинити його</string>
     <string name="pref_player_leaving_small_sound">Картинка в картинці або грати далі його звук</string>
     <string name="pref_player_leaving_sound">Грати далі його звук</string>

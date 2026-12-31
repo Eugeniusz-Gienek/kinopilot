@@ -282,17 +282,7 @@
             app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"/>
 
-        <!-- A video in Kinopilot's player when the screen locks: paused, or its sound goes on -->
-        <ListPreference
-            android:key="pref_player_screen_lock"
-            android:title="@string/pref_player_screen_lock_title"
-            android:entries="@array/player_screen_lock_entries"
-            android:entryValues="@array/player_screen_lock_values"
-            android:defaultValue="pause"
-            app:useSimpleSummaryProvider="true"
-            app:singleLineTitle="false"/>
-
-        <!-- And when one goes to another app: picture in picture, or what happens without that -->
+        <!-- A video in Kinopilot's player when it's left for another app or the screen locks -->
         <ListPreference
             android:key="pref_player_leaving"
             android:title="@string/pref_player_leaving_title"

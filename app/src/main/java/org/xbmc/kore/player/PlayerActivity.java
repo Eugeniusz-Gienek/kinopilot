@@ -877,27 +877,27 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         }
     }
 
-    static final String PREF_SCREEN_LOCK = "pref_player_screen_lock";
-
-    /** A video's sound goes on when the screen locks (the setting), else it pauses */
-    static boolean soundWhenLocked(Context context) {
-        return "sound".equals(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                                                                    .getString(PREF_SCREEN_LOCK, "pause"));
-    }
-
-    /** What a video does when one goes to another app: the small window, and without that a pause or its sound; or its
-     *  sound in any case */
+    /** What a video does when it's left for another app, or the screen locks: picture in picture (which a locked screen
+     *  doesn't have), and without that a pause or its sound; or its sound in any case */
     static final String PREF_LEAVING = "pref_player_leaving", LEAVING_SMALL = "small", LEAVING_SMALL_SOUND = "small_sound", LEAVING_SOUND = "sound";
+    /** Until 1.5.0 there was a setting for the locked screen only: "pause" or "sound" */
+    private static final String PREF_SCREEN_LOCK = "pref_player_screen_lock";
 
-    private static String whenLeaving(Context context) {
-        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_LEAVING, LEAVING_SMALL);
+    /** Also takes over what was chosen before there was one setting for both, so the settings show it, too */
+    public static String whenLeaving(Context context) {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        String before = prefs.getString(PREF_SCREEN_LOCK, null);
+        if (before != null) {
+            android.content.SharedPreferences.Editor e = prefs.edit().remove(PREF_SCREEN_LOCK);
+            if ("sound".equals(before) && !prefs.contains(PREF_LEAVING)) e.putString(PREF_LEAVING, LEAVING_SMALL_SOUND);
+            e.apply();
+        }
+        return prefs.getString(PREF_LEAVING, LEAVING_SMALL);
     }
 
-    /** The screen can't be seen any more. As set, for a locked screen and for another app; but whoever closes the small
-     *  window has seen enough */
+    /** The video can't be seen any more: as set; but whoever closes the small window has seen enough */
     private boolean soundGoesOn() {
-        if (screenLocked()) return soundWhenLocked(this);
-        return !wasSmall && !LEAVING_SMALL.equals(whenLeaving(this));
+        return (screenLocked() || !wasSmall) && !LEAVING_SMALL.equals(whenLeaving(this));
     }
 
     private boolean screenLocked() {

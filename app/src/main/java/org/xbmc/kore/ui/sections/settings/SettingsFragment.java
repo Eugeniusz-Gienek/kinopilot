@@ -104,6 +104,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
         appContext = requireContext().getApplicationContext();
 
+        // Takes over the setting it replaced, before it's shown
+        org.xbmc.kore.player.PlayerActivity.whenLeaving(appContext);
         // Load the preferences from an XML resource
         setPreferencesFromResource(R.xml.preferences, null);
 

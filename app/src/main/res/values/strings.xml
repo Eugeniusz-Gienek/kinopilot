@@ -1307,10 +1307,7 @@
     <string name="player_pip">Picture in picture</string>
     <string name="player_pip_off">Picture in picture is switched off for Kinopilot in the phone\'s settings. Switch it on there, and the video can play on in a small window.</string>
     <string name="player_pip_settings">Open settings</string>
-    <string name="pref_player_screen_lock_title">A video when the screen locks</string>
-    <string name="pref_player_screen_lock_pause">Pause it</string>
-    <string name="pref_player_screen_lock_sound">Keep its sound playing</string>
-    <string name="pref_player_leaving_title">A video when you go to another app</string>
+    <string name="pref_player_leaving_title">A video when you go to another app or the screen locks</string>
     <string name="pref_player_leaving_small">Picture in picture, or pause it</string>
     <string name="pref_player_leaving_small_sound">Picture in picture, or keep its sound playing</string>
     <string name="pref_player_leaving_sound">Keep its sound playing</string>

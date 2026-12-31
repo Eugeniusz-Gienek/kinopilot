@@ -1270,10 +1270,7 @@
     <string name="player_pip">Obraz w obrazie</string>
     <string name="player_pip_off">Obraz w obrazie jest wyłączony dla Kinopilota w ustawieniach telefonu. Włącz go tam, a film będzie mógł grać dalej w małym oknie.</string>
     <string name="player_pip_settings">Otwórz ustawienia</string>
-    <string name="pref_player_screen_lock_title">Film po zablokowaniu ekranu</string>
-    <string name="pref_player_screen_lock_pause">Wstrzymaj go</string>
-    <string name="pref_player_screen_lock_sound">Graj dalej jego dźwięk</string>
-    <string name="pref_player_leaving_title">Film po przejściu do innej aplikacji</string>
+    <string name="pref_player_leaving_title">Film po przejściu do innej aplikacji lub zablokowaniu ekranu</string>
     <string name="pref_player_leaving_small">Obraz w obrazie albo wstrzymaj go</string>
     <string name="pref_player_leaving_small_sound">Obraz w obrazie albo graj dalej jego dźwięk</string>
     <string name="pref_player_leaving_sound">Graj dalej jego dźwięk</string>

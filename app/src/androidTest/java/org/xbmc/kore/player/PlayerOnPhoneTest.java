@@ -61,7 +61,8 @@ public class PlayerOnPhoneTest extends OnPhone {
     public void asItWas() throws Exception {
         shell("wm size reset");
         shell("wm density reset");
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).edit().remove(PlayerActivity.PREF_LEAVING).commit();
+        shell("input keyevent 224");
+        settings().edit().remove(PlayerActivity.PREF_LEAVING).commit();
         onMain(() -> {
             for (Stage s : new Stage[]{Stage.RESUMED, Stage.PAUSED, Stage.STOPPED})
                 for (Activity a : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(s))) a.finish();
@@ -207,6 +208,10 @@ public class PlayerOnPhoneTest extends OnPhone {
         try {
             assertEquals("paused", false, goneAndBack(null, false));
             assertEquals("its sound", true, goneAndBack(PlayerActivity.LEAVING_SMALL_SOUND, false));
+            // Chosen for the locked screen when that was a setting of its own
+            settings().edit().putString("pref_player_screen_lock", "sound").commit();
+            assertEquals("as chosen before", true, goneAndBack(null, false));
+            assertEquals(PlayerActivity.LEAVING_SMALL_SOUND, settings().getString(PlayerActivity.PREF_LEAVING, null));
         } finally {
             shell("appops set " + kinopilot + " PICTURE_IN_PICTURE allow");
         }
@@ -216,9 +221,41 @@ public class PlayerOnPhoneTest extends OnPhone {
         assertEquals("only its sound", true, goneAndBack(PlayerActivity.LEAVING_SOUND, false));
     }
 
+    private android.content.SharedPreferences settings() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(app);
+    }
+
+    /** With the screen off, too */
+    @Test
+    public void theScreenOff() throws Exception {
+        assertEquals("paused", false, offAndOn(null));
+        assertEquals("its sound", true, offAndOn(PlayerActivity.LEAVING_SMALL_SOUND));
+        assertEquals("also without a small window", true, offAndOn(PlayerActivity.LEAVING_SOUND));
+    }
+
+    /** @return Whether the video went on while the screen was off */
+    private boolean offAndOn(String setting) throws Exception {
+        (setting == null ? settings().edit().remove(PlayerActivity.PREF_LEAVING) : settings().edit().putString(PlayerActivity.PREF_LEAVING, setting)).commit();
+        play(WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+        SystemClock.sleep(1000);
+        shell("input keyevent 223");
+        SystemClock.sleep(4000);
+        shell("input keyevent 224");
+        shell("wm dismiss-keyguard");
+        until("it's back", () -> it() != null && it().player() != null && it().player().getCurrentPosition() > 0);
+        boolean plays = onMain(() -> it().player().isPlaying());
+        long at = onMain(() -> it().player().getCurrentPosition());
+        if (plays) assertTrue("all the time", at > 4000);
+        onMain(() -> { it().finish(); return null; });
+        until("closed", () -> it() == null);
+        SystemClock.sleep(500);
+        return plays;
+    }
+
     /** @return Whether the video went on while the home screen was there */
     private boolean goneAndBack(String setting, boolean small) throws Exception {
-        android.content.SharedPreferences.Editor e = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).edit();
+        android.content.SharedPreferences.Editor e = settings().edit();
         (setting == null ? e.remove(PlayerActivity.PREF_LEAVING) : e.putString(PlayerActivity.PREF_LEAVING, setting)).commit();
         play(WIDE);
         until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
