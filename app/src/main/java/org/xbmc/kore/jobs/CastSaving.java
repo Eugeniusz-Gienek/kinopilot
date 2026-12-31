@@ -136,24 +136,31 @@ public final class CastSaving {
     /** The receiver's saves: the running one first, then the waiting ones; and the last finished, newest first */
     public static final class Queue {
         public final List<Item> jobs, done;
+        /** What's wrong with the login for YouTube Premium's sound, in Kodi's words, "" when nothing is; and since when */
+        public final String trouble;
+        public final long troubleSince;
 
-        Queue(List<Item> jobs, List<Item> done) {
+        Queue(List<Item> jobs, List<Item> done, String trouble, long troubleSince) {
             this.jobs = Collections.unmodifiableList(jobs);
             this.done = Collections.unmodifiableList(done);
+            this.trouble = trouble;
+            this.troubleSince = troubleSince;
         }
 
         @VisibleForTesting
         @Nullable
         static Queue parse(String json) {
             List<Item> jobs = new ArrayList<>(), done = new ArrayList<>();
+            JsonNode root;
             try {
-                JsonNode root = mapper.readTree(json);
+                root = mapper.readTree(json);
                 for (JsonNode n : root.path("jobs")) jobs.add(new Item(n));
                 for (JsonNode n : root.path("done")) done.add(new Item(n));
             } catch (Exception e) {
                 return null;
             }
-            return new Queue(jobs, done);
+            JsonNode login = root.path("login");
+            return new Queue(jobs, done, login.path("message").asText(""), login.path("since").asLong(0));
         }
 
         @Nullable
@@ -178,9 +185,9 @@ public final class CastSaving {
             return Math.max(0, jobs.indexOf(item));
         }
 
-        /** Something to show: saves running or waiting, or finished within the last half hour */
+        /** Something to show: saves running or waiting, or finished within the last half hour, or a trouble */
         public boolean worthShowing(long nowMs) {
-            if (!jobs.isEmpty()) return true;
+            if (!jobs.isEmpty() || !trouble.isEmpty()) return true;
             for (Item i : done) if (i.at > 0 && nowMs - i.at * 1000L < RECENT_MS) return true;
             return false;
         }
@@ -387,11 +394,23 @@ public final class CastSaving {
                 dropAsking();
             }
         }
+        if (queue != null && !queue.trouble.isEmpty() && newTrouble(queue.troubleSince)) {
+            KodiJobs.finished(KodiJobs.SAVE, queue.trouble, true);
+        }
         if (asked != null && SystemClock.elapsedRealtime() - askedAt > NO_NEWS_MS) {
             asked = null;
             KodiJobs.finished(KodiJobs.SAVE, app.getString(R.string.cast_save_no_news), true);
         }
         tell();
+    }
+
+    /** Each is said once, also when it came up while this app wasn't there; the queue shows it for as long as it lasts */
+    private static boolean newTrouble(long since) {
+        android.content.SharedPreferences told = app.getSharedPreferences("cast_login_trouble", Context.MODE_PRIVATE);
+        String key = String.valueOf(connection == null ? 0 : connection.getHostInfo().getId());
+        if (told.getLong(key, 0) == since) return false;
+        told.edit().putLong(key, since).apply();
+        return true;
     }
 
     /** The receiver's word on the save this app asked for */

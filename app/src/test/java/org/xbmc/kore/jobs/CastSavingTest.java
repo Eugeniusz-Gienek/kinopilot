@@ -86,4 +86,17 @@ public class CastSavingTest {
         assertTrue(outside.problem());
         assertTrue(CastSaving.resultText(context, outside).startsWith("Saved as TARJA - Last Christmas, but Kodi"));
     }
+
+    /** YouTube wants to see somebody: shown for as long as it lasts, also when nothing is being saved */
+    @Test
+    public void loginTrouble() {
+        CastSaving.Queue fine = CastSaving.Queue.parse("{\"jobs\":[],\"done\":[]}");
+        assertEquals("", fine.trouble);
+        assertFalse(fine.worthShowing(0));
+        CastSaving.Queue trouble = CastSaving.Queue.parse("{\"jobs\":[],\"done\":[],\"login\":{\"trouble\":\"check\",\"since\":1798719810,"
+                                                                  + "\"message\":\"YouTube wants to check\"}}");
+        assertEquals("YouTube wants to check", trouble.trouble);
+        assertEquals(1798719810L, trouble.troubleSince);
+        assertTrue(trouble.worthShowing(0));
+    }
 }

@@ -92,6 +92,7 @@ public final class SaveQueueDialog implements CastSaving.Listener {
         long now = System.currentTimeMillis();
         StringBuilder s = new StringBuilder();
         if (queue != null) {
+            s.append(queue.trouble);
             for (CastSaving.Item i : queue.jobs) {
                 s.append(i.id).append(i.state).append(i.saving() && i.shownPercent() < 0 ? "?" : "").append(',');
             }
@@ -121,6 +122,14 @@ public final class SaveQueueDialog implements CastSaving.Listener {
     private void rebuild(@Nullable CastSaving.Queue queue, long now) {
         rows.removeAllViews();
         shown.clear();
+        if (queue != null && !queue.trouble.isEmpty()) {
+            TextView trouble = new TextView(context);
+            trouble.setText(queue.trouble);
+            trouble.setTextIsSelectable(true);
+            trouble.setTextColor(MaterialColors.getColor(rows, R.attr.colorError));
+            trouble.setPadding(0, dp(8), 0, dp(8));
+            rows.addView(trouble);
+        }
         if (queue == null || (queue.jobs.isEmpty() && recent(queue, now).isEmpty())) {
             TextView empty = new TextView(context);
             empty.setText(R.string.cast_queue_empty);
