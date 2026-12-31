@@ -50,7 +50,7 @@ public class SavedVideosTest {
     public void whereTheyWent() throws Exception {
         assertEquals(Arrays.asList("/var/media/KitchenMedia/Wideo/", "smb://box/clips/"), new ArrayList<>(SavedVideos.folders(new ObjectMapper().readTree(
                 "{\"musicvideos\":[{\"file\":\"/var/media/KitchenMedia/Wideo/A - B.mkv\"},{\"file\":\"/var/media/KitchenMedia/Wideo/C - D.mkv\"},"
-                + "{\"file\":\"smb://box/clips/E - F.mkv\"},{\"label\":\"no file\"}]}")))));
+                + "{\"file\":\"smb://box/clips/E - F.mkv\"},{\"label\":\"no file\"}]}"))));
         assertEquals(Collections.singletonList("D:\\Clips\\"), new ArrayList<>(SavedVideos.folders(new ObjectMapper().readTree(
                 "{\"musicvideos\":[{\"file\":\"D:\\\\Clips\\\\A - B.mkv\"}]}"))));
         assertTrue(SavedVideos.folders(new ObjectMapper().readTree("{\"limits\":{\"total\":0}}")).isEmpty());
