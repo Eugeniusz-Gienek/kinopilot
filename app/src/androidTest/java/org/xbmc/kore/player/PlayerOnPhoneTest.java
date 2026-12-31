@@ -301,9 +301,10 @@ public class PlayerOnPhoneTest extends OnPhone {
         assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
         // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
         until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
-        SystemClock.sleep(1500);
+        // Before the picture: until that's saved, they may have gone again
+        until("its buttons are there at first", () -> it().findViewById(R.id.over_controls).isShown());
+        SystemClock.sleep(500);
         take("made again");
-        assertTrue("its buttons are there at first", onMain(() -> it().findViewById(R.id.over_controls).isShown()));
         // Also when it comes back from somewhere else and has been playing all the time
         until("they go", () -> !it().findViewById(R.id.over_controls).isShown());
         tap(size()[0] * 0.5f, size()[1] * 0.3f);
