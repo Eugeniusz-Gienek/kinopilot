@@ -310,6 +310,30 @@
             app:useSimpleSummaryProvider="true"
             app:singleLineTitle="false"/>
 
+        <!-- What isn't music at the beginning and the end of a video (see CutsSheet, CutFinder) -->
+        <SwitchPreferenceCompat
+            android:key="pref_cuts"
+            android:title="@string/cuts_setting"
+            android:summary="@string/cuts_setting_about"
+            android:defaultValue="true"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="pref_cuts_sponsorblock"
+            android:title="@string/cuts_setting_sponsorblock"
+            android:summary="@string/cuts_setting_sponsorblock_about"
+            android:defaultValue="false"
+            android:dependency="pref_cuts"
+            app:singleLineTitle="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="pref_cuts_search"
+            android:title="@string/cuts_setting_search"
+            android:summary="@string/cuts_setting_search_about"
+            android:defaultValue="true"
+            android:dependency="pref_cuts_sponsorblock"
+            app:singleLineTitle="false"/>
+
         <!-- Phones with a 4K screen run it at a lower size: 4K videos in full screen switch it over -->
         <SwitchPreferenceCompat
             android:key="pref_player_4k"

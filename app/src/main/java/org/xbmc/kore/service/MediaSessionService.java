@@ -85,6 +85,7 @@ public class MediaSessionService extends Service
     private RemoteVolumeProviderCompat remoteVolumePC;
 
     private CallStateListener callStateListener = null;
+    private org.xbmc.kore.player.KodiCuts cuts;
 
     private final MediaSessionCompat.Callback mediaSessionController = new MediaSessionCompat.Callback() {
         @Override
@@ -177,6 +178,7 @@ public class MediaSessionService extends Service
             mediaSession.setPlaybackToRemote(remoteVolumePC);
         }
         metadataBuilder = new MediaMetadataCompat.Builder();
+        cuts = new org.xbmc.kore.player.KodiCuts(this);
         org.xbmc.kore.phoneaudio.PhoneAudio.addListener(phoneAudioListener);
     }
 
@@ -243,8 +245,10 @@ public class MediaSessionService extends Service
     public void onDestroy() {
         // Gracefully stop
         isRunning = false;
+        stopHandler.removeCallbacksAndMessages(null);
         org.xbmc.kore.phoneaudio.PhoneAudio.removeListener(phoneAudioListener);
         mediaSession.release();
+        cuts.release();
         if (hostConnectionObserver != null) {
             unregisterObservers();
         }
@@ -278,9 +282,16 @@ public class MediaSessionService extends Service
     public void onPlayerPlay(PlayerType.GetActivePlayersReturnType getActivePlayerResult,
                              PlayerType.PropertyValue getPropertiesResult,
                              ListType.ItemsAll getItemResult) {
+        isBack();
         notifyPlaying(getActivePlayerResult, getPropertiesResult, getItemResult);
         if (callStateListener != null) {
             callStateListener.onPlay(getActivePlayerResult.playerid);
+        }
+        // Over what isn't music in it
+        if (getItemResult != null && PlayerType.GetActivePlayersReturnType.VIDEO.equals(getActivePlayerResult.type)) {
+            cuts.plays(HostManager.getInstance(this).getConnection(), getActivePlayerResult.playerid, getItemResult.file);
+        } else {
+            cuts.stops();
         }
         // A video that kept the audio offset from listening on the phone gets its own back
         if (getItemResult != null) {
@@ -293,7 +304,9 @@ public class MediaSessionService extends Service
     public void onPlayerPause(PlayerType.GetActivePlayersReturnType getActivePlayerResult,
                               PlayerType.PropertyValue getPropertiesResult,
                               ListType.ItemsAll getItemResult) {
+        isBack();
         notifyPlaying(getActivePlayerResult, getPropertiesResult, getItemResult);
+        cuts.paused();
         if (callStateListener != null) {
             callStateListener.onPause(getActivePlayerResult.playerid);
         }
@@ -301,8 +314,15 @@ public class MediaSessionService extends Service
 
     private final Handler stopHandler = new Handler(Looper.myLooper());
     @Override
+    public void onPlayerSeek() {
+        cuts.moved();
+    }
+
+    @Override
     public void onPlayerStop() {
+        isBack();
         notifyNothingPlaying();
+        cuts.stops();
 
         // Stop service if nothing starts in a couple of seconds
         stopHandler.postDelayed(() -> {
@@ -318,7 +338,20 @@ public class MediaSessionService extends Service
 
     @Override
     public void onPlayerConnectionError(int errorCode, String description) {
-        stop("Connection Error: " + description);
+        // Wi-Fi is away for a moment now and then, and what's playing plays on. So it gets a chance to come back
+        if (away) return;
+        away = true;
+        LogUtils.LOGD(TAG, "Connection Error: " + description);
+        stopHandler.postDelayed(stillAway, COMES_BACK_MS);
+    }
+
+    private static final long COMES_BACK_MS = 60_000;
+    private boolean away;
+    private final Runnable stillAway = () -> stop("Kodi is away");
+
+    private void isBack() {
+        away = false;
+        stopHandler.removeCallbacks(stillAway);
     }
 
     @Override

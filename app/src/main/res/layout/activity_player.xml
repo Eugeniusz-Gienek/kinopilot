@@ -244,6 +244,15 @@
                     android:visibility="gone"
                     app:icon="@drawable/ic_round_edit_24"/>
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/player_action_cuts"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/cuts_menu"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_round_content_cut_24"/>
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/player_action_full"
                     style="@style/Widget.Material3.Button.TextButton.Icon"
                     android:layout_width="match_parent"

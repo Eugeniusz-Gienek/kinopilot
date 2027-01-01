@@ -62,6 +62,7 @@ public class PlayerService extends MediaSessionService {
     private Renderers renderers;
     private ExoPlayer player;
     private MediaSession session;
+    private PhoneCuts cuts;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     /** The item playing and where it was, last time looked: saved when it changes or stops */
@@ -84,6 +85,10 @@ public class PlayerService extends MediaSessionService {
                 .build();
         player.addListener(listener);
         player.addAnalyticsListener(Now.INSTANCE);
+        cuts = new PhoneCuts(this, player, main, () -> {
+            note();
+            notedPosition = notedDuration;
+        });
 
         Intent open = new Intent(this, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent activity = PendingIntent.getActivity(this, 0, open,
@@ -112,6 +117,12 @@ public class PlayerService extends MediaSessionService {
         int is = running.player.getPlaybackState();
         boolean plays = running.player.getPlayWhenReady() && (is == androidx.media3.common.Player.STATE_READY || is == androidx.media3.common.Player.STATE_BUFFERING);
         return plays ? running.player : null;
+    }
+
+    /** Also when it's paused. Null: there's none */
+    @Nullable
+    static androidx.media3.common.Player player() {
+        return running == null || running.player.getCurrentMediaItem() == null ? null : running.player;
     }
 
     /** The player's own decoder for this kind of picture instead of the phone's, or the other way round: this video only */
@@ -176,6 +187,7 @@ public class PlayerService extends MediaSessionService {
         if (audio != null) audio.unregisterAudioDeviceCallback(outputs);
         note();
         save();
+        if (cuts != null) cuts.release();
         if (session != null) session.release();
         if (player != null) player.release();
         session = null;

@@ -33,8 +33,13 @@ final class PlayerSettings {
     /** The temperature stays on the screen when the buttons go */
     static final String HEAT_PINNED = "pref_player_heat_pinned";
 
+    /** What isn't music at the beginning and the end is left out, if somebody has marked it */
+    static final String CUTS = "pref_cuts";
+    /** And SponsorBlock is asked for it. Whether YouTube may be, too, to find out which video it is */
+    static final String SPONSORBLOCK = "pref_cuts_sponsorblock", CUTS_SEARCH = "pref_cuts_search";
+
     static boolean on(Context context, String what) {
-        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(what, !what.equals(HEAT_PINNED));
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(what, !what.equals(HEAT_PINNED) && !what.equals(SPONSORBLOCK));
     }
 
     static void set(Context context, String what, boolean on) {

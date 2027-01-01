@@ -304,10 +304,11 @@ public class PlayerOnPhoneTest extends OnPhone {
         shell("wm size " + Math.min(size[0], size[1]) * 2 + "x" + Math.max(size[0], size[1]) * 2);
         shell("wm density " + density * 2);
         until("made of more pixels", () -> it().getResources().getConfiguration().densityDpi == density * 2 && view().getWidth() >= size[0] * 2 * 0.9f);
+        // At once: soon it's made again, see below
+        assertTrue("it plays on", onMain(() -> it().player() != before || before.isPlaying()));
         SystemClock.sleep(600);
         onMain(() -> { controls().show(true); return null; });
         take("with more pixels");
-        assertTrue("it plays on", onMain(() -> it().player() == before && before.isPlaying()));
         // This wasn't the screen's own 4K, so the player takes it for a change of the phone's settings, and starts over
         until("made again", () -> it().player() != null && it().player() != before && it().player().isPlaying());
         // Before the picture: until that's saved, they may have gone again

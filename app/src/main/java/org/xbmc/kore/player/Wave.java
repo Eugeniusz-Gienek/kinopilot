@@ -143,6 +143,46 @@ final class Wave {
         return all;
     }
 
+    /** That much quieter than the music is no music any more. A spot has to be in such company to count */
+    private static final double QUIET = Math.pow(10, -2.3);
+    private static final long COMPANY_MS = 5000;
+
+    /**
+     * Where the music seems to begin and to end, in ms: what's nearly silent before and after it isn't a part of it. It can't
+     * tell music from talking. Null as long as it isn't known.
+     */
+    @Nullable
+    synchronized long[] music(long lengthMs) {
+        if (state != State.DONE || lengthMs <= 0) return null;
+        double[] all = new double[SPOTS], known = new double[SPOTS];
+        int count = 0;
+        for (int n = 0; n < SPOTS; n++) {
+            all[n] = heard[n] == 0 ? -1 : power[n] / heard[n];
+            if (all[n] >= 0) known[count++] = all[n];
+        }
+        if (count < SPOTS / 2) return null;
+        Arrays.sort(known, 0, count);
+        double least = known[Math.round((count - 1) * 0.7f)] * QUIET;
+        if (least <= 0) return null;
+        int company = (int) Math.max(2, Math.min(SPOTS / 10, COMPANY_MS * SPOTS / lengthMs)), first = -1, last = -1;
+        for (int n = 0; n < SPOTS; n++) {
+            if (all[n] < least) continue;
+            if (first < 0 && loud(all, n, n + company, least)) first = n;
+            if (loud(all, n + 1 - company, n + 1, least)) last = n;
+        }
+        if (first < 0 || last < first) return null;
+        return new long[]{lengthMs * first / SPOTS, lengthMs * (last + 1) / SPOTS};
+    }
+
+    /** Most of them are */
+    private static boolean loud(double[] all, int from, int to, double least) {
+        from = Math.max(0, from);
+        to = Math.min(SPOTS, to);
+        int is = 0;
+        for (int n = from; n < to; n++) if (all[n] >= least || all[n] < 0) is++;
+        return is >= (to - from) * 0.75f;
+    }
+
     // ---- For the next time
 
     synchronized byte[] save() {

@@ -49,6 +49,9 @@ ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v libx264 -preset 
 ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 25 \
     -c:a dca -strict -2 -ar 48000 -ac 2 -b:a 768k -shortest "$1/videos/Band - DTS.mkv"
 ffmpeg -v error -y -f lavfi -i "$odd" -f lavfi -i "$sound" -c:v mpeg2video -b:v 4M -g 12 -c:a ac3 -ar 48000 -b:a 192k -shortest "$1/videos/Band - Old.mkv"
+# Music from 0:12 to 0:42, and silence around it
+ffmpeg -v error -y -f lavfi -i "testsrc2=size=640x360:rate=25:duration=60" -f lavfi -i "sine=frequency=330:beep_factor=3:duration=60,volume='if(between(t,12,42),0.8,0.0005)':eval=frame" \
+    -c:v libx264 -preset ultrafast -profile:v baseline -pix_fmt yuv420p -g 25 -c:a aac -b:a 96k -shortest "$1/videos/Band - Talk.mkv"
 # A film: 40 minutes, the first and the third ten are quiet
 ffmpeg -v error -y -f lavfi -i "testsrc2=size=192x108:rate=5:duration=2400" -f lavfi -i "sine=frequency=330:duration=2400,volume='if(lt(mod(t,1200),600),0.1,1)':eval=frame" \
     -c:v libx264 -preset ultrafast -profile:v baseline -pix_fmt yuv420p -g 25 -c:a aac -b:a 64k -shortest "$1/videos/Band - Film.mkv"

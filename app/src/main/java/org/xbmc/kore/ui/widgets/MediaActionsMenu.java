@@ -57,6 +57,7 @@ public final class MediaActionsMenu {
     private static final int ID_LIBRARY_EDIT = 1006;
     private static final int ID_ADD_TO_PLAYLIST = 1007;
     private static final int ID_TO_PHONE = 1008;
+    private static final int ID_CUTS = 1009;
 
     private static final String FILE = "Player.Filenameandpath";
     private static final String TITLE = "Player.Title";
@@ -115,7 +116,10 @@ public final class MediaActionsMenu {
             menu.add(Menu.NONE, ID_TO_PHONE, 0, R.string.player_continue_on_phone);
             menu.add(Menu.NONE, ID_LIBRARY_EDIT, 4, R.string.menu_library_edit);
             // Any video that can still be played from its path later, so not one that's being cast
-            if (isVideo && PlaylistFiles.canKeep(labels.get(FILE))) menu.add(Menu.NONE, ID_ADD_TO_PLAYLIST, 4, R.string.menu_add_to_playlist);
+            if (isVideo && PlaylistFiles.canKeep(labels.get(FILE))) {
+                menu.add(Menu.NONE, ID_CUTS, 4, R.string.cuts_menu);
+                menu.add(Menu.NONE, ID_ADD_TO_PLAYLIST, 4, R.string.menu_add_to_playlist);
+            }
         }
         if (isVideo) {
             menu.add(Menu.NONE, ID_REPEAT, 5, R.string.repeat);
@@ -127,6 +131,10 @@ public final class MediaActionsMenu {
             if (id == ID_TO_PHONE) {
                 Activity activity = findActivity(context);
                 if (activity != null) org.xbmc.kore.player.Handoff.toPhone(activity);
+            } else if (id == ID_CUTS) {
+                String artist = labels.get(VIDEO_ARTIST), title = labels.get(TITLE);
+                org.xbmc.kore.player.CutsSheet.show(context, HostManager.getInstance(context).getHostInfo().getId(), labels.get(FILE),
+                                                    TextUtils.isEmpty(artist) ? title : artist + " - " + title, true);
             } else if (id == ID_QUEUE) {
                 openQueue(context);
             } else if (id == ID_FILE_DETAILS) {

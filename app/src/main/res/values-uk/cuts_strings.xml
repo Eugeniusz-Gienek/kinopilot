@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- What isn't music at the beginning and the end of a video -->
+    <string name="cuts_title">Де музика починається і закінчується</string>
+    <string name="cuts_menu">Початок і кінець…</string>
+    <string name="cuts_all_of_it">Відтворюється повністю</string>
+    <string name="cuts_waiting">Увімкніть це відео, і тут можна буде це налаштувати.</string>
+    <string name="cuts_how">Перетягніть обидві ручки туди, де музика починається і закінчується. Те, що поза ними, не відтворюється.</string>
+    <string name="cuts_by_you">Це налаштували ви.</string>
+    <string name="cuts_whole_by_you">Ви вибрали відтворювати повністю.</string>
+    <string name="cuts_by_others">Це позначили люди на SponsorBlock.</string>
+    <string name="cuts_are_off">Пропускання вимкнено в налаштуваннях.</string>
+    <string name="cuts_switch_on">Увімкнути</string>
+    <string name="cuts_begins">Початок музики</string>
+    <string name="cuts_ends">Кінець музики</string>
+    <string name="cuts_listen_begins">Послухати звідти</string>
+    <string name="cuts_listen_ends">Послухати кінець</string>
+    <string name="cuts_earlier">На пів секунди раніше</string>
+    <string name="cuts_later">На пів секунди пізніше</string>
+    <string name="cuts_here">Тут</string>
+    <string name="cuts_in_between">Пропускати також %1$s посередині</string>
+    <string name="cuts_by_sound">За звуком</string>
+    <string name="cuts_by_sponsorblock">SponsorBlock</string>
+    <string name="cuts_whole">Відтворювати повністю</string>
+    <string name="cuts_save">Зберегти</string>
+    <string name="cuts_saved">Збережено. Саме відео не змінюється.</string>
+    <string name="cuts_listening">Для цього треба прослухати все відео. Це триватиме якусь мить.</string>
+    <string name="cuts_suggested">Музика, схоже, між цими двома місцями. Послухайте обидва і збережіть, якщо все правильно.</string>
+    <string name="cuts_no_wave">Для цього відео немає звукової хвилі, тож сказати це неможливо. Але це чути: увімкніть його й натисніть Тут.</string>
+    <string name="cuts_no_silence">На початку та в кінці не тихо.</string>
+    <string name="cuts_asking">Питаю SponsorBlock…</string>
+    <string name="cuts_nobody">На SponsorBlock це відео ще ніхто не позначив. Ви можете налаштувати це тут.</string>
+    <string name="cuts_another_video">Інше відео?</string>
+    <string name="cuts_which_one">Незрозуміло, яке це відео на YouTube.</string>
+    <string name="cuts_enter_link">Ввести посилання</string>
+    <string name="cuts_no_answer">SponsorBlock не відповідає. Чи є на телефоні інтернет?</string>
+    <string name="cuts_link_title">Яке це відео на YouTube?</string>
+    <string name="cuts_link_about">Вставте сюди посилання. «Знайти» шукає відео на YouTube: там воно під Поділитися, Копіювати посилання.</string>
+    <string name="cuts_link_use">Використати</string>
+    <string name="cuts_link_look">Знайти</string>
+    <string name="cuts_link_wrong">Це не посилання на відео на YouTube</string>
+    <string name="cuts_no_browser">Тут немає програми, яка відкриває сторінки. Скопіюйте посилання на іншому пристрої.</string>
+    <string name="cuts_setting">Пропускати у відео те, що не є музикою</string>
+    <string name="cuts_setting_about">Перед початком музики й після її кінця, як налаштовано для відео в його меню під «Початок і кінець». У вбудованому програвачі, а на Kodi — поки ця програма з ним з’єднана. Kodi і відео не змінюються</string>
+    <string name="cuts_setting_sponsorblock">Питати SponsorBlock про музичні відео</string>
+    <string name="cuts_setting_sponsorblock_about">Його волонтери позначають те, що не є музикою. Надсилаються лише перші символи зашифрованого номера відео, тож SponsorBlock не дізнається, яке це відео. Дані: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
+    <string name="cuts_setting_search">З’ясовувати, яке це відео</string>
+    <string name="cuts_setting_search_about">Якщо Kodi не знає посилання: за гуртом, піснею й тривалістю на YouTube, який тоді бачить цей пошук</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- What isn't music at the beginning and the end of a video -->
+    <string name="cuts_title">Wo die Musik anfängt und aufhört</string>
+    <string name="cuts_menu">Anfang und Ende…</string>
+    <string name="cuts_all_of_it">Wird ganz abgespielt</string>
+    <string name="cuts_waiting">Spiel dieses Video ab, dann kannst du es hier einstellen.</string>
+    <string name="cuts_how">Zieh die beiden Griffe dorthin, wo die Musik anfängt und aufhört. Was außerhalb liegt, wird nicht abgespielt.</string>
+    <string name="cuts_by_you">Das hast du eingestellt.</string>
+    <string name="cuts_whole_by_you">Du hast gewählt, es ganz abzuspielen.</string>
+    <string name="cuts_by_others">Das haben Leute auf SponsorBlock markiert.</string>
+    <string name="cuts_are_off">Das Überspringen ist in den Einstellungen ausgeschaltet.</string>
+    <string name="cuts_switch_on">Einschalten</string>
+    <string name="cuts_begins">Musik beginnt</string>
+    <string name="cuts_ends">Musik endet</string>
+    <string name="cuts_listen_begins">Von dort anhören</string>
+    <string name="cuts_listen_ends">Das Ende anhören</string>
+    <string name="cuts_earlier">Eine halbe Sekunde früher</string>
+    <string name="cuts_later">Eine halbe Sekunde später</string>
+    <string name="cuts_here">Hier</string>
+    <string name="cuts_in_between">Auch %1$s in der Mitte überspringen</string>
+    <string name="cuts_by_sound">Nach dem Ton</string>
+    <string name="cuts_by_sponsorblock">SponsorBlock</string>
+    <string name="cuts_whole">Ganz abspielen</string>
+    <string name="cuts_save">Speichern</string>
+    <string name="cuts_saved">Gespeichert. Das Video selbst bleibt, wie es ist.</string>
+    <string name="cuts_listening">Dafür wird das ganze Video angehört. Das dauert einen Moment.</string>
+    <string name="cuts_suggested">Die Musik scheint zwischen diesen beiden Stellen zu sein. Hör dir beide an, und speichere es, wenn es stimmt.</string>
+    <string name="cuts_no_wave">Von diesem Video gibt es keine Tonkurve, also lässt sich das nicht sagen. Aber du hörst es: Spiel es ab, und tippe auf Hier.</string>
+    <string name="cuts_no_silence">Am Anfang und am Ende ist es nicht leise.</string>
+    <string name="cuts_asking">SponsorBlock wird gefragt…</string>
+    <string name="cuts_nobody">Auf SponsorBlock hat dieses Video noch niemand markiert. Du kannst es hier selbst einstellen.</string>
+    <string name="cuts_another_video">Ein anderes Video?</string>
+    <string name="cuts_which_one">Es ist nicht klar, welches Video auf YouTube das ist.</string>
+    <string name="cuts_enter_link">Link eingeben</string>
+    <string name="cuts_no_answer">SponsorBlock antwortet nicht. Ist das Handy online?</string>
+    <string name="cuts_link_title">Welches Video ist es auf YouTube?</string>
+    <string name="cuts_link_about">Füge hier seinen Link ein. „Suchen“ sucht es auf YouTube: Dort steht er unter Teilen, Link kopieren.</string>
+    <string name="cuts_link_use">Verwenden</string>
+    <string name="cuts_link_look">Suchen</string>
+    <string name="cuts_link_wrong">Das ist kein Link zu einem Video auf YouTube</string>
+    <string name="cuts_no_browser">Hier gibt es keine App, die Webseiten öffnet. Kopiere den Link auf einem anderen Gerät.</string>
+    <string name="cuts_setting">In Videos überspringen, was keine Musik ist</string>
+    <string name="cuts_setting_about">Vor dem Anfang der Musik und nach ihrem Ende, wie es für ein Video unter „Anfang und Ende“ in seinem Menü eingestellt ist. Im eingebauten Player, und auf Kodi, solange diese App mit ihm verbunden ist. Kodi und die Videos bleiben, wie sie sind</string>
+    <string name="cuts_setting_sponsorblock">SponsorBlock nach Musikvideos fragen</string>
+    <string name="cuts_setting_sponsorblock_about">Seine Freiwilligen markieren, was keine Musik ist. Gesendet werden nur die ersten Zeichen einer verschlüsselten Videonummer, also erfährt SponsorBlock nicht, welches Video es ist. Daten: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
+    <string name="cuts_setting_search">Herausfinden, welches Video es ist</string>
+    <string name="cuts_setting_search_about">Wenn Kodi den Link nicht kennt: nach Band, Lied und Länge auf YouTube, das diese Suche dann sieht</string>
+</resources>

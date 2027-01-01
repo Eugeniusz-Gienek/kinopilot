@@ -120,7 +120,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     private View problem, queueButton, toKodi;
     private TextView title, subtitle, problemText;
     private View root, column, frame, details, detailsInner, topTitles, queueTitle;
-    private View actionPicture, actionEdit, appBar;
+    private View actionPicture, actionEdit, actionCuts, appBar;
     private androidx.drawerlayout.widget.DrawerLayout drawer;
     private android.widget.FrameLayout fileDetails;
     /** The file whose details (as Kodi knows them) are shown below */
@@ -243,6 +243,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
                 this, item.file, null, item.art, item.title, media(item), () -> { })));
         actionEdit = findViewById(R.id.player_action_edit);
         actionEdit.setOnClickListener(v -> withItem(item -> LibraryEditor.editFile(this, item.file, media(item))));
+        actionCuts = findViewById(R.id.player_action_cuts);
+        actionCuts.setOnClickListener(v -> showCuts());
         findViewById(R.id.player_action_full).setOnClickListener(v -> setPinned(true));
         findViewById(R.id.player_action_elsewhere).setOnClickListener(v -> openElsewhere());
         if (savedInstanceState != null) {
@@ -665,6 +667,17 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
 
     void openElsewhere() {
         withItem(item -> PhonePlayer.openElsewhere(this, item));
+    }
+
+    /** A video whose beginning and end can be set: one that's there as a file */
+    boolean hasCuts() {
+        PlayItem item = controller == null ? null : PlayItem.of(controller.getCurrentMediaItem());
+        return item != null && item.video && !KodiStream.isWeb(item.file) && PlayItem.hostOf(controller.getCurrentMediaItem()) >= 0;
+    }
+
+    void showCuts() {
+        int host = controller == null ? -1 : PlayItem.hostOf(controller.getCurrentMediaItem());
+        withItem(item -> CutsSheet.show(this, host, item.file, item.subtitle == null || item.subtitle.isEmpty() ? item.title : item.subtitle.split(" · ")[0] + " - " + item.title, false));
     }
 
     private void withItem(ItemAction action) {
@@ -1099,6 +1112,9 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         } else Waves.leave();
         controls.wave(item != null && item.video ? wave : null);
         if (musicBar != null) musicBar.wave(item == null || item.video ? null : wave);
+        Cuts cuts = item == null || length <= 0 || !PlayerSettings.on(this, PlayerSettings.CUTS) ? Cuts.NONE : CutStore.of(this, item.file).cuts(length);
+        controls.cuts(cuts, length);
+        if (musicBar != null) musicBar.cuts(cuts, length);
     }
 
     /** A few times a second while it's visible */
@@ -1299,6 +1315,7 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         actionFavourite.setVisibility(onKodi);
         actionPicture.setVisibility(onKodi);
         actionEdit.setVisibility(onKodi);
+        actionCuts.setVisibility(hasCuts() ? View.VISIBLE : View.GONE);
         showTarget();
     }
 

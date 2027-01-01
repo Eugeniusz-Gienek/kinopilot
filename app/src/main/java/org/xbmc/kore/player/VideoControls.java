@@ -80,6 +80,8 @@ final class VideoControls {
     private WaveBar bar;
     /** What it shows (null: a line) */
     @Nullable private Wave wave;
+    private Cuts cuts = Cuts.NONE;
+    private long cutLength = 1;
     private Context dark;
     private int density;
 
@@ -128,6 +130,7 @@ final class VideoControls {
         bubble = holder.findViewById(R.id.over_bubble);
         bar = holder.findViewById(R.id.over_bar);
         bar.wave(wave);
+        bar.cuts(cuts, cutLength);
         fill = holder.findViewById(R.id.over_fill);
         dragging = false;
 
@@ -258,6 +261,12 @@ final class VideoControls {
     void wave(@Nullable Wave wave) {
         this.wave = wave;
         bar.wave(wave);
+    }
+
+    void cuts(Cuts cuts, long lengthMs) {
+        this.cuts = cuts;
+        cutLength = lengthMs;
+        bar.cuts(cuts, lengthMs);
     }
 
     void buttons(boolean pip, boolean kodi, boolean queue) {

@@ -1,0 +1,277 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.xbmc.kore.player;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.preference.PreferenceManager;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.xbmc.kore.OnPhone;
+import org.xbmc.kore.R;
+import org.xbmc.kore.host.HostManager;
+import org.xbmc.kore.ui.sections.remote.RemoteActivity;
+import org.xbmc.kore.ui.sections.settings.SettingsActivity;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+
+/** What isn't music is left out, on the phone and on something that answers like Kodi (.github/player/kodi.py) */
+@RunWith(AndroidJUnit4.class)
+public class CutsOnPhoneTest extends OnPhone {
+    /** A minute: it's silent until 0:12, and from 0:42 on */
+    private static final String TALK = "/videos/Band - Talk.mkv", WIDE = "/videos/Band - Wide.mp4", ID = "dQw4w9WgXcQ";
+    private static final long LENGTH = 60_000;
+    private SharedPreferences prefs;
+
+    @Before
+    public void connected() throws Exception {
+        connect();
+        prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        forget();
+        SponsorBlock.site = "http://10.0.2.2:8080";
+        YouTube.search = "http://10.0.2.2:8080/youtubei/v1/search";
+    }
+
+    @After
+    public void asItWas() throws Exception {
+        tellKodi("Test.Tv", "{\"files\":[],\"lengths\":[]}");
+        forget();
+        closeAll();
+    }
+
+    private void forget() throws Exception {
+        prefs.edit().remove(PlayerSettings.CUTS).remove(PlayerSettings.SPONSORBLOCK).remove(PlayerSettings.CUTS_SEARCH).commit();
+        onMain(() -> {
+            CutStore.keepFound(app, TALK, LENGTH, null, Cuts.NONE, 0);
+            CutStore.keepOwn(app, TALK, LENGTH, null);
+            return null;
+        });
+    }
+
+    /** Suggested by its sound, saved, and then it's played like that */
+    @Test
+    public void byItsSound() throws Exception {
+        play(TALK, WIDE);
+        until("it plays", () -> it().player() != null && it().player().isPlaying() && it().player().getDuration() > 50_000);
+        assertEquals("nobody has set anything", -1, onMain(() -> CutStore.of(app, TALK).cuts(LENGTH).in(5000)).intValue());
+        onMain(() -> {
+            CutsSheet.show(it(), HostManager.getInstance(app).getHostInfo().getId(), TALK, "Band - Talk", false);
+            return null;
+        });
+        until("the sheet", () -> sheet() != null);
+        until("suggested", () -> text(R.id.cuts_says).equals(app.getString(R.string.cuts_suggested)));
+        take("beginning and end, suggested");
+        press(R.id.cuts_ends_less);
+        press(R.id.cuts_ends_more);
+        press(R.id.cuts_save);
+        until("no sheet", () -> sheet() == null);
+        Cuts c = onMain(() -> CutStore.of(app, TALK).own);
+        assertNotNull(c);
+        assertEquals(String.valueOf(c), 11_700, c.begins(), 500);
+        assertEquals(String.valueOf(c), 42_300, c.ends(LENGTH), 500);
+
+        onMain(() -> { it().player().seekTo(0); return null; });
+        until("the music", () -> at() >= c.begins() && at() < c.begins() + 5000);
+        // Into what's cut by hand: it stays there
+        onMain(() -> { it().player().seekTo(5000); return null; });
+        SystemClock.sleep(1500);
+        assertTrue("" + onMain(this::at), onMain(() -> at() < 9000));
+        onMain(() -> { it().controls.show(true); return null; });
+        take("what isn't played");
+        onMain(() -> { it().player().seekTo(40_000); return null; });
+        until("the next one", () -> it().player().getCurrentMediaItemIndex() == 1);
+
+        // All of it after all
+        onMain(() -> {
+            CutStore.keepOwn(app, TALK, LENGTH, Cuts.NONE);
+            it().player().seekTo(0, 0);
+            return null;
+        });
+        SystemClock.sleep(1500);
+        assertTrue("" + onMain(this::at), onMain(() -> at() < 8000));
+    }
+
+    /** SponsorBlock knows it: first YouTube is asked which one it is, and then only for the beginning of a hash */
+    @Test
+    public void bySponsorBlock() throws Exception {
+        tellKodi("Test.Web", "{\"marks\":{\"" + ID + "\":[[0,13],[41,60]]},\"videos\":[{\"id\":\"BBBBBBBBBBB\",\"title\":\"Band - Talk (live)\",\"length\":\"1:00\",\"by\":\"Band\"},"
+                             + "{\"id\":\"" + ID + "\",\"title\":\"BAND - Talk (Official Video)\",\"length\":\"1:00\",\"by\":\"A Label\"}]}");
+        play(TALK);
+        until("it plays", () -> it().player() != null && it().player().isPlaying());
+        SystemClock.sleep(1500);
+        assertEquals("not without being asked to", 0, tv().path("web").size());
+        onMain(() -> { it().finish(); return null; });
+        until("gone", () -> it() == null);
+
+        prefs.edit().putBoolean(PlayerSettings.SPONSORBLOCK, true).commit();
+        play(TALK, WIDE);
+        until("the music", () -> at() >= 13_000);
+        JsonNode asked = tv().path("web");
+        assertEquals(String.valueOf(asked), 2, asked.size());
+        assertEquals("YouTube: Band Talk", asked.path(0).asText());
+        assertTrue(asked.path(1).asText().contains("/" + SponsorBlock.hash(ID).substring(0, 4) + "?"));
+        assertFalse(asked.path(1).asText().contains(ID));
+        onMain(() -> { it().player().seekTo(39_000); return null; });
+        until("the next one", () -> it().player().getCurrentMediaItemIndex() == 1);
+        // And it isn't asked again
+        onMain(() -> { it().player().seekTo(0, 0); return null; });
+        until("the music again", () -> it().player().getCurrentMediaItemIndex() == 0 && at() >= 13_000);
+        assertEquals(2, tv().path("web").size());
+    }
+
+    /** Kodi does it with what any Kodi can do */
+    @Test
+    public void onKodi() throws Exception {
+        onMain(() -> {
+            CutStore.keepOwn(app, TALK, LENGTH, Cuts.of(0, 12_000, 42_000, LENGTH));
+            return null;
+        });
+        tellKodi("Test.Tv", "{\"files\":[\"" + TALK + "\",\"" + WIDE + "\"],\"lengths\":[60,90]}");
+        open(RemoteActivity.class);
+        untilTv("to the music", t -> t.path("did").toString().contains("seek 12.0") && t.path("at").asDouble() >= 12);
+        tellKodi("Test.Tv", "{\"at\":36}");
+        untilTv("the next one", t -> t.path("now").asInt() == 1);
+        assertEquals("next", tv().path("did").path(1).asText());
+        double left = tv().path("left").path(TALK).asDouble();
+        assertTrue("" + left, left == 0 || left >= 42 && left < 43.5);
+        untilTv("it counts as played", t -> t.path("did").toString().contains("played 3") && t.path("left").path(TALK).asDouble() == 0);
+
+        // Only this one: it stops there
+        tellKodi("Test.Tv", "{\"files\":[\"" + TALK + "\"],\"lengths\":[60]}");
+        untilTv("to the music again", t -> t.path("at").asDouble() >= 12);
+        tellKodi("Test.Tv", "{\"at\":38}");
+        untilTv("it stops", t -> t.path("did").toString().contains("stop"));
+
+        // Set while Kodi plays it
+        tellKodi("Test.Tv", "{\"files\":[\"" + TALK + "\",\"" + WIDE + "\"],\"lengths\":[60,90]}");
+        onMain(() -> {
+            CutsSheet.show(resumed(), HostManager.getInstance(app).getHostInfo().getId(), TALK, "Band - Talk", true);
+            return null;
+        });
+        until("the sheet", () -> sheet() != null && text(R.id.cuts_says).equals(app.getString(R.string.cuts_by_you)));
+        SystemClock.sleep(3000);
+        take("beginning and end on Kodi");
+        assertFalse("nothing is jumped over now", tv().path("did").toString().contains("seek"));
+        press(R.id.cuts_ends_play);
+        untilTv("its end", t -> t.path("did").toString().contains("seek 37.0"));
+        press(R.id.cuts_by_sponsorblock);
+        until("which one", () -> text(R.id.cuts_says).equals(app.getString(R.string.cuts_which_one)));
+        take("which video is it");
+        press(R.id.cuts_does);
+        node(app.getString(R.string.cuts_link_title));
+        take("enter its link");
+        tap(app.getString(android.R.string.cancel));
+        press(R.id.cuts_whole);
+        until("no sheet", () -> sheet() == null);
+        assertTrue(onMain(() -> CutStore.of(app, TALK).own.isEmpty()));
+    }
+
+    @Test
+    public void inTheSettings() throws Exception {
+        open(SettingsActivity.class);
+        androidx.recyclerview.widget.RecyclerView list = onMain(() -> resumed().findViewById(androidx.preference.R.id.recycler_view));
+        onMain(() -> {
+            androidx.preference.PreferenceFragmentCompat f = null;
+            for (androidx.fragment.app.Fragment x : ((FragmentActivity) resumed()).getSupportFragmentManager().getFragments())
+                if (x instanceof androidx.preference.PreferenceFragmentCompat) f = (androidx.preference.PreferenceFragmentCompat) x;
+            f.scrollToPreference("pref_cuts_search");
+            return null;
+        });
+        SystemClock.sleep(1000);
+        assertNotNull(list);
+        take("skipping in the settings");
+    }
+
+    // ---- Helpers
+
+    private interface Tv {
+        boolean is(JsonNode tv);
+    }
+
+    private static JsonNode tv() throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
+        c.setDoOutput(true);
+        c.getOutputStream().write("{\"id\":1,\"method\":\"Test.Tv\",\"params\":{}}".getBytes(StandardCharsets.UTF_8));
+        return new ObjectMapper().readTree(c.getInputStream()).path("result");
+    }
+
+    private void untilTv(String what, Tv is) throws Exception {
+        long end = SystemClock.uptimeMillis() + LONG_MS;
+        while (!is.is(tv())) {
+            if (SystemClock.uptimeMillis() > end) {
+                take("NOT " + what);
+                throw new AssertionError("Not: " + what + ", but " + tv());
+            }
+            SystemClock.sleep(150);
+        }
+    }
+
+    private void play(String... files) {
+        ArrayList<Bundle> list = new ArrayList<>();
+        for (String f : files) list.add(new PlayItem(f, f.replaceAll(".* - |\\.[^.]*$", ""), true).subtitle("Band").toBundle());
+        app.startActivity(new Intent(app, PlayerActivity.class).putParcelableArrayListExtra(PlayerActivity.EXTRA_ITEMS, list)
+                                  .putExtra(PlayerActivity.EXTRA_START, 0).putExtra(PlayerActivity.EXTRA_POSITION, 0L)
+                                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        until("the player's screen", () -> it() != null);
+    }
+
+    private PlayerActivity it() {
+        Activity a = resumed();
+        return a instanceof PlayerActivity ? (PlayerActivity) a : null;
+    }
+
+    private long at() {
+        return it().player().getCurrentPosition();
+    }
+
+    private View sheet() {
+        for (androidx.fragment.app.Fragment f : ((FragmentActivity) resumed()).getSupportFragmentManager().getFragments())
+            if (f instanceof CutsSheet && ((DialogFragment) f).getView() != null) return f.getView();
+        return null;
+    }
+
+    private String text(int id) {
+        return ((TextView) sheet().findViewById(id)).getText().toString();
+    }
+
+    private void press(int id) throws Exception {
+        SystemClock.sleep(200);
+        assertTrue(onMain(() -> sheet().findViewById(id).performClick()));
+    }
+}

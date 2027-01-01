@@ -14,6 +14,7 @@
 """Answers like Kodi's web server, as far as Kinopilot's tests on a phone ask it: files under /vfs/ and a few JSON-RPC
 calls. Its library has the one music video in /clips/, until it's told to update the library from another folder. What
 it was asked is under /asked"""
+import hashlib
 import json
 import os
 import re
@@ -234,8 +235,115 @@ def open_it(p):
     return "OK"
 
 
+# A player with a clock: what it plays, one after the other, and what was done to it. And what SponsorBlock and YouTube know
+tv = {"files": [], "lengths": [], "now": 0, "from": 0.0, "since": 0.0, "speed": 1, "did": [], "left": {}}
+web = {"marks": {}, "videos": [], "asked": []}
+
+
+def tv_at():
+    """Where it is, and on to the next one when that's over"""
+    while tv["files"]:
+        at = tv["from"] + (time.time() - tv["since"]) * tv["speed"]
+        if at < tv["lengths"][tv["now"]]:
+            return at
+        tv_next("end")
+    return 0
+
+
+def tv_next(why):
+    tv.update({"from": 0.0, "since": time.time(), "now": tv["now"] + 1})
+    tv["did"].append(why)
+    if tv["now"] >= len(tv["files"]):
+        tv["files"] = []
+
+
+def try_tv(p):
+    if "files" in p:
+        tv.update({"files": p["files"], "lengths": p["lengths"], "now": 0, "from": 0.0, "since": time.time(), "speed": 1, "did": [], "left": {}})
+    if "at" in p:
+        tv.update({"from": p["at"], "since": time.time()})
+    at = tv_at()
+    return dict(tv, at=at, web=web["asked"])
+
+
+def try_web(p):
+    web.update({"marks": p.get("marks", {}), "videos": p.get("videos", []), "asked": []})
+    return "OK"
+
+
+def seek(p):
+    t = p["value"]["time"]
+    to = t["hours"] * 3600 + t["minutes"] * 60 + t["seconds"] + t["milliseconds"] / 1000
+    tv_at()
+    tv["did"].append("seek %.1f" % to)
+    tv.update({"from": to, "since": time.time()})
+    return {}
+
+
+def go_to(p):
+    at = tv_at()
+    if len(tv["files"]) > 1:
+        tv["left"][tv["files"][tv["now"]]] = at
+        tv_next(p["to"])
+    return "OK"
+
+
+def stop(p):
+    if tv["files"]:
+        tv["left"][tv["files"][tv["now"]]] = tv_at()
+    tv["did"].append("stop")
+    tv["files"] = []
+    return "OK"
+
+
+def play_pause(p):
+    tv.update({"from": tv_at(), "since": time.time(), "speed": 1 if p.get("play", True) and not tv["speed"] else 0})
+    return {"speed": tv["speed"]}
+
+
+def file_details(p):
+    """Where it was left, as Kodi writes it down"""
+    return {"filedetails": dict(item(p["file"]), playcount=2, resume={"position": tv["left"].get(p["file"], 0), "total": 60})}
+
+
+def put_right(p):
+    tv["left"][p["file"]] = p["resume"]["position"]
+    tv["did"].append("played %d" % p["playcount"])
+    return "OK"
+
+
+def what_plays(p):
+    if tv_at() or tv["files"]:
+        name = os.path.basename(tv["files"][tv["now"]])
+        return {"item": {"file": tv["files"][tv["now"]], "label": name, "title": name.rsplit(" - ", 1)[-1].rsplit(".", 1)[0], "type": "unknown", "artist": ["Band"],
+                         "displayartist": "Band", "album": "", "art": {}, "description": ""}}
+    return {"item": dict(item("/clips/Singer - Known.mkv"), displayartist="Singer", album="", art={}, description="")}
+
+
+def marked(path):
+    """SponsorBlock: all videos whose hash begins like that"""
+    web["asked"].append(path)
+    begins = path.split("?")[0].rsplit("/", 1)[-1]
+    return [{"videoID": v, "segments": [{"segment": s, "category": "music_offtopic", "actionType": "skip", "videoDuration": 0} for s in all_of_it]}
+            for v, all_of_it in web["marks"].items() if hashlib.sha256(v.encode()).hexdigest().startswith(begins)]
+
+
+def looked_up(question):
+    web["asked"].append("YouTube: " + question["query"])
+    return {"contents": [{"videoRenderer": {"videoId": v["id"], "title": {"runs": [{"text": v["title"]}]}, "lengthText": {"simpleText": v["length"]},
+                                            "ownerText": {"runs": [{"text": v["by"]}]}}} for v in web["videos"]]}
+
+
 def properties(p):
-    now = int(time.time() - playing[0]) + 5
+    if tv["files"]:
+        at, total = tv_at(), tv["lengths"][min(tv["now"], len(tv["lengths"]) - 1)]
+        clock = lambda t: {"hours": int(t // 3600), "minutes": int(t // 60 % 60), "seconds": int(t % 60), "milliseconds": int(t % 1 * 1000)}
+        return dict(properties_of_old(p), speed=tv["speed"], percentage=100 * at / total, position=tv["now"], time=clock(at), totaltime=clock(total))
+    return properties_of_old(p)
+
+
+def properties_of_old(p):
+    now = int(time.time() - (playing[0] if playing else time.time())) + 5
     at = lambda t: {"hours": t // 3600, "minutes": t // 60 % 60, "seconds": t % 60, "milliseconds": 0}
     return {"speed": 1, "percentage": now / 36, "position": 0, "time": at(now), "totaltime": at(3600), "repeat": "off", "shuffled": False,
             "currentaudiostream": {}, "currentsubtitle": {}, "audiostreams": [], "subtitles": [], "playlistid": 1, "subtitleenabled": False,
@@ -244,6 +352,7 @@ def properties(p):
 
 ANSWERS = {
     "JSONRPC.Ping": lambda p: "pong",
+    "Application.GetProperties": lambda p: {"volume": 80, "muted": False},
     "Files.GetSources": lambda p: {"sources": [{"label": "Own songs", "file": "/songs/"}, {"label": "Clips", "file": "/clips/"},
                                                {"label": "Duets", "file": "/duets/"},
                                                {"label": "My own", "file": "/own/"},
@@ -252,7 +361,8 @@ ANSWERS = {
                                                {"label": "Many", "file": "/many/"}]
                                    if p["media"] == "video" else []},
     "Files.GetDirectory": directory,
-    "Files.GetFileDetails": lambda p: {"filedetails": item(p["file"])},
+    "Files.GetFileDetails": file_details,
+    "Files.SetFileDetails": put_right,
     "VideoLibrary.GetTags": lambda p: {"tags": [{"label": t, "tagid": i + 1} for i, t in enumerate(tags())]
                                        if p["type"] == "musicvideo" else []},
     "VideoLibrary.GetMusicVideos": music_videos,
@@ -277,9 +387,16 @@ ANSWERS = {
     "Playlist.Add": lambda p: "OK",
     "Player.Open": open_it,
     "Test.Refuse": lambda p: (refuses.append(1) if p["on"] else refuses.clear()) or "OK",
-    "Player.GetActivePlayers": lambda p: [{"playerid": 1, "playertype": "internal", "type": "video"}] if playing else [],
+    "Player.GetActivePlayers": lambda p: [{"playerid": 1, "playertype": "internal", "type": "video"}] if playing or tv["files"] else [],
     "Player.GetProperties": properties,
-    "Player.GetItem": lambda p: {"item": dict(item("/clips/Singer - Known.mkv"), displayartist="Singer", album="", art={}, description="")},
+    "Player.GetItem": what_plays,
+    "Player.Seek": seek,
+    "Player.GoTo": go_to,
+    "Player.Stop": stop,
+    "Playlist.GetProperties": lambda p: {"size": len(tv["files"])},
+    "Player.PlayPause": play_pause,
+    "Test.Tv": try_tv,
+    "Test.Web": try_web,
     "Test.Play": lambda p: (playing.append(time.time()) if p["on"] else playing.clear()) or "OK",
 }
 
@@ -299,6 +416,8 @@ class Kodi(BaseHTTPRequestHandler):
 
     def do_POST(self):
         asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        if self.path.startswith("/youtubei/"):
+            return self.answer(200, json.dumps(looked_up(asked)).encode())
         method, params = asked.get("method"), asked.get("params") or {}
         asked_for.append({"method": method, "params": params})
         reply = {"id": asked.get("id"), "jsonrpc": "2.0"}
@@ -313,6 +432,9 @@ class Kodi(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.unquote(self.path)
+        if path.startswith("/api/skipSegments/"):
+            known = marked(path)
+            return self.answer(200 if known else 404, json.dumps(known).encode())
         if path == "/asked":
             return self.answer(200, json.dumps(asked_for).encode())
         file = os.path.join(ROOT, path[len("/vfs/"):].strip("/")) if path.startswith("/vfs/") else ""

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- What isn't music at the beginning and the end of a video -->
+    <string name="cuts_title">Gdzie muzyka zaczyna się i kończy</string>
+    <string name="cuts_menu">Początek i koniec…</string>
+    <string name="cuts_all_of_it">Odtwarzany w całości</string>
+    <string name="cuts_waiting">Włącz ten film, a będzie można to tutaj ustawić.</string>
+    <string name="cuts_how">Przeciągnij oba uchwyty tam, gdzie muzyka zaczyna się i kończy. To, co poza nimi, nie jest odtwarzane.</string>
+    <string name="cuts_by_you">Ustawione przez ciebie.</string>
+    <string name="cuts_whole_by_you">Wybrane przez ciebie: odtwarzany w całości.</string>
+    <string name="cuts_by_others">Zaznaczone przez ludzi na SponsorBlock.</string>
+    <string name="cuts_are_off">Pomijanie jest wyłączone w ustawieniach.</string>
+    <string name="cuts_switch_on">Włącz</string>
+    <string name="cuts_begins">Początek muzyki</string>
+    <string name="cuts_ends">Koniec muzyki</string>
+    <string name="cuts_listen_begins">Posłuchaj od tego miejsca</string>
+    <string name="cuts_listen_ends">Posłuchaj końca</string>
+    <string name="cuts_earlier">Pół sekundy wcześniej</string>
+    <string name="cuts_later">Pół sekundy później</string>
+    <string name="cuts_here">Tutaj</string>
+    <string name="cuts_in_between">Pomiń też %1$s w środku</string>
+    <string name="cuts_by_sound">Po dźwięku</string>
+    <string name="cuts_by_sponsorblock">SponsorBlock</string>
+    <string name="cuts_whole">Odtwarzaj w całości</string>
+    <string name="cuts_save">Zapisz</string>
+    <string name="cuts_saved">Zapisano. Sam film się nie zmienia.</string>
+    <string name="cuts_listening">Do tego trzeba wysłuchać całego filmu. To chwilę potrwa.</string>
+    <string name="cuts_suggested">Muzyka jest chyba między tymi dwoma miejscami. Posłuchaj obu i zapisz, jeśli się zgadza.</string>
+    <string name="cuts_no_wave">Nie ma fali dźwięku tego filmu, więc nie da się tego stwierdzić. Ale słychać to: włącz film i naciśnij Tutaj.</string>
+    <string name="cuts_no_silence">Na początku ani na końcu nie jest cicho.</string>
+    <string name="cuts_asking">Pytam SponsorBlock…</string>
+    <string name="cuts_nobody">Nikt jeszcze nie zaznaczył tego filmu na SponsorBlock. Możesz to ustawić tutaj.</string>
+    <string name="cuts_another_video">Inny film?</string>
+    <string name="cuts_which_one">Nie wiadomo, który to film na YouTube.</string>
+    <string name="cuts_enter_link">Podaj link</string>
+    <string name="cuts_no_answer">SponsorBlock nie odpowiada. Czy telefon ma internet?</string>
+    <string name="cuts_link_title">Który to film na YouTube?</string>
+    <string name="cuts_link_about">Wklej tutaj link. „Znajdź” szuka filmu na YouTube: tam link jest pod Udostępnij, Kopiuj link.</string>
+    <string name="cuts_link_use">Użyj</string>
+    <string name="cuts_link_look">Znajdź</string>
+    <string name="cuts_link_wrong">To nie jest link do filmu na YouTube</string>
+    <string name="cuts_no_browser">Nie ma tu aplikacji, która otwiera strony. Skopiuj link na innym urządzeniu.</string>
+    <string name="cuts_setting">Pomijaj w filmach to, co nie jest muzyką</string>
+    <string name="cuts_setting_about">Przed początkiem muzyki i po jej końcu, tak jak ustawiono dla filmu pod „Początek i koniec” w jego menu. We wbudowanym odtwarzaczu, a na Kodi, gdy ta aplikacja jest z nim połączona. Kodi i filmy się nie zmieniają</string>
+    <string name="cuts_setting_sponsorblock">Pytaj SponsorBlock o teledyski</string>
+    <string name="cuts_setting_sponsorblock_about">Jego wolontariusze zaznaczają to, co nie jest muzyką. Wysyłane są tylko pierwsze znaki zaszyfrowanego numeru filmu, więc SponsorBlock nie dowiaduje się, który to film. Dane: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
+    <string name="cuts_setting_search">Ustalaj, który to film</string>
+    <string name="cuts_setting_search_about">Gdy Kodi nie zna linku: po zespole, utworze i długości na YouTube, który widzi wtedy to wyszukiwanie</string>
+</resources>

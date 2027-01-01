@@ -206,6 +206,14 @@ final class PlayerSheet {
             PlayerSettings.set(screen, PlayerSettings.WAVE, !wave);
             screen.followWave();
         });
+        PlayItem item = PlayItem.of(player.getCurrentMediaItem());
+        if (item != null && screen.hasCuts() && player.getDuration() > 0) {
+            Cuts c = CutStore.of(screen, item.file).cuts(player.getDuration());
+            row(text(R.string.cuts_menu), c.isEmpty() ? text(R.string.cuts_all_of_it) : CutsSheet.clock(c.begins()) + " – " + CutsSheet.clock(c.ends(player.getDuration())), false, () -> {
+                close();
+                screen.showCuts();
+            });
+        }
         row(text(R.string.player_details), null, false, () -> open(this::details));
     }
 

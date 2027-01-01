@@ -125,6 +125,11 @@ public class HostConnectionObserver
                            ListType.ItemsAll getItemResult);
 
         /**
+         * Notifies that somebody has moved what's playing to another position (only over TCP)
+         */
+        default void onPlayerSeek() {}
+
+        /**
          * Notifies that media is stopped/nothing is playing
          */
         void onPlayerStop();
@@ -562,6 +567,7 @@ public class HostConnectionObserver
     }
 
     public void onSeek(org.xbmc.kore.jsonrpc.notification.Player.OnSeek notification) {
+        for (final PlayerEventsObserver observer : new ArrayList<>(playerEventsObservers)) observer.onPlayerSeek();
         checkWhatsPlaying();
     }
 

@@ -128,6 +128,11 @@ public abstract class OnPhone {
         // What was asked for just now has to be drawn first
         SystemClock.sleep(300);
         Bitmap all = fingers.takeScreenshot();
+        // There's none while the screen changes its size
+        for (int n = 0; all == null && n < 10; n++) {
+            SystemClock.sleep(300);
+            all = fingers.takeScreenshot();
+        }
         assertNotNull(all);
         float by = 900f / Math.max(all.getWidth(), all.getHeight());
         Bitmap b = Bitmap.createScaledBitmap(all, Math.round(all.getWidth() * by), Math.round(all.getHeight() * by), true);

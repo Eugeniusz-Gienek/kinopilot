@@ -42,11 +42,13 @@ public class WaveBar extends AppCompatSeekBar {
     private static final float NEARER = 0.22f, NEAR = 0.004f;
     /** While it fills up */
     private static final int LOOK_MS = 120;
-    private static final int REST = 0x70FFFFFF, LOADED = 0xA6FFFFFF;
+    private static final int REST = 0x70FFFFFF, LOADED = 0xA6FFFFFF, CUT = 0x30FFFFFF;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     @Nullable private Wave wave;
     private int version = -1;
+    private Cuts cuts = Cuts.NONE;
+    private long length = 1;
     private float[] heights = new float[0], goals = new float[0];
 
     public WaveBar(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -60,6 +62,14 @@ public class WaveBar extends AppCompatSeekBar {
         version = -1;
         // The new one grows out of the line, too
         Arrays.fill(heights, 0);
+        invalidate();
+    }
+
+    /** What isn't played is hardly there */
+    void cuts(Cuts cuts, long lengthMs) {
+        if (cuts.equals(this.cuts) && lengthMs == length) return;
+        this.cuts = cuts;
+        length = Math.max(1, lengthMs);
         invalidate();
     }
 
@@ -89,9 +99,16 @@ public class WaveBar extends AppCompatSeekBar {
         float apart = (float) width / count, wide = WIDE * dp, middle = high / 2f, room = high - 2 * dp;
         boolean mirrored = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         float max = Math.max(1, getMax()), at = getProgress() / max, loaded = Math.max(at, getSecondaryProgress() / max);
-        part(c, 0, at, played(), left, width, mirrored, apart, wide, middle, room);
-        part(c, at, loaded, LOADED, left, width, mirrored, apart, wide, middle, room);
-        part(c, loaded, 1, REST, left, width, mirrored, apart, wide, middle, room);
+        float from = 0;
+        for (int i = 0; i <= cuts.count(); i++) {
+            float to = i == cuts.count() ? 1 : Math.min(1, (float) cuts.from(i) / length);
+            part(c, from, Math.min(to, at), played(), left, width, mirrored, apart, wide, middle, room);
+            part(c, Math.max(from, at), Math.min(to, loaded), LOADED, left, width, mirrored, apart, wide, middle, room);
+            part(c, Math.max(from, loaded), to, REST, left, width, mirrored, apart, wide, middle, room);
+            if (i == cuts.count()) break;
+            from = Math.min(1, (float) cuts.to(i) / length);
+            part(c, to, from, CUT, left, width, mirrored, apart, wide, middle, room);
+        }
         float x = left + width * (mirrored ? 1 - at : at);
         float hand = (isPressed() ? HAND_HELD : HAND) * dp / 2;
         paint.setColor(0xFFFFFFFF);

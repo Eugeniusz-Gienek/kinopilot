@@ -1,6 +1,16 @@
 Changelog
 ---------
 
+Kinopilot 1.8.0
+---------------
+Music videos without what isn't music: the talking before the song, the credits after it. "Beginning and end" in a video's menu, on the remote or in the built-in player, shows the whole video as the wave of its sound, with two handles for where the music begins and ends. Kinopilot suggests both where it's quiet, and you can listen to them right there. From then on the video is played like that, and the next one follows.
+
+If you like, Kinopilot asks SponsorBlock for music videos, where people have marked that for many of them. It's off until you switch it on in the settings. Only the first characters of a scrambled video number are sent, so SponsorBlock doesn't learn which video it is. If Kodi doesn't know a video's link, it can be found on YouTube by band, song and length; that has a switch of its own.
+
+It works in the built-in player, and on any Kodi as long as Kinopilot is connected to it, without an add-on. Your videos and Kodi's settings stay as they are. Who goes into such a part by hand sees it, and a video can be set to always play from beginning to end.
+
+Also: when Wi-Fi is away for a moment, the notification with Kodi's controls stays and goes on afterwards.
+
 Kinopilot 1.7.0
 ---------------
 The phone as Kodi's touchpad: a new button at the top of the remote puts a touchpad in its place, with a left and a right mouse button below, and Back, Home, Kodi's menu and Info above it. One finger moves the pointer and a tap clicks. Holding opens the menu of what's under the pointer, two fingers scroll (with a swing it rolls on) or click with the right button, three fingers go back, or to the home screen when they move up. Only the buttons vibrate. How fast the pointer and scrolling are can be set right on the touchpad, and tried at once.
