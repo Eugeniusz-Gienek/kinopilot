@@ -1,0 +1,1 @@
+The phone as Kodi's touchpad: a new button at the top of the remote puts a touchpad there, with a left and a right mouse button. One finger moves, a tap clicks, holding opens the menu, two fingers scroll, three go back. It works with any Kodi; with Live view set up it's a real mouse that can also drag. If Kodi doesn't let the pointer in, Kinopilot says why and can switch it on.

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- The phone as Kodi's touchpad -->
+    <string name="touchpad">Тачпад</string>
+    <string name="touchpad_left">Ліва кнопка</string>
+    <string name="touchpad_right">Права кнопка</string>
+    <string name="touchpad_help">Що можна робити пальцями</string>
+    <string name="touchpad_gestures">Рух пальцем: вказівник іде за ним\nДотик: клацання\nУтримання: меню того, що під вказівником\nДотик, потім утримання і рух: перетягування\nДотик двома пальцями: права кнопка\nРух двома пальцями: прокручування\nДотик трьома пальцями: назад\nТри пальці вгору: головний екран Kodi</string>
+    <string name="touchpad_is_real">Це справжня миша для Kodi, через те саме з’єднання, що й Живий перегляд.</string>
+    <string name="touchpad_is_kodis">Це рухає власний вказівник Kodi. Ним не можна перетягувати чи клацнути на смузі відтворення. Якщо для цього Kodi налаштовано Живий перегляд, тачпад стає справжньою мишею і вміє й це.</string>
+    <string name="touchpad_no_kodi">%1$s не відповідає. Чи він увімкнений і чи телефон у тій самій мережі?</string>
+    <string name="touchpad_off">Kodi не показує вказівник із цього телефона, бо це вимкнено в його налаштуваннях.</string>
+    <string name="touchpad_turn_on">Увімкнути це в Kodi</string>
+    <string name="touchpad_turn_on_title">Змінити налаштування Kodi?</string>
+    <string name="touchpad_turn_on_about">У Kodi буде ввімкнено, як у його власних налаштуваннях:%1$s</string>
+    <string name="touchpad_turn_on_yes">Увімкнути</string>
+    <string name="touchpad_not_changed">Kodi не дає змінити ці налаштування звідси. На телевізорі вони в налаштуваннях Kodi і називаються:%1$s</string>
+    <string name="touchpad_no_way">Вказівник не доходить до Kodi. Kodi чекає на нього на UDP-порту %1$d: чи це правильний порт для цього Kodi і чи не блокує його брандмауер?</string>
+    <string name="touchpad_edit_host">Налаштування цього Kodi</string>
+    <string name="touchpad_speed">Тачпад: швидкість вказівника</string>
+    <string-array name="touchpad_speeds">
+        <item>Повільно</item>
+        <item>Звичайно</item>
+        <item>Швидко</item>
+    </string-array>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- The phone as Kodi's touchpad -->
+    <string name="touchpad">Touchpad</string>
+    <string name="touchpad_left">Linksklick</string>
+    <string name="touchpad_right">Rechtsklick</string>
+    <string name="touchpad_help">Was die Finger können</string>
+    <string name="touchpad_gestures">Finger bewegen: Der Zeiger folgt\nTippen: Klick\nHalten: das Menü von dem, was unter dem Zeiger ist\nTippen, dann halten und bewegen: ziehen\nMit zwei Fingern tippen: Rechtsklick\nZwei Finger bewegen: scrollen\nMit drei Fingern tippen: zurück\nDrei Finger nach oben: Kodis Startbildschirm</string>
+    <string name="touchpad_is_real">Das ist eine richtige Maus für Kodi, über dieselbe Verbindung wie die Live-Ansicht.</string>
+    <string name="touchpad_is_kodis">Das bewegt Kodis eigenen Zeiger. Ziehen oder auf den Fortschrittsbalken klicken kann er nicht. Ist für dieses Kodi die Live-Ansicht eingerichtet, wird das Touchpad zu einer richtigen Maus und kann auch das.</string>
+    <string name="touchpad_no_kodi">%1$s antwortet nicht. Ist es an, und ist das Handy im selben Netz?</string>
+    <string name="touchpad_off">Kodi zeigt von diesem Handy keinen Zeiger, weil das in seinen Einstellungen ausgeschaltet ist.</string>
+    <string name="touchpad_turn_on">In Kodi einschalten</string>
+    <string name="touchpad_turn_on_title">Kodis Einstellungen ändern?</string>
+    <string name="touchpad_turn_on_about">In Kodi wird eingeschaltet, wie in seinen eigenen Einstellungen:%1$s</string>
+    <string name="touchpad_turn_on_yes">Einschalten</string>
+    <string name="touchpad_not_changed">Kodi lässt diese Einstellungen von hier aus nicht ändern. Am Fernseher sind sie in Kodis eigenen Einstellungen und heißen:%1$s</string>
+    <string name="touchpad_no_way">Der Zeiger kommt nicht bei Kodi an. Kodi wartet am UDP-Port %1$d darauf: Ist das der richtige für dieses Kodi, und lässt ihn eine Firewall durch?</string>
+    <string name="touchpad_edit_host">Einstellungen für dieses Kodi</string>
+    <string name="touchpad_speed">Touchpad: Tempo des Zeigers</string>
+    <string-array name="touchpad_speeds">
+        <item>Langsam</item>
+        <item>Normal</item>
+        <item>Schnell</item>
+    </string-array>
+</resources>

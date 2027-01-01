@@ -1,6 +1,14 @@
 Changelog
 ---------
 
+Kinopilot 1.7.0
+---------------
+The phone as Kodi's touchpad: a new button at the top of the remote puts a touchpad in its place, with a left and a right mouse button below. One finger moves the pointer and a tap clicks. Holding opens the menu of what's under the pointer, two fingers scroll (with a swing it rolls on) or click with the right button, three fingers go back, or to the home screen when they move up. Only the two buttons vibrate, and the pointer's speed is in the settings.
+
+It works with any Kodi, without an add-on. Where Live view is set up with the VNC server add-on, it's a real mouse, so dragging and clicking on the progress bar work, too. If Kodi doesn't let a pointer in, Kinopilot says which of its settings is off and can switch it on after asking.
+
+Also fixed: the headphones at the top of the remote couldn't be seen in the light theme.
+
 Kinopilot 1.6.1
 ---------------
 The switch between Kodi and the phone in the top bar takes along what's playing: when the phone plays something and you switch to Kodi, Kinopilot asks whether it should go on there, from the same spot. If Kodi is playing something else, it says so in the same question. You can also leave it on the phone and only have the next ones play on Kodi. This works in the player and in the lists, where music plays in the background.

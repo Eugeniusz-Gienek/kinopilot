@@ -246,8 +246,15 @@ public abstract class Packet {
 	 */
 	public void send(InetAddress adr, int port) throws IOException
 	{
+		try (DatagramSocket s = new DatagramSocket()) {
+			send(s, adr, port);
+		}
+	}
+
+	/** The same through a socket that's kept, for many of them in a row */
+	public void send(DatagramSocket s, InetAddress adr, int port) throws IOException
+	{
 		int maxseq = getNumPackets();
-		DatagramSocket s = new DatagramSocket();
 		// For each Packet in Sequence...
 		for(int seq=1;seq<=maxseq;seq++)
 		{
@@ -259,7 +266,6 @@ public abstract class Packet {
 			p.setPort(port);
 			s.send(p);
 		}
-		s.close();
 	}
 	
 	/**

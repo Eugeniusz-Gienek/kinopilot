@@ -37,6 +37,7 @@ The thing that started it: in Kore (and in other remotes), one careless tap on a
 - Built-in player for Kodi's files and library: real 4K on phones that have such a screen, black bars cut off, zoom, sound delay for Bluetooth, a waveform instead of the plain slider, own decoders for DTS and other things phones don't play, picture in picture, music in the background. Playback moves between Kodi and the phone
 - Kodi's sound on the phone instead of the TV, in sync with the picture
 - Live view: Kodi's screen on the phone, used as a touchpad
+- Touchpad: the phone as a mouse for Kodi, with two buttons and the usual gestures, also without Live view
 
 **More**
 - YouTube casts saved to Kodi's music videos (with the YouTube Cast Receiver add-on from [my Kodi repository](https://github.com/Eugeniusz-Gienek/kodi-addons))

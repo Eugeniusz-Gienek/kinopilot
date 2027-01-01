@@ -268,7 +268,7 @@ final class ScreenFinder {
                 }, main);
     }
 
-    private static int parsePort(String s) {
+    static int parsePort(String s) {
         try {
             int p = Integer.parseInt(s.trim());
             return p > 0 && p < 65536 ? p : LiveView.DEFAULT_PORT;

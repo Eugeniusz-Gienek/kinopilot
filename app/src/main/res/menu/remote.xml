@@ -82,12 +82,21 @@
         android:visible="false"
         app:iconTint="?attr/colorOnSurfaceVariant"
         app:showAsAction="always"/>
+    <!-- The phone as a touchpad, and back to the remote -->
+    <item
+        android:id="@+id/action_touchpad"
+        android:icon="@drawable/ic_round_touchpad_24"
+        android:title="@string/touchpad"
+        android:orderInCategory="1"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always"/>
     <!-- Kodi's sound on this phone: its window (start, setup, controls) -->
     <item
         android:id="@+id/action_phone_audio_panel"
         android:icon="@drawable/ic_round_headphones_24"
         android:title="@string/phone_audio_title"
         android:orderInCategory="1"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         app:showAsAction="always"/>
     <!-- What Kodi plays carries on on the phone, at the same spot -->
     <item

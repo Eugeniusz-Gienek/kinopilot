@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<resources>
+    <!-- The phone as Kodi's touchpad -->
+    <string name="touchpad">Touchpad</string>
+    <string name="touchpad_left">Left click</string>
+    <string name="touchpad_right">Right click</string>
+    <string name="touchpad_help">What fingers can do</string>
+    <string name="touchpad_gestures">Move a finger: the pointer follows\nTap: click\nHold: the menu of what’s under the pointer\nTap, then hold and move: drag\nTwo fingers, tap: right click\nTwo fingers, move: scroll\nThree fingers, tap: back\nThree fingers up: Kodi’s home screen</string>
+    <string name="touchpad_is_real">This is a real mouse for Kodi, through the same connection as Live view.</string>
+    <string name="touchpad_is_kodis">This moves Kodi’s own pointer. It can’t drag or click on the progress bar. With Live view set up for this Kodi, the touchpad becomes a real mouse and can do that, too.</string>
+    <string name="touchpad_no_kodi">%1$s doesn’t answer. Is it on, and is the phone in the same network?</string>
+    <string name="touchpad_off">Kodi doesn’t show a pointer from this phone, because that’s switched off in its settings.</string>
+    <string name="touchpad_turn_on">Switch it on in Kodi</string>
+    <string name="touchpad_turn_on_title">Change Kodi’s settings?</string>
+    <string name="touchpad_turn_on_about">This gets switched on in Kodi, as in its own settings:%1$s</string>
+    <string name="touchpad_turn_on_yes">Switch on</string>
+    <string name="touchpad_not_changed">Kodi didn’t let its settings be changed from here. On the TV they’re in Kodi’s own settings, and called:%1$s</string>
+    <string name="touchpad_no_way">The pointer doesn’t get through to Kodi. It listens on UDP port %1$d: is that the right one for this Kodi, and does a firewall keep it out?</string>
+    <string name="touchpad_edit_host">Settings for this Kodi</string>
+    <string name="touchpad_speed">Touchpad: speed of the pointer</string>
+    <string-array name="touchpad_speeds">
+        <item>Slow</item>
+        <item>Normal</item>
+        <item>Fast</item>
+    </string-array>
+    <string-array name="touchpad_speed_values" translatable="false">
+        <item>0.6</item>
+        <item>1</item>
+        <item>1.6</item>
+    </string-array>
+</resources>

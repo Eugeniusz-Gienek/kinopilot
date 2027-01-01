@@ -24,6 +24,7 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
@@ -161,6 +162,7 @@ public class RemoteActivity
         };
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.pager, contentInsetsListener);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.touchpad, contentInsetsListener);
         ViewCompat.setOnApplyWindowInsetsListener(binding.pagerIndicator, (v, windowInsets) -> {
             Insets bars = barInsets(windowInsets);
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
@@ -202,6 +204,9 @@ public class RemoteActivity
         binding.pagerIndicator.setViewPager(binding.pager);
 
         setupActionBar();
+        getOnBackPressedDispatcher().addCallback(this, touchpadBack);
+        // It was there before the phone was turned
+        if (touchpad() != null) showTouchpad(true);
 
         // Periodic Check of Kodi version
         hostManager.checkAndUpdateKodiVersion();
@@ -384,6 +389,12 @@ public class RemoteActivity
             if (panel != null && panel.getIcon() != null) {
                 panel.getIcon().mutate().setAlpha(org.xbmc.kore.phoneaudio.PhoneAudio.isActive() ? 255 : 150);
             }
+            // A switch: in the accent colour while it's on
+            MenuItem pad = menu.findItem(R.id.action_touchpad);
+            if (pad != null && touchpadBack.isEnabled()) {
+                androidx.core.view.MenuItemCompat.setIconTintList(pad, android.content.res.ColorStateList.valueOf(
+                        com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF888888)));
+            }
         }
         return super.onCreateOptionsMenu(menu);
     }
@@ -394,6 +405,9 @@ public class RemoteActivity
         int itemId = item.getItemId();
         if (itemId == R.id.action_phone_audio_panel) {
             org.xbmc.kore.phoneaudio.PhoneAudioDialog.show(this);
+            return true;
+        } else if (itemId == R.id.action_touchpad) {
+            showTouchpad(!touchpadBack.isEnabled());
             return true;
         } else if (itemId == R.id.action_save_queue) {
             org.xbmc.kore.jobs.SaveQueueDialog.show(this);
@@ -530,8 +544,37 @@ public class RemoteActivity
         actionBar.setDisplayHomeAsUpEnabled(true);
     }
 
+    // ---- The phone as a touchpad, instead of the pages
+
+    private final androidx.activity.OnBackPressedCallback touchpadBack = new androidx.activity.OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            showTouchpad(false);
+        }
+    };
+
+    private androidx.fragment.app.Fragment touchpad() {
+        return getSupportFragmentManager().findFragmentById(R.id.touchpad);
+    }
+
+    private void showTouchpad(boolean show) {
+        androidx.fragment.app.Fragment there = touchpad();
+        androidx.fragment.app.FragmentTransaction t = getSupportFragmentManager().beginTransaction().setReorderingAllowed(true);
+        if (show && there == null) t.add(R.id.touchpad, new org.xbmc.kore.touchpad.TouchpadFragment()).commit();
+        else if (!show && there != null) t.remove(there).commit();
+        touchpadBack.setEnabled(show);
+        binding.touchpad.setVisibility(show ? View.VISIBLE : View.GONE);
+        // Not gone: they keep their places
+        binding.pager.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
+        binding.pagerIndicator.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
+        setToolbarTitle(binding.defaultToolbar, binding.pager.getCurrentItem());
+        invalidateOptionsMenu();
+    }
+
     private void setToolbarTitle(Toolbar toolbar, int position) {
-        if (toolbar != null) {
+        if (toolbar != null && touchpadBack.isEnabled()) {
+            toolbar.setTitle(R.string.touchpad);
+        } else if (toolbar != null) {
             switch (position) {
                 case 0:
                     toolbar.setTitle(R.string.now_playing);
@@ -666,6 +709,7 @@ public class RemoteActivity
      * Switch to one of the PAGE_ pages
      */
     public void showPage(int page) {
+        if (touchpadBack.isEnabled()) showTouchpad(false);
         binding.pager.setCurrentItem(page);
     }
 

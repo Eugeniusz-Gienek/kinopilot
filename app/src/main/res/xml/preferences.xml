@@ -46,6 +46,15 @@
             android:defaultValue="true"
             app:singleLineTitle="false"/>
 
+        <ListPreference
+            android:key="pref_touchpad_speed"
+            android:title="@string/touchpad_speed"
+            android:entries="@array/touchpad_speeds"
+            android:entryValues="@array/touchpad_speed_values"
+            android:defaultValue="1"
+            app:useSimpleSummaryProvider="true"
+            app:singleLineTitle="false"/>
+
         <MultiSelectListPreference
             android:key="pref_remote_bar_items"
             android:title="@string/remote_bar_items"

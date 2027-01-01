@@ -91,6 +91,13 @@ public final class RfbClient {
         this.listener = listener;
     }
 
+    /** Only the pointer and the keys: the picture is never asked for. Before start */
+    public void withoutPicture() {
+        picture = false;
+    }
+
+    private boolean picture = true;
+
     public void start() {
         new Thread(this::run, "LiveView").start();
     }
@@ -279,6 +286,7 @@ public final class RfbClient {
     }
 
     private void requestUpdate(boolean incremental) throws IOException {
+        if (!picture) return;
         int w = fb.width(), h = fb.height();
         writeNow(new byte[]{3, (byte) (incremental ? 1 : 0), 0, 0, 0, 0, (byte) (w >> 8), (byte) w, (byte) (h >> 8),
                 (byte) h});

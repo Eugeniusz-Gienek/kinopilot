@@ -17,7 +17,10 @@ it was asked is under /asked"""
 import json
 import os
 import re
+import socket
+import struct
 import sys
+import threading
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +37,73 @@ saved = []
 # What the library knows about their pictures: width, height, codec, HDR
 PICTURES = {"Violet - Big.mkv": (3840, 2160, "hevc", "hdr10"), "Violet - Odd.mkv": (3840, 1600, "av1", ""), "Violet - Small.mkv": (1280, 720, "h264", ""),
             "Violet - Unusual.mkv": (1920, 1080, "av1", ""), "Violet - Disc.mkv": (720, 576, "mpeg2video", "")}
+
+
+# The touchpad: where its pointer has been, what it did, and the settings it needs. With "real", there's a mouse as Live view has it
+pad = {"places": [], "did": [], "mouse": [], "real": False, "blind": False,
+       "settings": {"input.enablemouse": True, "services.esenabled": True, "services.esallinterfaces": True}}
+PAD_LABELS = {"System.CurrentControlID": "55", "Container(55).NumItems": "60"}
+
+
+def event_server():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("", 9777))
+    while True:
+        data = s.recv(2048)
+        if data[:4] != b"XBMC" or not pad["settings"]["services.esallinterfaces"]:
+            continue
+        kind, what = struct.unpack(">H", data[6:8])[0], data[32:]
+        if kind == 4:
+            pad["places"].append(struct.unpack(">HH", what[1:5]))
+        elif kind == 10:
+            pad["did"].append(what[1:].rstrip(b"\0").decode())
+
+
+def screen_server():
+    """Just enough of a VNC server to have a mouse"""
+    door = socket.create_server(("", 5977))
+    while True:
+        c, _ = door.accept()
+        try:
+            f = c.makefile("rb")
+            c.sendall(b"RFB 003.008\n")
+            f.read(12)
+            c.sendall(b"\x01\x01")
+            f.read(1)
+            c.sendall(b"\0\0\0\0")
+            f.read(1)
+            c.sendall(struct.pack(">HH16xI", 1920, 1080, 7) + b"kmsvnc ")
+            while True:
+                kind = f.read(1)
+                if not kind:
+                    break
+                if kind == b"\0":
+                    f.read(19)
+                elif kind == b"\2":
+                    f.read(1)
+                    f.read(4 * struct.unpack(">H", f.read(2))[0])
+                elif kind == b"\3":
+                    f.read(9)
+                    pad["mouse"].append("asked for a picture")
+                elif kind == b"\5":
+                    pad["mouse"].append(struct.unpack(">BHH", f.read(5)))
+        except OSError:
+            pass
+
+
+def try_pad(p):
+    for name in ("places", "did", "mouse"):
+        if p.get("new"):
+            pad[name].clear()
+    pad["real"] = p.get("real", pad["real"])
+    pad["blind"] = p.get("blind", pad["blind"])
+    pad["settings"].update(p.get("settings", {}))
+    return pad
+
+
+def pad_settings(p):
+    return {"settings": [{"id": i, "label": "The one called " + i, "value": v, "enabled": True, "type": "boolean"} for i, v in pad["settings"].items()
+                         if i.startswith("input") == (p["filter"]["category"] == "input")]}
 
 
 class NotThere(Exception):
@@ -122,6 +192,9 @@ def labels(p):
     there = by_names["addon"] == "there"
     say = {"Window(Home).Property(filenames.answer)": by_names["answer"], "Window(Home).Property(filenames.version)": "0.2.0" if there else "",
            "Window(Home).Property(ytcast.save.queue)": json.dumps({"jobs": [], "done": saved}) if saved else ""}
+    say.update(PAD_LABELS)
+    if pad["real"]:
+        say.update({"Window(Home).Property(kmsvnc.port)": "5977", "Window(Home).Property(kmsvnc.running)": "true"})
     return {name: say.get(name, "") for name in p["labels"]}
 
 
@@ -190,7 +263,13 @@ ANSWERS = {
     "Addons.GetAddonDetails": addon,
     "JSONRPC.NotifyAll": notified,
     "XBMC.GetInfoLabels": labels,
-    "XBMC.GetInfoBooleans": lambda p: {name: False for name in p["booleans"]},
+    "XBMC.GetInfoBooleans": lambda p: {name: name == "Window.IsVisible(Pointer.xml)" and pad["settings"]["input.enablemouse"]
+                                       and bool(pad["places"] or pad["mouse"] and not pad["blind"]) for name in p["booleans"]},
+    "Settings.GetSettings": pad_settings,
+    "Settings.SetSettingValue": lambda p: pad["settings"].update({p["setting"]: p["value"]}) or True,
+    "Test.Pad": try_pad,
+    "Input.Back": lambda p: pad["did"].append("Input.Back") or "OK",
+    "Input.Home": lambda p: pad["did"].append("Input.Home") or "OK",
     "GUI.ActivateWindow": lambda p: "OK",
     # For the tests: how far the add-on is
     "Test.Addon": lambda p: by_names.update(addon=p["is"]) or "OK",
@@ -260,4 +339,6 @@ class Kodi(BaseHTTPRequestHandler):
         pass
 
 
+for server in (event_server, screen_server):
+    threading.Thread(target=server, daemon=True).start()
 ThreadingHTTPServer(("0.0.0.0", 8080), Kodi).serve_forever()

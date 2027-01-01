@@ -122,6 +122,38 @@ public final class LiveView {
                 }, new Handler(Looper.getMainLooper()));
     }
 
+    public interface Shared {
+        void at(int port, String password);
+    }
+
+    /**
+     * Where Kodi shares its screen right now, as far as it's known without looking for it or asking anybody: by its add-on,
+     * or at the port that was typed in. Silent if it doesn't
+     */
+    public static void shared(Context context, HostConnection connection, int hostId, Shared shared) {
+        if (connection == null) return;
+        Context app = context.getApplicationContext();
+        new GenericApiMethod("XBMC.GetInfoLabels").params("labels", PROP_PORT, PROP_RUNNING, PROP_PASSWORD, PROP_AUTH)
+                .execute(connection, new ApiCallback<JsonNode>() {
+                    @Override
+                    public void onSuccess(JsonNode r) {
+                        int port = ScreenFinder.parsePort(r.path(PROP_PORT).asText(""));
+                        String told = r.path(PROP_PASSWORD).asText(""), typed = password(app, hostId);
+                        if (!r.path(PROP_PORT).asText("").isEmpty()) {
+                            if (!"true".equals(r.path(PROP_RUNNING).asText(""))) return;
+                            boolean asks = "password".equals(r.path(PROP_AUTH).asText(""));
+                            if (!told.isEmpty()) shared.at(port, told);
+                            else if (!asks || typed != null) shared.at(port, asks ? typed : null);
+                        } else if (manualPort(app, hostId) > 0) {
+                            shared.at(manualPort(app, hostId), typed);
+                        }
+                    }
+
+                    @Override
+                    public void onError(int errorCode, String description) { }
+                }, new Handler(Looper.getMainLooper()));
+    }
+
     static void setSeen(Context context, int hostId, boolean seen) {
         own(context).edit().putBoolean(SEEN + hostId, seen).apply();
     }
