@@ -233,11 +233,49 @@ public final class Handoff {
 
     // ---- The phone to Kodi
 
+    interface Playing {
+        void is(String file, String title);
+    }
+
+    /** Silent if it plays nothing, or doesn't answer */
+    static void whatKodiPlays(Activity activity, Playing playing) {
+        HostInfo host = HostManager.getInstance(activity).getHostInfo();
+        if (host == null) return;
+        HostConnection kodi = http(host);
+        Handler main = new Handler(Looper.getMainLooper());
+        new GenericApiMethod("Player.GetActivePlayers").execute(kodi, new ApiCallback<JsonNode>() {
+            @Override
+            public void onSuccess(JsonNode players) {
+                if (players.size() == 0) return;
+                new GenericApiMethod("Player.GetItem").param("playerid", players.get(0).path("playerid").asInt())
+                        .param("properties", props("file", "title"))
+                        .execute(kodi, new ApiCallback<JsonNode>() {
+                            @Override
+                            public void onSuccess(JsonNode r) {
+                                playing.is(r.path("item").path("file").asText(""), name(r.path("item")));
+                            }
+
+                            @Override
+                            public void onError(int errorCode, String description) { }
+                        }, main);
+            }
+
+            @Override
+            public void onError(int errorCode, String description) { }
+        }, main);
+    }
+
+    private static String name(JsonNode item) {
+        String title = item.path("title").asText("");
+        return title.isEmpty() ? item.path("label").asText(item.path("file").asText("")) : title;
+    }
+
     /**
      * Carries on in Kodi from where the phone is: the same item still paused there just goes on; anything else
-     * starts at that spot (music with the rest of the phone's queue). Asks first when Kodi plays something else.
+     * starts at that spot (music with the rest of the phone's queue). Asks first when Kodi plays something else, unless
+     * somebody has said already that it may stop (sure).
      */
-    static void toKodi(Activity activity, List<PlayItem> queue, int index, long at, Done done) {
+    static void toKodi(Activity activity, List<PlayItem> queue, int index, long at, boolean sure, Done done) {
         HostInfo host = HostManager.getInstance(activity).getHostInfo();
         if (host == null || queue.isEmpty()) {
             done.done(null);
@@ -264,10 +302,12 @@ public final class Handoff {
                                     seek(kodi, playerId, at, main, true, done);
                                     return;
                                 }
-                                String title = r.path("item").path("title").asText("");
-                                if (title.isEmpty()) title = r.path("item").path("label").asText(file);
+                                if (sure || activity.isFinishing()) {
+                                    open(kodi, queue, index, at, main, done);
+                                    return;
+                                }
                                 new MaterialAlertDialogBuilder(activity)
-                                        .setMessage(activity.getString(R.string.player_kodi_replace, title, item.title))
+                                        .setMessage(activity.getString(R.string.player_kodi_replace, name(r.path("item")), item.title))
                                         .setPositiveButton(R.string.player_to_kodi,
                                                            (d, w) -> open(kodi, queue, index, at, main, done))
                                         .setNegativeButton(android.R.string.cancel, (d, w) -> done.done(""))
@@ -284,7 +324,7 @@ public final class Handoff {
 
             @Override
             public void onError(int errorCode, String description) {
-                done.done(activity.getString(R.string.player_kodi_failed, description));
+                done.done(description);
             }
         }, main);
     }

@@ -151,6 +151,14 @@ def save(p):
 
 
 playing = []
+# As when Kodi can't open something
+refuses = []
+
+
+def open_it(p):
+    if refuses:
+        raise NotThere()
+    return "OK"
 
 
 def properties(p):
@@ -188,7 +196,8 @@ ANSWERS = {
     "Test.Addon": lambda p: by_names.update(addon=p["is"]) or "OK",
     "Test.Save": save,
     "Playlist.Add": lambda p: "OK",
-    "Player.Open": lambda p: "OK",
+    "Player.Open": open_it,
+    "Test.Refuse": lambda p: (refuses.append(1) if p["on"] else refuses.clear()) or "OK",
     "Player.GetActivePlayers": lambda p: [{"playerid": 1, "playertype": "internal", "type": "video"}] if playing else [],
     "Player.GetProperties": properties,
     "Player.GetItem": lambda p: {"item": dict(item("/clips/Singer - Known.mkv"), displayartist="Singer", album="", art={}, description="")},

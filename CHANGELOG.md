@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+Kinopilot 1.6.1
+---------------
+The switch between Kodi and the phone in the top bar takes along what's playing: when the phone plays something and you switch to Kodi, Kinopilot asks whether it should go on there, from the same spot. If Kodi is playing something else, it says so in the same question. You can also leave it on the phone and only have the next ones play on Kodi. This works in the player and in the lists, where music plays in the background.
+
+If Kodi can't take what the phone plays, the phone goes on with it or you can try again. Until now it just stayed paused.
+
 Kinopilot 1.6.0
 ---------------
 A waveform instead of the plain slider in the built-in player, for videos and music: you see where a song gets loud and where it's quiet. It's made on the phone while something plays, only when the player has enough loaded, and kept for the next time. Not over mobile data, because the file is read once more for it. If you like the line better, there's a switch in the player and in the settings.

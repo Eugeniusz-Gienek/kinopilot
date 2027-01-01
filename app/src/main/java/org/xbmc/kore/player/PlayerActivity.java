@@ -342,7 +342,8 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
         getMenuInflater().inflate(R.menu.media_info, menu);
-        PlayTarget.show(this, menu.findItem(R.id.action_play_target), true);
+        target = menu.findItem(R.id.action_play_target);
+        showTarget();
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -350,7 +351,9 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     public boolean onOptionsItemSelected(@NonNull android.view.MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_play_target) {
-            PlayTarget.toggle(this, item, root);
+            // Here it's about what plays: on the phone now, and on Kodi if somebody wants it there
+            if (!ToKodi.can(this, controller)) PlayTarget.toggle(this, item, root);
+            else PlayTarget.offer(this, controller, asKodi, root, this::showTarget);
             return true;
         }
         if (id == R.id.action_show_remote) {
@@ -359,6 +362,12 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Nullable private android.view.MenuItem target;
+
+    private void showTarget() {
+        PlayTarget.show(this, target, true, ToKodi.can(this, controller) || PlayTarget.phone(this));
     }
 
     @Override
@@ -605,6 +614,11 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
 
         @Override
         public void onTimelineChanged(@NonNull androidx.media3.common.Timeline timeline, int reason) {
+            // Another screen has sent it to Kodi, while this one is the small window
+            if (timeline.isEmpty() && coming == null) {
+                finish();
+                return;
+            }
             updateButtons();
             showQueueList();
         }
@@ -812,46 +826,27 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
     }
 
     /**
-     * Kodi carries on from here: the phone stops and the remote shows Kodi; when Kodi plays something else it asks
-     * first (cancelled, the phone plays on)
+     * Kodi carries on from here: the phone stops and the remote shows Kodi
      */
     void sendToKodi() {
-        if (controller == null) return;
-        List<PlayItem> queue = new ArrayList<>();
-        int count = controller.getMediaItemCount(), index = 0, current = controller.getCurrentMediaItemIndex();
-        for (int n = 0; n < count; n++) {
-            PlayItem p = PlayItem.of(controller.getMediaItemAt(n));
-            if (p == null) continue;
-            if (n == current) index = queue.size();
-            queue.add(p);
-        }
-        if (queue.isEmpty()) return;
-        long at = Math.max(0, controller.getCurrentPosition());
-        boolean wasPlaying = controller.isPlaying();
-        controller.pause();
-        toKodi.setEnabled(false);
-        controls.kodiBusy(true);
-        Handoff.toKodi(this, queue, index, at, trouble -> {
-            toKodi.setEnabled(true);
-            controls.kodiBusy(false);
-            if (trouble == null) {
-                if (controller != null) {
-                    controller.stop();
-                    controller.clearMediaItems();
-                }
-                startActivity(new Intent(this, org.xbmc.kore.ui.sections.remote.RemoteActivity.class)
-                                      .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                finish();
-            } else if (trouble.isEmpty()) {
-                if (wasPlaying && controller != null) controller.play();
-            } else if (!isFinishing()) {
-                new MaterialAlertDialogBuilder(this)
-                        .setMessage(getString(R.string.player_kodi_failed, trouble))
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
-            }
-        });
+        if (controller != null) ToKodi.move(this, controller, false, asKodi);
     }
+
+    private final ToKodi.Screen asKodi = new ToKodi.Screen() {
+        @Override
+        public void busy(boolean is) {
+            toKodi.setEnabled(!is);
+            controls.kodiBusy(is);
+            if (target != null) target.setEnabled(!is);
+        }
+
+        @Override
+        public void gone() {
+            startActivity(new Intent(PlayerActivity.this, org.xbmc.kore.ui.sections.remote.RemoteActivity.class)
+                                  .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        }
+    };
 
     void showQueue() {
         if (controller == null) return;
@@ -1304,13 +1299,12 @@ public class PlayerActivity extends org.xbmc.kore.ui.BaseActivity {
         actionFavourite.setVisibility(onKodi);
         actionPicture.setVisibility(onKodi);
         actionEdit.setVisibility(onKodi);
+        showTarget();
     }
 
     /** What plays comes from the Kodi the app talks to now (its actions work on that one) */
     private boolean onThisKodi() {
-        HostInfo current = HostManager.getInstance(this).getHostInfo();
-        return controller != null && current != null
-               && PlayItem.hostOf(controller.getCurrentMediaItem()) == current.getId();
+        return ToKodi.can(this, controller);
     }
 
     /** Upright, the queue is listed below: the one playing marked, a tap plays another */

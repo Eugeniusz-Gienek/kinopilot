@@ -17,6 +17,8 @@ package org.xbmc.kore.player;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -27,12 +29,16 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.media3.common.Player;
 import androidx.preference.PreferenceManager;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.After;
 import org.junit.Before;
@@ -41,8 +47,11 @@ import org.junit.runner.RunWith;
 import org.xbmc.kore.OnPhone;
 import org.xbmc.kore.R;
 import org.xbmc.kore.Settings;
+import org.xbmc.kore.ui.sections.file.FileActivity;
 
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The phone's player with real videos, from something that answers like Kodi's web server (.github/player). It leaves
@@ -400,6 +409,129 @@ public class PlayerOnPhoneTest extends OnPhone {
         assertEquals(View.GONE, seen(R.id.player_top_bar));
         onMain(() -> { it().player().seekToPrevious(); it().player().seekToPreviousMediaItem(); return null; });
         until("music again", () -> view().getUseController() && !it().findViewById(R.id.player_over).isShown());
+    }
+
+    /** The switch on top, while the phone plays something: it asks, and then Kodi goes on with it */
+    @Test
+    public void theSwitchTakesItToKodi() throws Exception {
+        PlayTarget.set(app, true);
+        try {
+            play(WIDE);
+            until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+            until("it's further on", () -> it().player().getCurrentPosition() > 2500);
+            pressSwitch();
+            node(app.getString(R.string.to_kodi_title));
+            take("switch to Kodi");
+            tap(app.getString(android.R.string.cancel));
+            until("it plays on", () -> it().player().isPlaying());
+            assertTrue(PlayTarget.phone(app));
+
+            // Only what comes next: this one stays, and the button still says where it plays
+            pressSwitch();
+            tap(app.getString(R.string.to_kodi_next));
+            until("taps go to Kodi", () -> !PlayTarget.phone(app));
+            assertTrue(onMain(() -> it().player().isPlaying()));
+            take("only what's next");
+
+            // Kodi can't open it: here it goes on
+            tellKodi("Test.Refuse", "{\"on\":true}");
+            pressSwitch();
+            node(app.getString(R.string.to_kodi_title));
+            assertNull("that's how it is already", onScreen(app.getString(R.string.to_kodi_next)));
+            tap(app.getString(R.string.to_kodi_yes));
+            node(app.getString(R.string.to_kodi_stay));
+            take("Kodi didn't take it");
+            tap(app.getString(R.string.to_kodi_stay));
+            until("it plays on here", () -> it().player().isPlaying());
+            tellKodi("Test.Refuse", "{\"on\":false}");
+
+            // Kodi plays something else: that's said in the same question
+            tellKodi("Test.Play", "{\"on\":true}");
+            int before = opened().size();
+            pressSwitch();
+            node(app.getString(R.string.to_kodi_about, "Wide") + "\n\n" + app.getString(R.string.to_kodi_instead, "Known"));
+            take("switch to a busy Kodi");
+            tap(app.getString(R.string.to_kodi_yes));
+            until("the remote", () -> resumed() instanceof org.xbmc.kore.ui.sections.remote.RemoteActivity);
+            List<JsonNode> opened = opened();
+            assertEquals(before + 1, opened.size());
+            JsonNode last = opened.get(before);
+            assertEquals(WIDE, last.path("item").path("file").asText());
+            assertTrue(String.valueOf(last), last.path("options").path("resume").path("seconds").asInt() >= 2);
+            assertNull(onMain(PlayerService::playing));
+        } finally {
+            tellKodi("Test.Play", "{\"on\":false}");
+            tellKodi("Test.Refuse", "{\"on\":false}");
+            PlayTarget.set(app, false);
+        }
+    }
+
+    /** The same from a list, for music that plays on without its screen and for a video in the small window */
+    @Test
+    public void theSwitchInAListToo() throws Exception {
+        PlayTarget.set(app, true);
+        try {
+            play(SONG);
+            until("it plays", () -> it().player() != null && it().player().isPlaying());
+            onMain(() -> { it().finish(); return null; });
+            until("closed", () -> it() == null);
+            open(FileActivity.class);
+            assertNotNull(onMain(PlayerService::playing));
+            int before = opened().size();
+            pressSwitch();
+            take("switch in a list");
+            tap(app.getString(R.string.to_kodi_yes));
+            until("it's on Kodi", () -> PlayerService.playing() == null && !PlayTarget.phone(app));
+            assertEquals(SONG, opened().get(before).path("item").path("file").asText());
+            assertTrue(onMain(() -> resumed() instanceof FileActivity));
+
+            // Nothing plays here: no question
+            pressSwitch();
+            until("here again", () -> PlayTarget.phone(app));
+            pressSwitch();
+            until("and back", () -> !PlayTarget.phone(app));
+            assertEquals(before + 1, opened().size());
+
+            // The small window in front of a list: it's gone with what it showed
+            PlayTarget.set(app, true);
+            play(WIDE);
+            until("it plays", () -> it().player() != null && it().player().isPlaying() && it().picture.isThere());
+            PlayerActivity a = onMain(this::it);
+            press(R.id.over_pip);
+            until("the small window", a::isInPictureInPictureMode);
+            SystemClock.sleep(2000);
+            app.startActivity(new Intent(app, FileActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            until("a list behind it", () -> resumed() instanceof FileActivity);
+            SystemClock.sleep(1000);
+            pressSwitch();
+            node(app.getString(R.string.to_kodi_title));
+            take("switch with the small window");
+            tap(app.getString(R.string.to_kodi_yes));
+            until("the small window is gone", () -> a.isDestroyed() && PlayerService.playing() == null);
+            assertEquals(WIDE, opened().get(before + 1).path("item").path("file").asText());
+        } finally {
+            PlayTarget.set(app, false);
+        }
+    }
+
+    private void pressSwitch() throws Exception {
+        until("the switch", () -> resumed().findViewById(R.id.action_play_target).isEnabled());
+        assertTrue(onMain(() -> resumed().findViewById(R.id.action_play_target).performClick()));
+        SystemClock.sleep(500);
+    }
+
+    /** What Kodi was asked to play so far */
+    private static List<JsonNode> opened() throws Exception {
+        List<JsonNode> all = new ArrayList<>();
+        for (JsonNode a : new ObjectMapper().readTree(new URL("http://10.0.2.2:8080/asked")))
+            if ("Player.Open".equals(a.path("method").asText())) all.add(a.path("params"));
+        return all;
+    }
+
+    /** Without waiting for it */
+    private AccessibilityNodeInfo onScreen(String text) {
+        List<AccessibilityNodeInfo> n = fingers.getRootInActiveWindow().findAccessibilityNodeInfosByText(text);
+        return n.isEmpty() ? null : n.get(0);
     }
 
     /** Quiet, loud and in between (see clips.sh): in each kind of file, also with sound only the player's own decoders know */

@@ -100,6 +100,13 @@
     <string name="video_here_hardware">Mit seinem Hardware-Decoder</string>
     <string name="video_here_software">Nur per Software: Es kann ruckeln und das Gerät warm werden</string>
     <string name="video_here_software_easy">Per Software, was bei dieser Größe kein Problem ist</string>
+    <string name="to_kodi_title">Zu Kodi wechseln?</string>
+    <string name="to_kodi_about">„%1$s“ läuft dort an derselben Stelle weiter.</string>
+    <string name="to_kodi_instead">Kodi spielt gerade „%1$s“. Das hört dann auf.</string>
+    <string name="to_kodi_yes">Wechseln</string>
+    <string name="to_kodi_next">Erst das Nächste</string>
+    <string name="to_kodi_next_done">Das hier bleibt. Was du als Nächstes antippst, läuft auf Kodi</string>
+    <string name="to_kodi_stay">Hier weiterspielen</string>
     <string name="player_heat_setting">Temperatur des Handys über Videos</string>
     <string name="player_heat_setting_about">Mit den Knöpfen des Players, und eine Warnung, wenn es zu heiß wird</string>
     <string name="player_previous">Vorheriges</string>

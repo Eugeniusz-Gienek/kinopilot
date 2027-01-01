@@ -100,6 +100,13 @@
     <string name="video_here_hardware">Апаратним декодером</string>
     <string name="video_here_software">Лише програмно: може гальмувати й нагрівати пристрій</string>
     <string name="video_here_software_easy">Програмно, що за такого розміру не проблема</string>
+    <string name="to_kodi_title">Перемкнути на Kodi?</string>
+    <string name="to_kodi_about">«%1$s» гратиме там далі з того самого місця.</string>
+    <string name="to_kodi_instead">Зараз Kodi відтворює «%1$s». Тоді це зупиниться.</string>
+    <string name="to_kodi_yes">Перемкнути</string>
+    <string name="to_kodi_next">Лише наступне</string>
+    <string name="to_kodi_next_done">Це лишається тут. Наступне, що виберете, гратиме на Kodi</string>
+    <string name="to_kodi_stay">Грати далі тут</string>
     <string name="player_heat_setting">Температура телефона поверх відео</string>
     <string name="player_heat_setting_about">Разом із кнопками програвача, з попередженням, коли стає надто гаряче</string>
     <string name="player_previous">Попереднє</string>

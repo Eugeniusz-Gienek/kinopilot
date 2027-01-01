@@ -105,6 +105,15 @@ public class PlayerService extends MediaSessionService {
     /** For what a controller can't ask for. The player's screen runs in the same process */
     @Nullable private static PlayerService running;
 
+    /** What plays on the phone right now, if anything does. From the main thread */
+    @Nullable
+    static androidx.media3.common.Player playing() {
+        if (running == null) return null;
+        int is = running.player.getPlaybackState();
+        boolean plays = running.player.getPlayWhenReady() && (is == androidx.media3.common.Player.STATE_READY || is == androidx.media3.common.Player.STATE_BUFFERING);
+        return plays ? running.player : null;
+    }
+
     /** The player's own decoder for this kind of picture instead of the phone's, or the other way round: this video only */
     static void decodeOwn(String mime, boolean on) {
         if (running == null) return;

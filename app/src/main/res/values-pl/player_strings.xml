@@ -100,6 +100,13 @@
     <string name="video_here_hardware">Dekoderem sprzętowym</string>
     <string name="video_here_software">Tylko programowo: może się zacinać i rozgrzewać urządzenie</string>
     <string name="video_here_software_easy">Programowo, co przy tym rozmiarze nie jest problemem</string>
+    <string name="to_kodi_title">Przełączyć na Kodi?</string>
+    <string name="to_kodi_about">„%1$s” będzie tam grać dalej od tego samego miejsca.</string>
+    <string name="to_kodi_instead">Kodi odtwarza teraz „%1$s”. Wtedy to się zatrzyma.</string>
+    <string name="to_kodi_yes">Przełącz</string>
+    <string name="to_kodi_next">Dopiero następne</string>
+    <string name="to_kodi_next_done">To zostaje tutaj. To, co wybierzesz następne, zagra na Kodi</string>
+    <string name="to_kodi_stay">Graj dalej tutaj</string>
     <string name="player_heat_setting">Temperatura telefonu na filmach</string>
     <string name="player_heat_setting_about">Razem z przyciskami odtwarzacza, z ostrzeżeniem, gdy robi się za gorąco</string>
     <string name="player_previous">Poprzedni</string>

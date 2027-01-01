@@ -251,7 +251,7 @@ public abstract class BaseMediaActivity
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_play_target) {
-            org.xbmc.kore.player.PlayTarget.toggle(this, item, findViewById(android.R.id.content));
+            org.xbmc.kore.player.PlayTarget.press(this, item, findViewById(android.R.id.content));
             return true;
         }
         if (itemId == R.id.action_show_remote) {

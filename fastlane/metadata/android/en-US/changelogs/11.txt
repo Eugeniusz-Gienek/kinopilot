@@ -1,0 +1,2 @@
+The switch between Kodi and the phone takes along what's playing: when the phone plays something and you switch to Kodi, Kinopilot asks whether it should go on there from the same spot. Or only the next ones do.
+Fixed: when Kodi couldn't take a video from the phone, it stayed paused. Now it goes on, or you can try again.

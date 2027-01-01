@@ -108,6 +108,13 @@
     <string name="video_here_hardware">With its hardware decoder</string>
     <string name="video_here_software">In software only: it may stutter, and get the device warm</string>
     <string name="video_here_software_easy">In software, which is no trouble at this size</string>
+    <string name="to_kodi_title">Switch to Kodi?</string>
+    <string name="to_kodi_about">“%1$s” goes on there from the same spot.</string>
+    <string name="to_kodi_instead">Kodi is playing “%1$s” right now, and that will stop.</string>
+    <string name="to_kodi_yes">Switch</string>
+    <string name="to_kodi_next">Only what’s next</string>
+    <string name="to_kodi_next_done">This one stays here. What you tap next plays on Kodi</string>
+    <string name="to_kodi_stay">Keep playing here</string>
     <string name="player_heat_setting">The phone\'s temperature over videos</string>
     <string name="player_heat_setting_about">With the player\'s buttons, and a warning when it gets too hot</string>
     <string name="player_previous">Previous</string>
