@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Asking SponsorBlock about all music videos, if somebody wants that -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Phone audio: Wi-Fi and the phone kept awake while Kodi's sound plays on it, screen off -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!--
@@ -216,6 +218,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|colorMode|keyboard|keyboardHidden|navigation" />
         <activity android:name=".about.AboutKodiActivity" />
         <activity android:name=".ui.sections.library.NotAddedActivity" />
+        <activity android:name=".player.CutListActivity" />
         <!-- Live view keeps its connection when the phone turns or a keyboard comes and goes -->
         <activity android:name=".liveview.LiveViewActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
@@ -240,6 +243,10 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+        <service
+            android:name=".player.CutSweepService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
         <service
             android:name=".phoneaudio.PhoneAudioService"
             android:foregroundServiceType="mediaPlayback"

@@ -49,8 +49,7 @@ import java.util.concurrent.TimeUnit;
  * library or in the file's name, or by looking for it there. Only if that's switched on, or somebody presses the button.
  */
 final class CutFinder {
-    /** Marks that were found stay as they are for longer: they hardly change */
-    private static final long AGAIN_MS = TimeUnit.DAYS.toMillis(30), FOUND_AGAIN_MS = TimeUnit.DAYS.toMillis(120);
+    private static final long AGAIN_MS = TimeUnit.DAYS.toMillis(30);
     /** Between two looks at the same video, also when it didn't work */
     private static final long REST_MS = TimeUnit.MINUTES.toMillis(5);
     /** A copy of a video is as long as the video, to that. Another one hardly ever is */
@@ -83,19 +82,29 @@ final class CutFinder {
 
     /** While it plays, if it's wanted and hasn't been asked lately. Who listens to the store hears about it */
     static void maybe(Context context, HostInfo host, String file, long lengthMs) {
-        if (host == null || lengthMs < SHORTEST_MS || lengthMs > LONGEST_MS || KodiStream.isWeb(file) || !PlayerSettings.on(context, PlayerSettings.CUTS)
+        if (host == null || !isLikeAClip(lengthMs) || KodiStream.isWeb(file) || !PlayerSettings.on(context, PlayerSettings.CUTS)
             || !PlayerSettings.on(context, PlayerSettings.SPONSORBLOCK)) return;
         CutStore.Known known = CutStore.of(context, file);
         if (known.own != null) return;
         long now = System.currentTimeMillis();
         boolean other = Math.abs(known.lengthMs - lengthMs) > CutStore.SAME_LENGTH_MS,
-                lately = !other && Math.abs(now - known.askedAt) < (known.found.isEmpty() ? AGAIN_MS : FOUND_AGAIN_MS);
+                lately = !other && !isDue(known, now);
         if (lately && known.by == CutStore.BY_HAND) return;
         Long last = LOOKED.get(file);
         if (last != null && Math.abs(now - last) < REST_MS) return;
         LOOKED.put(file, now);
         // Kodi may have got to know the link since then. That one is certain, and asking Kodi costs nothing
         start(context, host, file, lengthMs, known, lately, false, r -> { });
+    }
+
+    /** What's been found stays, until somebody wants it to be looked at again. What hasn't may have been marked since then */
+    static boolean isDue(CutStore.Known known, long now) {
+        return known.found.isEmpty() && Math.abs(now - known.askedAt) >= AGAIN_MS;
+    }
+
+    /** As long as a music video is */
+    static boolean isLikeAClip(long lengthMs) {
+        return lengthMs >= SHORTEST_MS && lengthMs <= LONGEST_MS;
     }
 
     /** Because somebody wants to know */
@@ -127,26 +136,44 @@ final class CutFinder {
         Context app = context.getApplicationContext();
         boolean search = byHand || PlayerSettings.on(app, PlayerSettings.CUTS_SEARCH);
         ONE.execute(() -> {
+            Song song = song(host, file);
+            if (onlyLink && (song.video == null || song.video.equals(known.video))) return;
             Answer a = new Answer();
-            try {
-                Song song = song(host, file);
-                if (known.by == CutStore.BY_HAND) {
-                    // What somebody has said is still true
-                    a.video = known.video;
-                    a.by = known.by;
-                } else if (song.video != null) {
-                    a.video = song.video;
-                    a.by = CutStore.BY_LINK;
-                }
-                if (onlyLink && (a.video == null || a.video.equals(known.video))) return;
-                if (!song.music && !byHand) a.result = Result.NOT_ASKED;
-                else if (a.video != null) a.marks(get(SponsorBlock.address(a.video), null), lengthMs);
-                else if (search) look(app, song, lengthMs, a);
-            } catch (IOException | RuntimeException e) {
-                a.failed(e);
-            }
+            if (!song.music && !byHand) a.result = Result.NOT_ASKED;
+            else a = find(app, song, lengthMs, () -> lengthMs, known, false, search);
             tell(app, file, lengthMs, a, done);
         });
+    }
+
+    /** To a fraction of a second. It may take a moment to find out. 0: it can't be told */
+    interface Exactly {
+        long ms();
+    }
+
+    /**
+     * Which video it is, and what's marked in it. It waits for the answers, so not on the main thread
+     *
+     * @param stays What was found by its name before is still the one
+     */
+    static Answer find(Context app, Song song, long lengthMs, Exactly exactly, CutStore.Known known, boolean stays, boolean search) {
+        Answer a = new Answer();
+        try {
+            if (known.by == CutStore.BY_HAND && known.video != null) {
+                // What somebody has said is still true
+                a.video = known.video;
+                a.by = known.by;
+            } else if (song.video != null) {
+                a.video = song.video;
+                a.by = CutStore.BY_LINK;
+            } else if (stays && known.video != null) {
+                a.video = known.video;
+            }
+            if (a.video != null) a.marks(get(SponsorBlock.address(a.video), null), lengthMs);
+            else if (search) look(app, song, lengthMs, exactly, a);
+        } catch (IOException | RuntimeException e) {
+            a.failed(e);
+        }
+        return a;
     }
 
     private static void tell(Context app, String file, long lengthMs, Answer a, Done done) {
@@ -178,7 +205,7 @@ final class CutFinder {
 
     // ---- On its own thread
 
-    private static final class Answer {
+    static final class Answer {
         Result result = Result.WHICH_ONE;
         @Nullable String video;
         int by = CutStore.BY_NAME;
@@ -196,12 +223,14 @@ final class CutFinder {
         }
     }
 
-    private static final class Song {
+    static final class Song {
         /** The first one is the one it's filed under */
         final List<String> bands = new ArrayList<>();
         String title = "";
         @Nullable String video;
         boolean music;
+        /** YouTube was asked for it, which doesn't like too much of that */
+        boolean searched;
     }
 
     /** What Kodi knows about it, and otherwise what its name says */
@@ -237,18 +266,22 @@ final class CutFinder {
 
     private static List<YouTube.Found> search(Song song, String band) throws IOException {
         JsonNode answer = get(YouTube.search, YouTube.question(band, song.title));
-        return answer == null ? new ArrayList<>() : YouTube.read(answer);
+        List<YouTube.Found> all = answer == null ? new ArrayList<>() : YouTube.read(answer);
+        // It nearly always finds something. If it doesn't and doesn't say so, it doesn't want to
+        if (all.isEmpty() && (answer == null || !"0".equals(answer.path("estimatedResults").asText("")))) throw new IOException("Nothing at all");
+        return all;
     }
 
     /**
      * By band, song and length. The same video is there more than once sometimes, and then it's the one somebody has marked. If
      * the band isn't named (it may have another name by now), only its exact length tells
      */
-    private static void look(Context app, Song song, long lengthMs, Answer a) throws IOException {
+    private static void look(Context app, Song song, long lengthMs, Exactly exactly, Answer a) throws IOException {
         String band = song.bands.isEmpty() ? "" : song.bands.get(0);
         String[] theirs = band.isEmpty() ? null : CutStore.channelOf(app, YouTube.joined(band));
         String channel = theirs == null ? null : theirs[0];
         // By the name it has there
+        song.searched = true;
         List<YouTube.Found> all = search(song, theirs == null ? band : theirs[1]);
         YouTube.Song ours = new YouTube.Song(song.bands, song.title, lengthMs);
         int asked = 0;
@@ -256,7 +289,10 @@ final class CutFinder {
             for (YouTube.Found f : YouTube.which(all, ours, channel, sure)) {
                 if (asked++ == TO_ASK) return;
                 JsonNode marks = get(SponsorBlock.address(f.id), null);
-                if (!sure && (marks == null || Math.abs(SponsorBlock.exactLength(marks, f.id, f.lengthMs) - lengthMs) > EXACT_MS)) continue;
+                if (!sure) {
+                    long is = marks == null ? 0 : SponsorBlock.exactLength(marks, f.id, f.lengthMs);
+                    if (is <= 0 || Math.abs(is - exactly.ms()) > EXACT_MS) continue;
+                }
                 String before = a.video;
                 a.video = f.id;
                 a.marks(marks, lengthMs);

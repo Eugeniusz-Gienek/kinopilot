@@ -26,6 +26,12 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
@@ -137,10 +143,72 @@ final class CutStore extends SQLiteOpenHelper {
     private static Known read(Context context, String file) {
         try (Cursor c = get(context).getReadableDatabase().query(TABLE, new String[]{"own", "found", "video", "asked", "length", "by"}, "file=?", new String[]{key(file)}, null, null, null)) {
             if (!c.moveToFirst()) return NOTHING;
-            return new Known(c.isNull(0) ? null : Cuts.parse(c.getString(0)), Cuts.parse(c.getString(1)), c.getString(2), c.getInt(5), c.getLong(3), c.getLong(4));
+            return known(c);
         } catch (SQLiteException e) {
             Log.w("CutStore", e);
             return NOTHING;
+        }
+    }
+
+    /** Everything that's known, by {@link #key}. From any thread */
+    static Map<String, Known> all(Context context) {
+        Map<String, Known> all = new HashMap<>();
+        try (Cursor c = get(context).getReadableDatabase().query(TABLE, new String[]{"own", "found", "video", "asked", "length", "by", "file"}, null, null, null, null, null)) {
+            while (c.moveToNext()) all.put(c.getString(6), known(c));
+        } catch (SQLiteException e) {
+            Log.w("CutStore", e);
+        }
+        return all;
+    }
+
+    private static Known known(Cursor c) {
+        return new Known(c.isNull(0) ? null : Cuts.parse(c.getString(0)), Cuts.parse(c.getString(1)), c.getString(2), c.getInt(5), c.getLong(3), c.getLong(4));
+    }
+
+    static Known in(Map<String, Known> all, String file) {
+        Known k = all.get(key(file));
+        return k == null ? NOTHING : k;
+    }
+
+    /** What somebody has done by hand, to take it along to another phone. What was found can be found again */
+    static void export(Context context, ArrayNode videos, ArrayNode bands) {
+        for (Map.Entry<String, Known> e : all(context).entrySet()) {
+            Known k = e.getValue();
+            if (k.own == null && k.by != BY_HAND) continue;
+            ObjectNode v = videos.addObject().put("file", e.getKey()).put("length", k.lengthMs);
+            if (k.own != null) v.put("own", k.own.toString());
+            if (k.by == BY_HAND && k.video != null) v.put("video", k.video);
+        }
+        try (Cursor c = get(context).getReadableDatabase().query(BANDS, new String[]{"band", "channel", "name"}, null, null, null, null, null)) {
+            while (c.moveToNext()) bands.addObject().put("band", c.getString(0)).put("channel", c.getString(1)).put("name", c.getString(2));
+        } catch (SQLiteException e) {
+            Log.w("CutStore", e);
+        }
+    }
+
+    /** And there it's added to what's there */
+    static void add(Context context, JsonNode videos, JsonNode bands) {
+        SQLiteDatabase db = get(context).getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (JsonNode j : videos) {
+                String file = j.path("file").asText(""), video = j.path("video").asText(null);
+                if (file.isEmpty()) continue;
+                ContentValues v = new ContentValues();
+                v.put("length", j.path("length").asLong());
+                if (j.has("own")) v.put("own", Cuts.parse(j.path("own").asText()).toString());
+                if (YouTube.isId(video)) {
+                    v.put("video", video);
+                    v.put("by", BY_HAND);
+                }
+                if (db.update(TABLE, v, "file=?", new String[]{key(file)}) > 0) continue;
+                v.put("file", key(file));
+                db.insert(TABLE, null, v);
+            }
+            for (JsonNode j : bands) if (!j.path("band").asText("").isEmpty() && !j.path("channel").asText("").isEmpty()) keepChannel(context, j.path("band").asText(), j.path("channel").asText(), j.path("name").asText());
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
     }
 

@@ -349,6 +349,15 @@ public class SettingsFragment extends PreferenceFragmentCompat
             });
         }
 
+        // All music videos, and what isn't played of them
+        Preference cuts = findPreference("pref_cuts_all");
+        if (cuts != null) {
+            cuts.setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(context, org.xbmc.kore.player.CutListActivity.class));
+                return true;
+            });
+        }
+
         // Settings export and import
         Preference exportSettings = findPreference(Settings.KEY_PREF_EXPORT_SETTINGS);
         if (exportSettings != null) {

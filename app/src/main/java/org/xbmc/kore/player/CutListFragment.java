@@ -1,0 +1,362 @@
+/*
+ * Copyright 2026 Eugeniusz-Gienek
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.xbmc.kore.player;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+
+import org.xbmc.kore.R;
+import org.xbmc.kore.host.HostInfo;
+import org.xbmc.kore.host.HostManager;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * All music videos in Kodi's library with what's known about their beginnings and ends, and two buttons to ask SponsorBlock
+ * about them all. What isn't clear can be cleared up right there.
+ */
+public final class CutListFragment extends Fragment implements CutSweep.Listener, CutStore.Changed {
+    private static final int ALL = 0, MARKED = 1, UNCLEAR = 2, NONE = 3, NEW = 4;
+    private static final int[] CHIPS = {R.id.cut_list_all, R.id.cut_list_marked, R.id.cut_list_unclear, R.id.cut_list_none, R.id.cut_list_new},
+            NAMES = {R.string.cuts_all_all, R.string.cuts_all_marked, R.string.cuts_all_unclear, R.string.cuts_all_none, R.string.cuts_all_new};
+    private static final String SHOWS = "shows";
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Rows rows = new Rows();
+    /** Null: Kodi hasn't told yet */
+    @Nullable private List<CutSweep.Clip> clips;
+    private Map<String, CutStore.Known> known = new HashMap<>();
+    private final List<CutSweep.Clip> shown = new ArrayList<>();
+    private int shows = ALL;
+    @Nullable private HostInfo host;
+    private TextView says;
+    private LinearProgressIndicator bar;
+    private Button news, all, stop, again;
+    private View chips;
+    private boolean failed;
+    private final Runnable refresh = this::refresh;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
+        View v = inflater.inflate(R.layout.fragment_cut_list, container, false);
+        says = v.findViewById(R.id.cut_list_says);
+        bar = v.findViewById(R.id.cut_list_bar);
+        news = v.findViewById(R.id.cut_list_ask_new);
+        all = v.findViewById(R.id.cut_list_ask_all);
+        stop = v.findViewById(R.id.cut_list_stop);
+        again = v.findViewById(R.id.cut_list_again);
+        chips = v.findViewById(R.id.cut_list_chips);
+        news.setOnClickListener(x -> ask(false));
+        all.setOnClickListener(x -> ask(true));
+        stop.setOnClickListener(x -> {
+            CutSweep.stop();
+            stop.setEnabled(false);
+        });
+        again.setOnClickListener(x -> load());
+        if (state != null) shows = state.getInt(SHOWS);
+        for (int n = 0; n < CHIPS.length; n++) {
+            int which = n;
+            Chip chip = v.findViewById(CHIPS[n]);
+            chip.setChecked(n == shows);
+            chip.setOnClickListener(x -> {
+                shows = which;
+                refresh();
+            });
+        }
+        RecyclerView list = v.findViewById(R.id.cut_list);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.setAdapter(rows);
+        list.setItemAnimator(null);
+        return v;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(SHOWS, shows);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        host = HostManager.getInstance(requireContext()).getHostInfo();
+        CutSweep.listen(this);
+        CutStore.listen(this);
+        load();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        CutSweep.leave(this);
+        CutStore.leave(this);
+        main.removeCallbacksAndMessages(null);
+    }
+
+    private void load() {
+        HostInfo h = host;
+        if (h == null) return;
+        failed = false;
+        refresh();
+        new Thread(() -> {
+            List<CutSweep.Clip> is = null;
+            try {
+                is = CutSweep.clips(h);
+            } catch (Exception e) {
+                android.util.Log.i("CutList", "No Kodi: " + e.getClass().getSimpleName());
+            }
+            List<CutSweep.Clip> them = is;
+            main.post(() -> {
+                failed = them == null;
+                if (them != null) clips = them;
+                refresh();
+            });
+        }, "cut-list").start();
+    }
+
+    // ---- What's going on
+
+    @Override
+    public void changed() {
+        later();
+    }
+
+    @Override
+    public void changed(String file) {
+        later();
+    }
+
+    /** They come quickly when it asks about all of them */
+    private void later() {
+        main.removeCallbacks(refresh);
+        main.postDelayed(refresh, 100);
+    }
+
+    private static int kind(CutSweep.Clip c, CutStore.Known k) {
+        if (!k.cuts(c.lengthMs).isEmpty()) return MARKED;
+        if (k.own != null) return NONE;
+        if (k.askedAt == 0) return NEW;
+        return k.video == null ? UNCLEAR : NONE;
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void refresh() {
+        if (!isAdded() || getView() == null) return;
+        known = CutStore.all(requireContext());
+        int[] count = new int[CHIPS.length];
+        int fresh = 0, asked = 0;
+        long now = System.currentTimeMillis(), since = CutSweep.unfinished(requireContext());
+        shown.clear();
+        if (clips != null) for (CutSweep.Clip c : clips) {
+            CutStore.Known k = CutStore.in(known, c.file);
+            int kind = kind(c, k);
+            count[ALL]++;
+            count[kind]++;
+            if (c.isNew(k, now, since)) fresh++;
+            if (k.askedAt > 0 && k.own == null) asked++;
+            if (shows == ALL || shows == kind) shown.add(c);
+        }
+        for (int n = 0; n < CHIPS.length; n++) ((Chip) requireView().findViewById(CHIPS[n])).setText(getString(NAMES[n], count[n]));
+        rows.notifyDataSetChanged();
+
+        boolean runs = CutSweep.runs();
+        bar.setVisibility(runs || clips == null && !failed ? View.VISIBLE : View.GONE);
+        boolean unknown = !runs || CutSweep.total() == 0;
+        if (bar.isIndeterminate() != unknown) {
+            // It can't change from one to the other while it's seen
+            bar.setVisibility(View.INVISIBLE);
+            bar.setIndeterminate(unknown);
+            if (runs || clips == null && !failed) bar.setVisibility(View.VISIBLE);
+        }
+        if (!unknown) {
+            bar.setMax(CutSweep.total());
+            bar.setProgressCompat(CutSweep.done(), false);
+        }
+        stop.setVisibility(runs ? View.VISIBLE : View.GONE);
+        if (!runs) stop.setEnabled(true);
+        news.setVisibility(!runs && fresh > 0 ? View.VISIBLE : View.GONE);
+        boolean goesOn = since > 0 || CutSweep.end() == CutSweep.End.STOPPED || CutSweep.end() == CutSweep.End.NO_ANSWER;
+        news.setText(getString(goesOn ? R.string.cuts_all_go_on : R.string.cuts_all_ask_new, fresh));
+        all.setVisibility(!runs && asked > 0 ? View.VISIBLE : View.GONE);
+        again.setVisibility(!runs && failed ? View.VISIBLE : View.GONE);
+        chips.setVisibility(count[ALL] > 0 ? View.VISIBLE : View.GONE);
+        says.setText(text(runs, fresh, goesOn, count));
+    }
+
+    private String text(boolean runs, int fresh, boolean goesOn, int[] count) {
+        if (runs) return CutSweep.total() == 0 ? getString(R.string.cuts_all_begins) : getString(R.string.cuts_all_so_far, CutSweep.done(), CutSweep.total())
+                + "\n" + (CutSweep.waits() ? getString(R.string.cuts_all_waits) : CutSweep.current() == null ? "" : CutSweep.current());
+        if (host == null || failed) return getString(R.string.cuts_all_no_kodi);
+        if (clips == null) return getString(R.string.cuts_all_loads);
+        if (clips.isEmpty()) return getString(R.string.cuts_all_no_clips);
+        String how = "";
+        switch (CutSweep.end()) {
+            case DONE: how = getString(R.string.cuts_all_done, CutSweep.done(), CutSweep.marked()); break;
+            case STOPPED: how = getString(R.string.cuts_all_stopped, CutSweep.done(), CutSweep.total()); break;
+            case NO_ANSWER: how = getString(R.string.cuts_all_no_answer, CutSweep.done(), CutSweep.total()); break;
+            case NO_KODI: how = getString(R.string.cuts_all_no_kodi); break;
+            default:
+        }
+        String unclear = count[UNCLEAR] > 0 ? getString(R.string.cuts_all_help) : "";
+        if (how.isEmpty() && fresh > 0) return getString(goesOn ? R.string.cuts_all_unfinished : R.string.cuts_all_about);
+        return how.isEmpty() ? unclear.isEmpty() ? getString(R.string.cuts_all_known) : unclear : unclear.isEmpty() ? how : how + "\n" + unclear;
+    }
+
+    // ---- What somebody wants
+
+    private void ask(boolean again) {
+        HostInfo h = host;
+        if (h == null) return;
+        Context c = requireContext();
+        if (!PlayerSettings.on(c, PlayerSettings.SPONSORBLOCK) || !PlayerSettings.on(c, PlayerSettings.CUTS)) {
+            new MaterialAlertDialogBuilder(c).setTitle(R.string.cuts_all_off_title).setMessage(R.string.cuts_setting_sponsorblock_about)
+                    .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.cuts_switch_on, (d, w) -> {
+                        PlayerSettings.set(c, PlayerSettings.CUTS, true);
+                        PlayerSettings.set(c, PlayerSettings.SPONSORBLOCK, true);
+                        CutSweep.start(c, h, again);
+                    }).show();
+            return;
+        }
+        if (!again) {
+            CutSweep.start(c, h, false);
+            return;
+        }
+        new MaterialAlertDialogBuilder(c).setTitle(R.string.cuts_all_again_title).setMessage(R.string.cuts_all_again_about)
+                .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.cuts_all_ask_all, (d, w) -> CutSweep.start(c, h, true)).show();
+    }
+
+    private void open(CutSweep.Clip clip) {
+        HostInfo h = host;
+        if (h == null) return;
+        Context c = requireContext();
+        CutStore.Known k = CutStore.in(known, clip.file);
+        long length = k.lengthMs > 0 ? k.lengthMs : clip.lengthMs;
+        List<String> what = new ArrayList<>();
+        List<Runnable> does = new ArrayList<>();
+        if (k.own == null) {
+            what.add(getString(R.string.cuts_all_this_again));
+            does.add(() -> {
+                note(clip, R.string.cuts_asking);
+                CutFinder.ask(c, h, clip.file, length, r -> answered(clip, r));
+            });
+            what.add(getString(R.string.cuts_all_which));
+            does.add(() -> choose(h, clip, length));
+            what.add(getString(R.string.cuts_whole));
+            does.add(() -> CutStore.keepOwn(c, clip.file, length, Cuts.NONE));
+        } else {
+            what.add(getString(R.string.cuts_all_not_mine));
+            does.add(() -> CutStore.keepOwn(c, clip.file, length, null));
+        }
+        new MaterialAlertDialogBuilder(c).setTitle(clip.name).setItems(what.toArray(new String[0]), (d, n) -> does.get(n).run()).show();
+    }
+
+    private void choose(HostInfo h, CutSweep.Clip clip, long length) {
+        Context c = requireContext();
+        note(clip, R.string.cuts_asking);
+        CutChooser.show(c, h, clip.file, length, () -> note(clip, 0), (video, on) -> {
+            note(clip, R.string.cuts_asking);
+            CutFinder.is(c, h, clip.file, length, video, on, r -> answered(clip, r));
+        });
+    }
+
+    private void answered(CutSweep.Clip clip, CutFinder.Result r) {
+        note(clip, r == CutFinder.Result.NO_ANSWER ? R.string.cuts_no_answer : 0);
+    }
+
+    /** What's going on with one of them right now, in its row */
+    private final Map<String, Integer> notes = new HashMap<>();
+
+    private void note(CutSweep.Clip clip, @StringRes int what) {
+        if (what == 0) notes.remove(clip.file);
+        else notes.put(clip.file, what);
+        refresh();
+    }
+
+    private String status(CutSweep.Clip c) {
+        Integer note = notes.get(c.file);
+        if (note != null) return getString(note);
+        CutStore.Known k = CutStore.in(known, c.file);
+        Cuts cuts = k.cuts(c.lengthMs);
+        if (!cuts.isEmpty()) {
+            long length = k.lengthMs;
+            String where = CutChooser.seconds(cuts.begins()) + " – " + CutChooser.seconds(cuts.ends(length)) + (cuts.between(length).isEmpty() ? "" : " " + getString(R.string.cuts_all_and_between));
+            return getString(k.own != null ? R.string.cuts_all_is_mine : R.string.cuts_all_is_marked, where, CutChooser.seconds(cuts.length()));
+        }
+        if (k.own != null) return getString(R.string.cuts_whole_by_you);
+        if (k.askedAt == 0) return getString(c.canBe() ? R.string.cuts_all_is_new : R.string.cuts_all_is_no_clip);
+        return getString(k.video == null ? R.string.cuts_all_is_unclear : R.string.cuts_all_is_none);
+    }
+
+    private final class Rows extends RecyclerView.Adapter<Row> {
+        @NonNull
+        @Override
+        public Row onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            return new Row(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_cuts_video, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Row row, int n) {
+            CutSweep.Clip c = shown.get(n);
+            row.name.setText(c.name);
+            row.status.setText(status(c));
+            row.itemView.setOnClickListener(v -> open(c));
+        }
+
+        @Override
+        public int getItemCount() {
+            return shown.size();
+        }
+    }
+
+    private static final class Row extends RecyclerView.ViewHolder {
+        final TextView name, status;
+
+        Row(View v) {
+            super(v);
+            name = v.findViewById(android.R.id.text1);
+            status = v.findViewById(android.R.id.text2);
+            android.util.TypedValue ripple = new android.util.TypedValue();
+            v.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+            v.setBackgroundResource(ripple.resourceId);
+            // In line with what's above it, and not as in a dialog
+            int side = Math.round(16 * v.getResources().getDisplayMetrics().density);
+            v.setPaddingRelative(side, v.getPaddingTop(), side, v.getPaddingBottom());
+        }
+    }
+}

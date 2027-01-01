@@ -205,6 +205,8 @@ public final class SettingsBackup {
             exported.pictures++;
         }
 
+        org.xbmc.kore.player.CutBackup.export(context, root);
+
         OutputStream out = openForWriting(context, uri);
         if (out == null) throw new IOException("Can't write " + uri);
         try {
@@ -307,6 +309,8 @@ public final class SettingsBackup {
         imported.settings = settings.size();
         write(TagPlaylists.storage(context), moveToHosts(typedFromJson(root.get(KEY_PLAYLISTS)), hostIds),
               hostIds.values());
+
+        org.xbmc.kore.player.CutBackup.apply(context, root);
 
         // Folder pictures: the imported hosts get the file's, the other hosts keep theirs
         Map<String, String> pictures = new HashMap<>();

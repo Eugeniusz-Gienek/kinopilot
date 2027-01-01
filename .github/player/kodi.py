@@ -138,7 +138,13 @@ def tags():
     return sorted({t for known in library.values() for t in known["tag"]})
 
 
+web = {"marks": {}, "videos": [], "links": {}, "library": [], "down": False, "asked": []}
+
+
 def music_videos(p):
+    if web["library"]:
+        return {"limits": {"start": 0, "end": len(web["library"]), "total": len(web["library"])},
+                "musicvideos": [dict(v, streamdetails={"video": []}, uniqueid={"youtube": v["link"]} if "link" in v else {}) for v in web["library"]]}
     by = p.get("filter") or {}
     if "or" in by:
         found = [f for f in library if any(r["field"] == "filename" and os.path.basename(f).startswith(r["value"]) for r in by["or"])]
@@ -237,7 +243,6 @@ def open_it(p):
 
 # A player with a clock: what it plays, one after the other, and what was done to it. And what SponsorBlock and YouTube know
 tv = {"files": [], "lengths": [], "now": 0, "from": 0.0, "since": 0.0, "speed": 1, "did": [], "left": {}}
-web = {"marks": {}, "videos": [], "links": {}, "asked": []}
 
 
 def tv_at():
@@ -267,7 +272,7 @@ def try_tv(p):
 
 
 def try_web(p):
-    web.update({"marks": p.get("marks", {}), "videos": p.get("videos", []), "links": p.get("links", {}), "asked": []})
+    web.update({"marks": p.get("marks", {}), "videos": p.get("videos", []), "links": p.get("links", {}), "library": p.get("library", []), "down": p.get("down", False), "asked": []})
     return "OK"
 
 
@@ -434,6 +439,8 @@ class Kodi(BaseHTTPRequestHandler):
         path = urllib.parse.unquote(self.path)
         if path.startswith("/api/skipSegments/"):
             known = marked(path)
+            if web["down"]:
+                return self.answer(503, b"Later")
             return self.answer(200 if known else 404, json.dumps(known).encode())
         if path == "/asked":
             return self.answer(200, json.dumps(asked_for).encode())

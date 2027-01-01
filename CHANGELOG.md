@@ -7,6 +7,8 @@ Music videos without what isn't music: the talking before the song, the credits 
 
 If you like, Kinopilot asks SponsorBlock for music videos, where people have marked that for many of them. It's off until you switch it on in the settings. Only the first characters of a scrambled video number are sent, so SponsorBlock doesn't learn which video it is. If Kodi doesn't know a video's link, it can be found on YouTube by band, song and length; that has a switch of its own. A link that Kodi knows always comes first. Bands that have another name by now are found, too, and if it isn't clear which video it is, you choose it from a list: then the band's other videos are found by themselves.
 
+What's known stays on the phone, so it's there without the internet, too, and whatever happens to SponsorBlock. "Skipped in music videos", in the settings and in the menu of the music videos, lists all of them with what's skipped in each, and asks about all new ones or all of them again, also in the background. What you've set by hand goes along when the settings are exported.
+
 It works in the built-in player, and on any Kodi as long as Kinopilot is connected to it, without an add-on. Your videos and Kodi's settings stay as they are. Who goes into such a part by hand sees it, and a video can be set to always play from beginning to end.
 
 Also: when Wi-Fi is away for a moment, the notification with Kodi's controls stays and goes on afterwards.

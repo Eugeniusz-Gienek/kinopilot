@@ -334,6 +334,12 @@
             android:dependency="pref_cuts_sponsorblock"
             app:singleLineTitle="false"/>
 
+        <Preference
+            android:key="pref_cuts_all"
+            android:title="@string/cuts_all_title"
+            android:summary="@string/cuts_all_setting_about"
+            app:singleLineTitle="false"/>
+
         <!-- Phones with a 4K screen run it at a lower size: 4K videos in full screen switch it over -->
         <SwitchPreferenceCompat
             android:key="pref_player_4k"

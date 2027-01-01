@@ -125,11 +125,16 @@ public class MusicVideoListFragment extends MusicCursorListFragment {
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         WideView.onCreateOptionsMenu(requireContext(), menu, inflater);
         super.onCreateOptionsMenu(menu, inflater);
+        menu.add(Menu.NONE, R.id.cut_list, 22, R.string.cuts_all_title);
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (WideView.onOptionsItemSelected(requireContext(), item, this::viewChanged)) return true;
+        if (item.getItemId() == R.id.cut_list) {
+            startActivity(new android.content.Intent(requireContext(), org.xbmc.kore.player.CutListActivity.class));
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 

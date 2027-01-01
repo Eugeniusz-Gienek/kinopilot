@@ -15,23 +15,17 @@
  */
 package org.xbmc.kore.player;
 
-import android.app.SearchManager;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -45,13 +39,11 @@ import androidx.media3.extractor.DefaultExtractorsFactory;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
-import org.xbmc.kore.ui.sections.file.FileListView;
 
 import java.util.Locale;
 
@@ -370,80 +362,12 @@ public final class CutsSheet extends BottomSheetDialogFragment {
         }
     }
 
-    /** What it could be, by what YouTube finds */
     private void choose() {
         does.setEnabled(false);
-        CutFinder.choice(host, file, length, all -> {
-            if (!isAdded() || getView() == null) return;
-            does.setEnabled(true);
-            if (all == null || all.isEmpty()) {
-                askWhichOne();
-                return;
-            }
-            Context c = requireContext();
-            android.widget.ArrayAdapter<YouTube.Found> rows = new android.widget.ArrayAdapter<YouTube.Found>(c, R.layout.item_cuts_video, android.R.id.text1, all) {
-                @NonNull
-                @Override
-                public View getView(int position, @Nullable View v, @NonNull ViewGroup parent) {
-                    View row = super.getView(position, v, parent);
-                    YouTube.Found f = all.get(position);
-                    boolean same = Math.abs(f.lengthMs - length) <= CutStore.SAME_LENGTH_MS;
-                    ((TextView) row.findViewById(android.R.id.text1)).setText(f.title);
-                    ((TextView) row.findViewById(android.R.id.text2)).setText(f.by + " · " + seconds(f.lengthMs) + (same ? " · " + getString(R.string.cuts_as_long) : ""));
-                    return row;
-                }
-            };
-            new MaterialAlertDialogBuilder(c).setTitle(getString(R.string.cuts_choose_title, seconds(length)))
-                    .setAdapter(rows, (d, n) -> itIs(all.get(n).id, all.get(n)))
-                    .setNegativeButton(android.R.string.cancel, null).setNeutralButton(R.string.cuts_enter_link, (d, n) -> askWhichOne()).show();
+        CutChooser.show(requireContext(), host, file, length, () -> {
+            if (isAdded() && getView() != null) does.setEnabled(true);
+        }, (video, on) -> {
+            if (isAdded()) itIs(video, on);
         });
-    }
-
-    private static String seconds(long ms) {
-        long s = Math.round(ms / 1000.);
-        return String.format(Locale.getDefault(), "%d:%02d", s / 60, s % 60);
-    }
-
-    private void askWhichOne() {
-        Context c = requireContext();
-        EditText link = new EditText(c);
-        link.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        link.setHint("https://youtu.be/…");
-        link.setSingleLine(true);
-        FrameLayout room = new FrameLayout(c);
-        int side = Math.round(24 * getResources().getDisplayMetrics().density);
-        room.setPadding(side, side / 3, side, 0);
-        room.addView(link);
-        androidx.appcompat.app.AlertDialog d = new MaterialAlertDialogBuilder(c).setTitle(R.string.cuts_link_title).setMessage(R.string.cuts_link_about).setView(room)
-                .setPositiveButton(R.string.cuts_link_use, null).setNegativeButton(android.R.string.cancel, null).setNeutralButton(R.string.cuts_link_look, null).create();
-        d.setOnShowListener(x -> {
-            d.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String id = YouTube.idOfLink(link.getText().toString());
-                if (id == null) {
-                    link.setError(getString(R.string.cuts_link_wrong));
-                    return;
-                }
-                d.dismiss();
-                itIs(id, null);
-            });
-            // It stays open for when somebody comes back with the link
-            d.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener(v -> lookOnYouTube());
-        });
-        d.show();
-    }
-
-    private void lookOnYouTube() {
-        String name = file.substring(Math.max(file.lastIndexOf('/'), file.lastIndexOf('\\')) + 1).replaceFirst("\\.[A-Za-z0-9]{2,5}$", "");
-        String[] parts = FileListView.artistTitleFromFileName(name + ".x");
-        String what = parts == null ? name : parts[0] + " " + parts[1];
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results").buildUpon().appendQueryParameter("search_query", what).build()));
-        } catch (ActivityNotFoundException e) {
-            try {
-                startActivity(new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, what));
-            } catch (ActivityNotFoundException none) {
-                Toast.makeText(requireContext(), R.string.cuts_no_browser, Toast.LENGTH_LONG).show();
-            }
-        }
     }
 }

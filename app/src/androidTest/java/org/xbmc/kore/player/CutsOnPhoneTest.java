@@ -50,6 +50,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Map;
 
 /** What isn't music is left out, on the phone and on something that answers like Kodi (.github/player/kodi.py) */
 @RunWith(AndroidJUnit4.class)
@@ -71,12 +72,14 @@ public class CutsOnPhoneTest extends OnPhone {
     @After
     public void asItWas() throws Exception {
         tellKodi("Test.Tv", "{\"files\":[],\"lengths\":[]}");
+        // Its library isn't for the others
+        tellKodi("Test.Web", "{}");
         forget();
         closeAll();
     }
 
     private void forget() throws Exception {
-        prefs.edit().remove(PlayerSettings.CUTS).remove(PlayerSettings.SPONSORBLOCK).remove(PlayerSettings.CUTS_SEARCH).commit();
+        prefs.edit().remove(PlayerSettings.CUTS).remove(PlayerSettings.SPONSORBLOCK).remove(PlayerSettings.CUTS_SEARCH).remove(CutSweep.SINCE).commit();
         CutFinder.forgetLooks();
         CutStore.keepChannel(app, "band", "nobody's", "Band");
         onMain(() -> {
@@ -194,7 +197,7 @@ public class CutsOnPhoneTest extends OnPhone {
         assertEquals("with its new name", "YouTube: New Name Talk", tv().path("web").path(0).asText());
 
         // YouTube knows nothing like it. But by now Kodi has the link
-        again("{\"videos\":[]}");
+        again("{\"videos\":[{\"id\":\"BBBBBBBBBBB\",\"title\":\"Another Song\",\"length\":\"3:00\",\"by\":\"Others\"}]}");
         play(TALK);
         until("not found", () -> CutStore.of(app, TALK).askedAt > 0 && CutStore.of(app, TALK).video == null);
         onMain(() -> { it().finish(); return null; });
@@ -221,9 +224,104 @@ public class CutsOnPhoneTest extends OnPhone {
         tellKodi("Test.Web", web);
     }
 
+    /** All of them at once, so that it's known before they're played. And it stays, whoever is offline */
+    @Test
+    public void allOfThem() throws Exception {
+        prefs.edit().putBoolean(PlayerSettings.SPONSORBLOCK, true).commit();
+        CutSweep.hurry = 20;
+        String[] files = {"/clips/Band - Linked.mkv", "/clips/Band - Named.mkv", "/clips/Band - Unclear.mkv", "/clips/Band - Nothing.mkv", "/clips/Band - Mine.mkv"};
+        onMain(() -> {
+            for (String f : files) {
+                CutStore.keepFound(app, f, 200_000, null, CutStore.BY_NAME, Cuts.NONE, 0);
+                CutStore.keepOwn(app, f, 200_000, f.contains("Mine") ? Cuts.of(0, 5000) : null);
+            }
+            return null;
+        });
+        String web = "\"marks\":{\"LLLLLLLLLLL\":[[0,10],[190,200]],\"MMMMMMMMMMM\":[[0,20]]},"
+                     + "\"videos\":[{\"id\":\"MMMMMMMMMMM\",\"title\":\"Band - Named\",\"length\":\"3:20\",\"by\":\"Band\"}],"
+                     + "\"library\":[{\"file\":\"/clips/Band - Linked.mkv\",\"title\":\"Linked\",\"artist\":[\"Band\"],\"runtime\":200,\"link\":\"LLLLLLLLLLL\"},"
+                         + "{\"file\":\"/clips/Band - Named.mkv\",\"title\":\"Named\",\"artist\":[\"Band\"],\"runtime\":200},"
+                         + "{\"file\":\"/clips/Band - Unclear.mkv\",\"title\":\"Unclear\",\"artist\":[\"Band\"],\"runtime\":200},"
+                         + "{\"file\":\"/clips/Band - Nothing.mkv\",\"title\":\"Nothing\",\"artist\":[\"Band\"],\"runtime\":200,\"link\":\"NNNNNNNNNNN\"},"
+                         + "{\"file\":\"/clips/Band - Mine.mkv\",\"title\":\"Mine\",\"artist\":[\"Band\"],\"runtime\":200}]";
+        tellKodi("Test.Web", "{" + web + "}");
+        open(CutListActivity.class);
+        until("the list", () -> resumed().findViewById(R.id.cut_list_ask_new).isShown());
+        assertEquals(app.getString(R.string.cuts_all_ask_new, 4), onMain(() -> ((TextView) resumed().findViewById(R.id.cut_list_ask_new)).getText().toString()));
+        take("all music videos");
+        assertTrue(onMain(() -> resumed().findViewById(R.id.cut_list_ask_new).performClick()));
+        until("done", () -> CutSweep.end() == CutSweep.End.DONE);
+        assertEquals("0-10000 190000-200000", onMain(() -> CutStore.of(app, files[0]).found.toString()));
+        assertEquals("0-20000", onMain(() -> CutStore.of(app, files[1]).found.toString()));
+        assertEquals(null, onMain(() -> CutStore.of(app, files[2]).video));
+        assertEquals("NNNNNNNNNNN", onMain(() -> CutStore.of(app, files[3]).video));
+        assertEquals("nobody has asked about mine", 0L, onMain(() -> CutStore.of(app, files[4]).askedAt).longValue());
+        assertEquals("two for YouTube, three for SponsorBlock: " + tv().path("web"), 5, tv().path("web").size());
+        SystemClock.sleep(500);
+        take("all music videos, checked");
+
+        // All of them again: which video it is stays, so YouTube is only asked where it isn't known
+        again();
+        until("done again", () -> CutSweep.end() == CutSweep.End.DONE);
+        assertEquals(String.valueOf(tv().path("web")), 9, tv().path("web").size());
+
+        // It's gone for good: everything stays
+        tellKodi("Test.Web", "{\"down\":true," + web + "}");
+        again();
+        until("no answer", () -> CutSweep.end() == CutSweep.End.NO_ANSWER);
+        assertEquals("0-10000 190000-200000", onMain(() -> CutStore.of(app, files[0]).found.toString()));
+        SystemClock.sleep(500);
+        take("SponsorBlock is away");
+
+        // It's back, and the rest is still to do: those with a video. YouTube was there for the other one
+        tellKodi("Test.Web", "{" + web + "}");
+        until("there's a rest", () -> {
+            TextView news = resumed().findViewById(R.id.cut_list_ask_new);
+            return news.isShown() && news.getText().toString().equals(app.getString(R.string.cuts_all_go_on, 3));
+        });
+        onMain(() -> resumed().findViewById(R.id.cut_list_ask_new).performClick());
+        until("the rest is done", () -> CutSweep.end() == CutSweep.End.DONE && CutSweep.done() == 3 && CutSweep.unfinished(app) == 0);
+
+        // The unclear one
+        tap("Band - Unclear");
+        node(app.getString(R.string.cuts_all_which));
+        take("one of all music videos");
+        tap(app.getString(R.string.cuts_all_which));
+        node(app.getString(R.string.cuts_choose_title, "3:20"));
+        tap("Band - Named");
+        until("it's clear", () -> CutStore.of(app, files[2]).by == CutStore.BY_HAND && CutStore.of(app, files[2]).found.toString().equals("0-20000"));
+
+        // What's done by hand goes along with the settings
+        com.fasterxml.jackson.databind.node.ObjectNode backup = new ObjectMapper().createObjectNode();
+        CutBackup.export(app, backup);
+        onMain(() -> {
+            CutStore.keepOwn(app, files[4], 200_000, null);
+            CutStore.keepFound(app, files[2], 200_000, null, CutStore.BY_NAME, Cuts.NONE, 0);
+            return null;
+        });
+        CutBackup.apply(app, new ObjectMapper().readTree(backup.toString()));
+        Map<String, CutStore.Known> all = CutStore.all(app);
+        assertEquals("0-5000", String.valueOf(CutStore.in(all, files[4]).own));
+        assertEquals("MMMMMMMMMMM", CutStore.in(all, files[2]).video);
+        assertEquals(CutStore.BY_HAND, CutStore.in(all, files[2]).by);
+    }
+
+    private void again() throws Exception {
+        until("the button", () -> resumed().findViewById(R.id.cut_list_ask_all).isShown());
+        onMain(() -> resumed().findViewById(R.id.cut_list_ask_all).performClick());
+        node(app.getString(R.string.cuts_all_again_title));
+        // The dialog's button is called like the one behind it
+        onMain(() -> {
+            CutSweep.start(resumed(), HostManager.getInstance(app).getHostInfo(), true);
+            return null;
+        });
+        shell("input keyevent 4");
+    }
+
     /** Kodi does it with what any Kodi can do */
     @Test
     public void onKodi() throws Exception {
+        tellKodi("Test.Web", "{\"videos\":[{\"id\":\"BBBBBBBBBBB\",\"title\":\"Another Song\",\"length\":\"3:00\",\"by\":\"Others\"}]}");
         onMain(() -> {
             CutStore.keepOwn(app, TALK, LENGTH, Cuts.of(0, 12_000, 42_000, LENGTH));
             return null;
@@ -260,6 +358,7 @@ public class CutsOnPhoneTest extends OnPhone {
         until("which one", () -> text(R.id.cuts_says).equals(app.getString(R.string.cuts_which_one)));
         take("which video is it");
         press(R.id.cuts_does);
+        tap(app.getString(R.string.cuts_enter_link));
         node(app.getString(R.string.cuts_link_title));
         take("enter its link");
         tap(app.getString(android.R.string.cancel));
