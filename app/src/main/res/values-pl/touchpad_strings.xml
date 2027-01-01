@@ -33,9 +33,10 @@
     <string name="touchpad_no_way">Wskaźnik nie dociera do Kodi. Kodi słucha na porcie UDP %1$d: czy to właściwy port dla tego Kodi i czy nie blokuje go zapora?</string>
     <string name="touchpad_edit_host">Ustawienia tego Kodi</string>
     <string name="touchpad_speed">Touchpad: szybkość wskaźnika</string>
-    <string-array name="touchpad_speeds">
-        <item>Wolno</item>
-        <item>Normalnie</item>
-        <item>Szybko</item>
-    </string-array>
+    <string name="touchpad_speeds">Szybkość wskaźnika i przewijania</string>
+    <string name="touchpad_pointer">Wskaźnik</string>
+    <string name="touchpad_scrolling">Przewijanie</string>
+    <string name="touchpad_scroll_speed">Touchpad: szybkość przewijania</string>
+    <string name="touchpad_speeds_reset">Przywróć</string>
+    <string name="touchpad_speeds_done">Gotowe</string>
 </resources>

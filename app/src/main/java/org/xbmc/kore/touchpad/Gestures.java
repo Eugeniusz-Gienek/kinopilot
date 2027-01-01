@@ -44,7 +44,7 @@ final class Gestures {
     private static final long TAP_MS = 250, AGAIN_MS = 300, HOLD_MS = 450;
     private static final float AGAIN_NEAR = 40;
     /** One notch. The lists in Kodi move by a row then */
-    static final float NOTCH = 26;
+    private static final float NOTCH = 26;
     /** When two fingers leave while moving, it rolls on: slower and slower, and it stops when somebody touches the pad */
     private static final float ROLLS_FROM = 0.35f, ROLLS_MOST = 3.5f, SLOWS_IN_MS = 420;
 
@@ -61,6 +61,13 @@ final class Gestures {
     private float rest, speed;
     private long rolledAt;
     private boolean rolling;
+    /** As somebody likes it: 1 is as it comes */
+    private float pointers = 1, scrolls = 1;
+
+    void setSpeeds(float pointer, float scrolling) {
+        pointers = pointer;
+        scrolls = scrolling;
+    }
 
     Gestures(Does does) {
         this.does = does;
@@ -154,7 +161,7 @@ final class Gestures {
         this.y = y;
         movedAt = at;
         if (fingers == 1) {
-            float gain = gain((float) Math.hypot(dx, dy) / ms);
+            float gain = pointers * gain((float) Math.hypot(dx, dy) / ms);
             does.move(dx * gain, dy * gain);
         } else if (fingers == 2) {
             float by = way == UPRIGHT ? dy : dx;
@@ -165,12 +172,12 @@ final class Gestures {
 
     /** The faster a finger, the further the pointer: slowly it's exact, and quickly one swipe crosses the screen */
     static float gain(float dpPerMs) {
-        return 1 + Math.max(0, Math.min(2.5f, (dpPerMs - 0.2f) * 2.2f));
+        return 0.45f + Math.max(0, Math.min(1.6f, (dpPerMs - 0.15f) * 1.2f));
     }
 
     /** Fingers up show what's further down, as on the phone itself */
     private void scroll(float by) {
-        rest -= by;
+        rest -= by * scrolls;
         int notches = (int) (rest / NOTCH);
         if (notches == 0) return;
         rest -= notches * NOTCH;

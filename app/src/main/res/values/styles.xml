@@ -318,6 +318,13 @@
         <item name="cornerRadius">20dp</item>
     </style>
 
+    <style name="Widget.Kore.TouchpadSmallButton" parent="Widget.Kore">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">?attr/colorOnSurfaceVariant</item>
+    </style>
+
     <!-- "4K", "HDR" on a video's picture (see VideoMark) -->
     <style name="Widget.Kore.VideoMark" parent="">
         <item name="android:layout_width">wrap_content</item>

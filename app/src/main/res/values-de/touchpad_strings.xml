@@ -33,9 +33,10 @@
     <string name="touchpad_no_way">Der Zeiger kommt nicht bei Kodi an. Kodi wartet am UDP-Port %1$d darauf: Ist das der richtige für dieses Kodi, und lässt ihn eine Firewall durch?</string>
     <string name="touchpad_edit_host">Einstellungen für dieses Kodi</string>
     <string name="touchpad_speed">Touchpad: Tempo des Zeigers</string>
-    <string-array name="touchpad_speeds">
-        <item>Langsam</item>
-        <item>Normal</item>
-        <item>Schnell</item>
-    </string-array>
+    <string name="touchpad_speeds">Tempo von Zeiger und Scrollen</string>
+    <string name="touchpad_pointer">Zeiger</string>
+    <string name="touchpad_scrolling">Scrollen</string>
+    <string name="touchpad_scroll_speed">Touchpad: Tempo beim Scrollen</string>
+    <string name="touchpad_speeds_reset">Zurücksetzen</string>
+    <string name="touchpad_speeds_done">Fertig</string>
 </resources>

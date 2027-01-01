@@ -96,6 +96,34 @@ public class TouchpadOnPhoneTest extends OnPhone {
         button(R.id.touchpad_right);
         untilKodi("the right button, too", p -> "ContextMenu".equals(did(p)));
 
+        int home = kodi().path("did").size();
+        button(R.id.touchpad_home);
+        untilKodi("home", p -> "Input.Home".equals(did(p)) && p.path("did").size() == home + 1);
+        button(R.id.touchpad_back);
+        untilKodi("back with its button", p -> "Input.Back".equals(did(p)));
+
+        // Twice as fast, and it's tried while the sliders are there
+        int from = last(kodi(), 0);
+        swipe(1, 0, -150);
+        SystemClock.sleep(500);
+        int slowly = from - last(kodi(), 0);
+        button(R.id.touchpad_speed);
+        until("sliders", () -> resumed().findViewById(R.id.touchpad_speeds).isShown());
+        take("touchpad speed");
+        onMain(() -> {
+            ((com.google.android.material.slider.Slider) resumed().findViewById(R.id.touchpad_pointer)).setValue(85);
+            return null;
+        });
+        from = last(kodi(), 0);
+        swipe(1, 0, -150);
+        SystemClock.sleep(500);
+        int quickly = from - last(kodi(), 0);
+        assertTrue(slowly + " " + quickly, slowly > 1000 && quickly > 1.5 * slowly);
+        assertTrue(onMain(() -> resumed().findViewById(R.id.touchpad_speeds_reset).performClick()));
+        assertEquals(50, PreferenceManager.getDefaultSharedPreferences(app).getInt("pref_touchpad_pointer", 0));
+        button(R.id.touchpad_speeds_done);
+        until("no sliders", () -> !resumed().findViewById(R.id.touchpad_speeds).isShown());
+
         onMain(() -> resumed().findViewById(R.id.touchpad_help).performClick());
         node(app.getString(R.string.live_view_got_it));
         take("touchpad help");

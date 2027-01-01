@@ -29,17 +29,21 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.slider.Slider;
 
 import org.xbmc.kore.R;
 import org.xbmc.kore.host.HostInfo;
 import org.xbmc.kore.host.HostManager;
 import org.xbmc.kore.jsonrpc.ApiCallback;
+import org.xbmc.kore.jsonrpc.ApiMethod;
 import org.xbmc.kore.jsonrpc.GenericApiMethod;
+import org.xbmc.kore.jsonrpc.method.Input;
 import org.xbmc.kore.liveview.LiveView;
 import org.xbmc.kore.liveview.LiveViewActivity;
 import org.xbmc.kore.ui.sections.hosts.EditHostActivity;
@@ -59,7 +63,10 @@ import java.util.Map;
  * add-on, and goes on with a real mouse if Live view has been set up for this Kodi.
  */
 public class TouchpadFragment extends Fragment {
-    public static final String PREF_SPEED = "pref_touchpad_speed";
+    private static final String PREF_POINTER = "pref_touchpad_pointer", PREF_SCROLLING = "pref_touchpad_scrolling";
+    private static final int AS_IT_COMES = 50;
+    /** So far a finger goes, in dp, for the pointer to cross the screen at the pace of the finger. The same on any phone or tablet */
+    private static final float ACROSS = 400;
     private static final String PREF_KNOWN = "pref_touchpad_known";
     private static final String POINTER = "Window.IsVisible(Pointer.xml)";
     /** Kodi shows the pointer as soon as it moves, and hides it after five seconds without */
@@ -70,6 +77,7 @@ public class TouchpadFragment extends Fragment {
     private HostManager hosts;
     private HostInfo host;
     private PadView pad;
+    private Gestures gestures;
     private View hint, problem;
     private TextView problemText;
     private Button problemDoes, problemAgain;
@@ -82,7 +90,6 @@ public class TouchpadFragment extends Fragment {
     private int round;
     /** Where the pointer is. It stays there for the next time */
     private static float x = 0.5f, y = 0.5f;
-    private float speed = 1;
     private long movedAt;
     private boolean looking, seen;
 
@@ -97,10 +104,29 @@ public class TouchpadFragment extends Fragment {
         problemDoes = all.findViewById(R.id.touchpad_problem_does);
         problemAgain = all.findViewById(R.id.touchpad_problem_again);
         problemAgain.setOnClickListener(v -> begin());
-        pad.setGestures(new Gestures(does));
+        gestures = new Gestures(does);
+        pad.setGestures(gestures);
         button(all.findViewById(R.id.touchpad_left), Gestures.LEFT);
         button(all.findViewById(R.id.touchpad_right), Gestures.RIGHT);
-        all.findViewById(R.id.touchpad_help).setOnClickListener(v -> help());
+        small(all, R.id.touchpad_back, new Input.Back());
+        small(all, R.id.touchpad_home, new Input.Home());
+        small(all, R.id.touchpad_osd, new Input.ExecuteAction(Input.ExecuteAction.OSD));
+        small(all, R.id.touchpad_info, new Input.ExecuteAction(Input.ExecuteAction.INFO));
+        // As on the remote
+        all.findViewById(R.id.touchpad_info).setOnLongClickListener(v -> {
+            call(new Input.ExecuteAction(Input.ExecuteAction.PLAYERPROCESSINFO));
+            return true;
+        });
+        small(all, R.id.touchpad_help, null).setOnClickListener(v -> help());
+        View speeds = all.findViewById(R.id.touchpad_speeds);
+        small(all, R.id.touchpad_speed, null).setOnClickListener(v ->
+            speeds.setVisibility(speeds.isShown() ? View.GONE : View.VISIBLE));
+        all.findViewById(R.id.touchpad_speeds_done).setOnClickListener(v -> speeds.setVisibility(View.GONE));
+        Slider pointer = slider(all, R.id.touchpad_pointer, PREF_POINTER), scrolling = slider(all, R.id.touchpad_scrolling, PREF_SCROLLING);
+        all.findViewById(R.id.touchpad_speeds_reset).setOnClickListener(v -> {
+            pointer.setValue(AS_IT_COMES);
+            scrolling.setValue(AS_IT_COMES);
+        });
         hint.setVisibility(prefs().getBoolean(PREF_KNOWN, false) ? View.GONE : View.VISIBLE);
         all.findViewById(R.id.touchpad_hint_done).setOnClickListener(v -> {
             prefs().edit().putBoolean(PREF_KNOWN, true).apply();
@@ -111,6 +137,43 @@ public class TouchpadFragment extends Fragment {
 
     private android.content.SharedPreferences prefs() {
         return PreferenceManager.getDefaultSharedPreferences(requireContext());
+    }
+
+    private void call(ApiMethod<String> what) {
+        what.execute(hosts.getConnection(), new ApiCallback<String>() {
+            @Override
+            public void onSuccess(String result) { }
+
+            @Override
+            public void onError(int errorCode, String description) { }
+        }, main);
+    }
+
+    private View small(View all, int id, @Nullable ApiMethod<String> does) {
+        View b = all.findViewById(id);
+        TooltipCompat.setTooltipText(b, b.getContentDescription());
+        UIUtils.hapticOnPress(b);
+        if (does != null) b.setOnClickListener(v -> call(does));
+        return b;
+    }
+
+    private Slider slider(View all, int id, String pref) {
+        Slider s = all.findViewById(id);
+        s.setValue(Math.round(Math.max(0, Math.min(100, prefs().getInt(pref, AS_IT_COMES))) / 5f) * 5);
+        s.addOnChangeListener((slider, value, byHand) -> {
+            prefs().edit().putInt(pref, (int) value).apply();
+            speeds();
+        });
+        return s;
+    }
+
+    /** From less than half to more than double */
+    private static float times(int percent) {
+        return (float) Math.pow(2.7, (percent - AS_IT_COMES) / 50.);
+    }
+
+    private void speeds() {
+        gestures.setSpeeds(times(prefs().getInt(PREF_POINTER, AS_IT_COMES)), times(prefs().getInt(PREF_SCROLLING, AS_IT_COMES)));
     }
 
     /** It goes down and comes up with the finger, so another one can move the pointer meanwhile. Only these can be felt */
@@ -142,10 +205,8 @@ public class TouchpadFragment extends Fragment {
     private final Gestures.Does does = new Gestures.Does() {
         @Override
         public void move(float dx, float dy) {
-            // The pad's width is the screen's. That one is a wide one
-            float by = speed / pad.widthDp();
-            x = Math.max(0, Math.min(1, x + dx * by));
-            y = Math.max(0, Math.min(1, y + dy * by * 16 / 9));
+            x = Math.max(0, Math.min(1, x + dx / ACROSS));
+            y = Math.max(0, Math.min(1, y + dy / ACROSS * 16 / 9));
             movedAt = android.os.SystemClock.uptimeMillis();
             if (mouse != null) mouse.move(x, y);
             if (!seen && !looking) {
@@ -182,11 +243,7 @@ public class TouchpadFragment extends Fragment {
     public void onStart() {
         super.onStart();
         hosts = HostManager.getInstance(requireContext());
-        try {
-            speed = Float.parseFloat(prefs().getString(PREF_SPEED, "1"));
-        } catch (NumberFormatException e) {
-            speed = 1;
-        }
+        speeds();
         onlyKodis = false;
         begin();
     }

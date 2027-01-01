@@ -15,133 +15,76 @@
    limitations under the License.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:baselineAligned="false"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <com.google.android.material.card.MaterialCardView
-        style="?attr/materialCardViewFilledStyle"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        app:cardCornerRadius="20dp">
-
-        <org.xbmc.kore.touchpad.PadView
-            android:id="@+id/touchpad_pad"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/touchpad" />
-
-        <ImageButton
-            android:id="@+id/touchpad_help"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="4dp"
-            android:alpha="0.6"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/touchpad_help"
-            android:src="@drawable/ic_round_help_24"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/touchpad_hint"
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_margin="16dp"
-            android:visibility="gone">
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:lineSpacingMultiplier="1.2"
-                        android:text="@string/touchpad_gestures"
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                    <Button
-                        android:id="@+id/touchpad_hint_done"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/live_view_got_it" />
-                </LinearLayout>
-            </ScrollView>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/touchpad_problem"
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_margin="16dp"
-            android:visibility="gone">
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/touchpad_problem_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <Button
-                        android:id="@+id/touchpad_problem_does"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" />
-
-                    <Button
-                        android:id="@+id/touchpad_problem_again"
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/live_view_try_again" />
-                </LinearLayout>
-            </ScrollView>
-        </com.google.android.material.card.MaterialCardView>
-    </com.google.android.material.card.MaterialCardView>
-
+    <!-- What isn't needed all the time: away from the two big ones -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:baselineAligned="false"
+        android:layout_marginBottom="4dp"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/touchpad_left"
-            style="@style/Widget.Kore.TouchpadButton"
-            android:layout_marginEnd="4dp"
-            android:text="@string/touchpad_left" />
+        <ImageButton
+            android:id="@+id/touchpad_back"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_touchpad_back_24" />
 
-        <Button
-            android:id="@+id/touchpad_right"
-            style="@style/Widget.Kore.TouchpadButton"
-            android:layout_marginStart="4dp"
-            android:text="@string/touchpad_right" />
+        <ImageButton
+            android:id="@+id/touchpad_home"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/home"
+            android:src="@drawable/ic_round_dashboard_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_osd"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/osd"
+            android:src="@drawable/ic_touchpad_menu_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_info"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/info"
+            android:src="@drawable/ic_touchpad_info_24" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/touchpad_speed"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/touchpad_speeds"
+            android:src="@drawable/ic_round_tune_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_help"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/touchpad_help"
+            android:src="@drawable/ic_round_help_24" />
     </LinearLayout>
+
+    <include
+        layout="@layout/touchpad_body"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 </LinearLayout>

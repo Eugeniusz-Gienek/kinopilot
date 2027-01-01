@@ -3,7 +3,7 @@ Changelog
 
 Kinopilot 1.7.0
 ---------------
-The phone as Kodi's touchpad: a new button at the top of the remote puts a touchpad in its place, with a left and a right mouse button below. One finger moves the pointer and a tap clicks. Holding opens the menu of what's under the pointer, two fingers scroll (with a swing it rolls on) or click with the right button, three fingers go back, or to the home screen when they move up. Only the two buttons vibrate, and the pointer's speed is in the settings.
+The phone as Kodi's touchpad: a new button at the top of the remote puts a touchpad in its place, with a left and a right mouse button below, and Back, Home, Kodi's menu and Info above it. One finger moves the pointer and a tap clicks. Holding opens the menu of what's under the pointer, two fingers scroll (with a swing it rolls on) or click with the right button, three fingers go back, or to the home screen when they move up. Only the buttons vibrate. How fast the pointer and scrolling are can be set right on the touchpad, and tried at once.
 
 It works with any Kodi, without an add-on. Where Live view is set up with the VNC server add-on, it's a real mouse, so dragging and clicking on the progress bar work, too. If Kodi doesn't let a pointer in, Kinopilot says which of its settings is off and can switch it on after asking.
 

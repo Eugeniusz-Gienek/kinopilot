@@ -46,13 +46,22 @@
             android:defaultValue="true"
             app:singleLineTitle="false"/>
 
-        <ListPreference
-            android:key="pref_touchpad_speed"
+        <SeekBarPreference
+            android:key="pref_touchpad_pointer"
             android:title="@string/touchpad_speed"
-            android:entries="@array/touchpad_speeds"
-            android:entryValues="@array/touchpad_speed_values"
-            android:defaultValue="1"
-            app:useSimpleSummaryProvider="true"
+            android:defaultValue="50"
+            android:max="100"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="false"
+            app:singleLineTitle="false"/>
+
+        <SeekBarPreference
+            android:key="pref_touchpad_scrolling"
+            android:title="@string/touchpad_scroll_speed"
+            android:defaultValue="50"
+            android:max="100"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="false"
             app:singleLineTitle="false"/>
 
         <MultiSelectListPreference

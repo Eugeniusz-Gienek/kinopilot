@@ -41,10 +41,6 @@ public final class PadView extends View {
         this.gestures = gestures;
     }
 
-    float widthDp() {
-        return Math.max(1, getWidth() / density);
-    }
-
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);

@@ -93,15 +93,29 @@ public class GesturesTest {
         on(Gestures.MOVE, 1, 60, 50, 20);
         assertEquals("and without a jump then", 0, x, 0);
         for (int n = 1; n <= 20; n++) on(Gestures.MOVE, 1, 60 + n, 50, 16);
-        assertEquals("slowly it's exact", 20, x, 0.01);
+        assertEquals("slowly it's exact", 9, x, 0.01);
         on(Gestures.UP, 1, 80, 50, 10);
         assertEquals("", did());
         x = 0;
         on(Gestures.DOWN, 1, 50, 50, 500);
         on(Gestures.MOVE, 1, 60, 50, 8);
         for (int n = 1; n <= 10; n++) on(Gestures.MOVE, 1, 60 + 20 * n, 50, 10);
-        assertTrue("quickly it goes further: " + x, x > 500);
+        assertTrue("quickly it goes further: " + x, x > 300);
         on(Gestures.UP, 1, 260, 50, 8);
+    }
+
+    @Test
+    public void asFastAsSomebodyLikesIt() {
+        g.setSpeeds(2, 0.5f);
+        on(Gestures.DOWN, 1, 50, 50, 500);
+        on(Gestures.MOVE, 1, 60, 50, 20);
+        for (int n = 1; n <= 20; n++) on(Gestures.MOVE, 1, 60 + n, 50, 16);
+        assertEquals(18, x, 0.01);
+        on(Gestures.UP, 1, 80, 50, 10);
+        on(Gestures.DOWN, 1, 50, 300, 500);
+        on(Gestures.MORE, 2, 80, 300, 20);
+        for (int n = 1; n <= 60; n++) on(Gestures.MOVE, 2, 80, 300 - 3 * n, 30);
+        assertEquals(3, notches);
     }
 
     @Test
@@ -112,7 +126,7 @@ public class GesturesTest {
         on(Gestures.DOWN, 1, 52, 50, 100);
         assertEquals("L+", did());
         for (int n = 1; n <= 20; n++) on(Gestures.MOVE, 1, 52 + 2 * n, 50, 16);
-        assertTrue(x > 20);
+        assertTrue(x > 12);
         on(Gestures.UP, 1, 92, 50, 16);
         assertEquals("L-", did());
 

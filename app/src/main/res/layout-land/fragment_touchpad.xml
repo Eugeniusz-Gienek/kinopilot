@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright 2026 Eugeniusz-Gienek
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- What isn't needed all the time: away from the two big ones -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="4dp"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/touchpad_back"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_touchpad_back_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_home"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/home"
+            android:src="@drawable/ic_round_dashboard_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_osd"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/osd"
+            android:src="@drawable/ic_touchpad_menu_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_info"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/info"
+            android:src="@drawable/ic_touchpad_info_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_speed"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/touchpad_speeds"
+            android:src="@drawable/ic_round_tune_24" />
+
+        <ImageButton
+            android:id="@+id/touchpad_help"
+            style="@style/Widget.Kore.TouchpadSmallButton"
+            android:layout_width="48dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/touchpad_help"
+            android:src="@drawable/ic_round_help_24" />
+    </LinearLayout>
+
+    <include
+        layout="@layout/touchpad_body"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1" />
+</LinearLayout>

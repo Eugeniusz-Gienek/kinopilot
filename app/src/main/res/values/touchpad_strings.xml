@@ -33,14 +33,10 @@
     <string name="touchpad_no_way">The pointer doesn’t get through to Kodi. It listens on UDP port %1$d: is that the right one for this Kodi, and does a firewall keep it out?</string>
     <string name="touchpad_edit_host">Settings for this Kodi</string>
     <string name="touchpad_speed">Touchpad: speed of the pointer</string>
-    <string-array name="touchpad_speeds">
-        <item>Slow</item>
-        <item>Normal</item>
-        <item>Fast</item>
-    </string-array>
-    <string-array name="touchpad_speed_values" translatable="false">
-        <item>0.6</item>
-        <item>1</item>
-        <item>1.6</item>
-    </string-array>
+    <string name="touchpad_speeds">Speed of pointer and scrolling</string>
+    <string name="touchpad_pointer">Pointer</string>
+    <string name="touchpad_scrolling">Scrolling</string>
+    <string name="touchpad_scroll_speed">Touchpad: speed of scrolling</string>
+    <string name="touchpad_speeds_reset">Reset</string>
+    <string name="touchpad_speeds_done">Done</string>
 </resources>

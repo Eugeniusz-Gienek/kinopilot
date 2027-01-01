@@ -33,9 +33,10 @@
     <string name="touchpad_no_way">Вказівник не доходить до Kodi. Kodi чекає на нього на UDP-порту %1$d: чи це правильний порт для цього Kodi і чи не блокує його брандмауер?</string>
     <string name="touchpad_edit_host">Налаштування цього Kodi</string>
     <string name="touchpad_speed">Тачпад: швидкість вказівника</string>
-    <string-array name="touchpad_speeds">
-        <item>Повільно</item>
-        <item>Звичайно</item>
-        <item>Швидко</item>
-    </string-array>
+    <string name="touchpad_speeds">Швидкість вказівника й прокручування</string>
+    <string name="touchpad_pointer">Вказівник</string>
+    <string name="touchpad_scrolling">Прокручування</string>
+    <string name="touchpad_scroll_speed">Тачпад: швидкість прокручування</string>
+    <string name="touchpad_speeds_reset">Скинути</string>
+    <string name="touchpad_speeds_done">Готово</string>
 </resources>
