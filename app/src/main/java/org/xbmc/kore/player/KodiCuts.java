@@ -51,6 +51,10 @@ public final class KodiCuts implements CutStore.Changed {
     private int player;
     @Nullable private String file;
     private long length;
+    /** What Kodi leaves out itself. Null: not known yet */
+    @Nullable private Edl edl;
+    /** Kodi's length when that was asked */
+    private long edlFor;
     private final Runnable look = this::look;
     private long changesUntil;
     /** What's answered late doesn't count */
@@ -82,6 +86,7 @@ public final class KodiCuts implements CutStore.Changed {
             changesUntil = 0;
             length = 0;
             watch.begins(Cuts.NONE);
+            findOut(kodi, 0);
         }
         look();
     }
@@ -107,8 +112,32 @@ public final class KodiCuts implements CutStore.Changed {
         if (CutStore.same(which, file)) look();
     }
 
-    private Cuts cuts() {
-        return PlayerSettings.on(context, PlayerSettings.CUTS) ? CutStore.of(context, file).cuts(length) : Cuts.NONE;
+    /** In Kodi's time, and without what Kodi does itself */
+    private Cuts cuts(Edl itself) {
+        return PlayerSettings.on(context, PlayerSettings.CUTS) ? itself.left(CutStore.of(context, file).cuts(length)) : Cuts.NONE;
+    }
+
+    /** Kodi reads it when it starts a video. So that's the time to read it here, too */
+    private void findOut(HostConnection k, long total) {
+        String f = file;
+        edl = null;
+        edlFor = total;
+        KodiEdl.of(context, k.getHostInfo(), f, main, is -> {
+            if (k != kodi || f == null || !f.equals(file) || edlFor != total) return;
+            edl = is != null ? is : Edl.NONE;
+            unsure = is == null;
+            look();
+        });
+    }
+
+    /** Kodi didn't say. Then its length tells */
+    private boolean unsure;
+
+    private Edl guess(String f, long total) {
+        CutStore.Known k = CutStore.of(context, f);
+        Edl itself = Edl.like(k.cuts(), k.lengthMs);
+        boolean whole = Math.abs(total - k.lengthMs) <= CutStore.SAME_LENGTH_MS, less = Math.abs(itself.length(total) - k.lengthMs) <= CutStore.SAME_LENGTH_MS;
+        return !whole && less ? itself : Edl.NONE;
     }
 
     private void look() {
@@ -143,15 +172,30 @@ public final class KodiCuts implements CutStore.Changed {
             return;
         }
         changesUntil = 0;
-        if (length != total) {
-            length = total;
-            CutFinder.maybe(context, k.getHostInfo(), f, total);
+        // It's on its way, and looks again then
+        if (edl == null) return;
+        if (edlFor == 0) edlFor = total;
+        if (edlFor != total) {
+            // The same video once more, and somebody has changed something meanwhile
+            findOut(k, total);
+            return;
+        }
+        if (unsure) {
+            edl = guess(f, total);
+            unsure = false;
+        }
+        Edl itself = edl;
+        long all = itself.length(total);
+        if (length != all) {
+            length = all;
+            CutFinder.maybe(context, k.getHostInfo(), f, all);
+            KodiSkips.plays(context, k.getHostInfo(), f);
         }
         if (speed != 1 || CutsSheet.isAbout(f)) {
             if (speed != 0) main.postDelayed(look, 1000);
             return;
         }
-        Cuts cuts = cuts();
+        Cuts cuts = cuts(itself);
         watch.set(cuts);
         switch (watch.at(ms, now, total)) {
             case CutWatch.JUMP:

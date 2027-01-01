@@ -47,6 +47,8 @@ import org.xbmc.kore.jsonrpc.GenericApiMethod;
 import org.xbmc.kore.player.SoundRenderers;
 import org.xbmc.kore.jsonrpc.method.Files;
 import org.xbmc.kore.jsonrpc.type.FilesType;
+import org.xbmc.kore.player.Edl;
+import org.xbmc.kore.player.KodiEdl;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -101,6 +103,8 @@ final class PlayAlong {
     private boolean video;
     @Nullable private String file;
     @Nullable private String title;
+    /** What Kodi leaves out of it: its time is without that. Null: not known yet */
+    @Nullable private Edl edl;
     private int kodiAudio = -1;
     private long lastItemCheck;
     /** Kodi's length and list position of what it plays: when they change, it's another file */
@@ -224,7 +228,7 @@ final class PlayAlong {
                     return;
                 }
                 lastWhich = which;
-                clock.add(sent, received, ms, r.path("speed").asDouble(0));
+                if (edl != null) clock.add(sent, received, edl.real(ms), r.path("speed").asDouble(0));
                 if (video) {
                     int audio = r.path("currentaudiostream").path("index").asInt(-1);
                     if (audio != kodiAudio) {
@@ -350,6 +354,10 @@ final class PlayAlong {
             return;
         }
         setStatus(LOADING, null);
+        edl = video ? null : Edl.NONE;
+        if (video) KodiEdl.of(context, host, path, h, is -> {
+            if (!released && path.equals(file)) edl = is == null ? Edl.NONE : is;
+        });
         muteKodi();
         String lower = path.toLowerCase(Locale.ROOT);
         if (lower.startsWith("http://") || lower.startsWith("https://")) {

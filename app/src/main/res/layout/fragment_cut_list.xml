@@ -83,6 +83,53 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Kodi by itself, with an add-on that can write next to the videos -->
+    <LinearLayout
+        android:id="@+id/cut_list_kodi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/cut_list_kodi_says"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/cut_list_kodi_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="10dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/cut_list_kodi_save"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="@string/cuts_kodi_save" />
+
+            <Button
+                android:id="@+id/cut_list_kodi_remove"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="@string/cuts_kodi_remove" />
+        </LinearLayout>
+    </LinearLayout>
+
     <HorizontalScrollView
         android:id="@+id/cut_list_chips"
         android:layout_width="match_parent"

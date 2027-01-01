@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.TimeUnit;
 
@@ -98,7 +99,7 @@ final class CutSweep {
     /** When all of them were asked about again. It's kept until that's finished, so that it can go on from where it was */
     static final String SINCE = "cuts_all_since";
 
-    private static boolean runs, waits;
+    private static boolean runs, waits, some;
     private static volatile boolean stopped;
     private static int done, total, marked, unclear;
     @Nullable private static String current;
@@ -154,6 +155,11 @@ final class CutSweep {
         return PreferenceManager.getDefaultSharedPreferences(context).getLong(SINCE, 0);
     }
 
+    /** It was only about those that somebody has picked */
+    static boolean some() {
+        return some;
+    }
+
     /** How the last one went */
     static End end() {
         return end;
@@ -188,7 +194,13 @@ final class CutSweep {
 
     /** @param again Those that are known already, too. What somebody has set by hand stays in any case */
     static void start(@NonNull Context context, @NonNull HostInfo host, boolean again) {
+        start(context, host, again, null);
+    }
+
+    /** @param only Just these, whether they're known already or not */
+    static void start(@NonNull Context context, @NonNull HostInfo host, boolean again, @Nullable Set<String> only) {
         if (runs) return;
+        some = only != null;
         Context app = context.getApplicationContext();
         runs = true;
         stopped = false;
@@ -202,7 +214,7 @@ final class CutSweep {
         Thread t = new Thread(() -> {
             End how = End.NO_KODI;
             try {
-                how = sweep(app, host);
+                how = sweep(app, host, only);
             } catch (Exception e) {
                 Log.i("CutSweep", "No Kodi: " + e.getClass().getSimpleName());
             }
@@ -210,7 +222,7 @@ final class CutSweep {
             MAIN.post(() -> {
                 runs = waits = false;
                 current = null;
-                if (is == End.DONE) PreferenceManager.getDefaultSharedPreferences(app).edit().remove(SINCE).apply();
+                if (is == End.DONE && only == null) PreferenceManager.getDefaultSharedPreferences(app).edit().remove(SINCE).apply();
                 end = is;
                 changed();
             });
@@ -219,11 +231,16 @@ final class CutSweep {
         t.start();
     }
 
-    private static End sweep(Context app, HostInfo host) throws Exception {
+    private static End sweep(Context app, HostInfo host, @Nullable Set<String> only) throws Exception {
         List<Clip> all = new ArrayList<>();
         Map<String, CutStore.Known> known = CutStore.all(app);
         long now = System.currentTimeMillis(), since = unfinished(app);
-        for (Clip c : clips(host)) if (c.isNew(CutStore.in(known, c.file), now, since)) all.add(c);
+        for (Clip c : clips(host)) {
+            CutStore.Known k = CutStore.in(known, c.file);
+            if (only == null ? c.isNew(k, now, since) : only.contains(c.file) && k.own == null && c.canBe()) all.add(c);
+        }
+        // After a break it goes on with those that haven't had their turn
+        if (only != null) Collections.sort(all, (a, b) -> Long.compare(CutStore.in(known, a.file).askedAt, CutStore.in(known, b.file).askedAt));
         boolean search = PlayerSettings.on(app, PlayerSettings.CUTS_SEARCH);
         MAIN.post(() -> {
             total = all.size();

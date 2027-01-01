@@ -102,4 +102,24 @@
     <string name="cuts_all_go_on">Продовжити (%1$d)</string>
     <string name="cuts_all_waits">Наразі відповіді немає, нова спроба…</string>
     <string name="cuts_all_unfinished">Оновлення всіх ще не закінчено. «Продовжити» перевірить решту.</string>
+
+    <string name="cuts_kodi_about">Kodi може робити це й самостійно, з будь-яким пультом і без цього телефону.</string>
+    <string name="cuts_kodi_save">Зберегти в Kodi</string>
+    <string name="cuts_kodi_save_title">Нехай Kodi пропускає самостійно?</string>
+    <string name="cuts_kodi_save_about">Поруч із кожним музичним відео, де є що пропустити (%1$d), з’явиться невеликий текстовий файл (.edl). Самі відео лишаються без змін. Відтоді все, що зміниться тут, потраплятиме туди автоматично. Файли можна знову видалити тут.</string>
+    <string name="cuts_kodi_saving">Порівняння з Kodi: %1$d з %2$d</string>
+    <string name="cuts_kodi_on">Kodi пропускає самостійно (музичні відео: %1$d). Усе, що зміниться тут, потрапить туди автоматично.</string>
+    <string name="cuts_kodi_compare">Порівняти ще раз</string>
+    <string name="cuts_kodi_remove">Видалити з Kodi</string>
+    <string name="cuts_kodi_remove_title">Видалити це з Kodi?</string>
+    <string name="cuts_kodi_remove_about">Невеликі файли (.edl) поруч із відео (%1$d) буде видалено. Тоді Kodi відтворюватиме відео повністю, якщо цей застосунок не з’єднано. Те, що відомо тут, лишається.</string>
+    <string name="cuts_kodi_removed">Видалено з Kodi: %1$d</string>
+    <string name="cuts_kodi_newer">Новіші, перейняті з Kodi: %1$d</string>
+    <string name="cuts_kodi_theirs">Із чужим файлом .edl, який лишається без змін: %1$d</string>
+    <string name="cuts_kodi_failed">Не вдалося записати: %1$d. Kodi повинен мати право запису в теку з відео. Для мережевої теки це залежить від користувача, під яким входить Kodi.</string>
+    <string name="cuts_kodi_no_answer">Kodi не відповідає. Чи він ще ввімкнений? Тоді спробуйте ще раз.</string>
+    <string name="cuts_kodi_old">Kodi може робити це самостійно, з будь-яким пультом, але для цього потрібен новіший YouTube Cast Receiver. Щоб оновити його, відкрийте в Kodi «Додатки», «Мої додатки», «Усі» та YouTube Cast Receiver.</string>
+    <string name="cuts_kodi_next_time">Kodi пропускає це самостійно. Зміни подіють, коли він наступного разу ввімкне це відео.</string>
+    <string name="cuts_all_ask_these">Оновити ці (%1$d)</string>
+    <string name="cuts_all_some">Перевірено %1$d з %2$d. Те, що відомо, лишається.</string>
 </resources>

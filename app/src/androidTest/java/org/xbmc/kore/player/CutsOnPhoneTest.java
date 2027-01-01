@@ -74,6 +74,10 @@ public class CutsOnPhoneTest extends OnPhone {
         tellKodi("Test.Tv", "{\"files\":[],\"lengths\":[]}");
         // Its library isn't for the others
         tellKodi("Test.Web", "{}");
+        int host = HostManager.getInstance(app).getHostInfo().getId();
+        prefs.edit().remove("cuts_on_kodi_" + host).remove("cuts_to_kodi_" + host).commit();
+        tellKodi("JSONRPC.NotifyAll", "{\"message\":\"ytcast.skips_clear\",\"data\":{\"ask\":\"x\"}}");
+        tellKodi("Test.Receiver", "{\"is\":\"\"}");
         forget();
         closeAll();
     }
@@ -291,6 +295,23 @@ public class CutsOnPhoneTest extends OnPhone {
         tap("Band - Named");
         until("it's clear", () -> CutStore.of(app, files[2]).by == CutStore.BY_HAND && CutStore.of(app, files[2]).found.toString().equals("0-20000"));
 
+        // Only some of them
+        onMain(() -> {
+            CutStore.keepFound(app, files[2], 200_000, null, CutStore.BY_NAME, Cuts.NONE, 77);
+            return null;
+        });
+        assertTrue(onMain(() -> resumed().findViewById(R.id.cut_list_unclear).performClick()));
+        until("the button for these", () -> ((TextView) resumed().findViewById(R.id.cut_list_ask_all)).getText().toString().equals(app.getString(R.string.cuts_all_ask_these, 1)));
+        tellKodi("Test.Web", "{" + web + "}");
+        onMain(() -> resumed().findViewById(R.id.cut_list_ask_all).performClick());
+        until("these are done", () -> CutSweep.end() == CutSweep.End.DONE && CutSweep.some() && CutSweep.done() == 1);
+        assertEquals("YouTube once, and nothing else: " + tv().path("web"), 1, tv().path("web").size());
+        onMain(() -> {
+            CutFinder.is(app, HostManager.getInstance(app).getHostInfo(), files[2], 200_000, "MMMMMMMMMMM", null, r -> { });
+            return null;
+        });
+        until("it's clear once more", () -> CutStore.of(app, files[2]).by == CutStore.BY_HAND);
+
         // What's done by hand goes along with the settings
         com.fasterxml.jackson.databind.node.ObjectNode backup = new ObjectMapper().createObjectNode();
         CutBackup.export(app, backup);
@@ -367,6 +388,105 @@ public class CutsOnPhoneTest extends OnPhone {
         assertTrue(onMain(() -> CutStore.of(app, TALK).own.isEmpty()));
     }
 
+    /** With an add-on that can write next to the videos, Kodi does it by itself, and the phone keeps out of it */
+    @Test
+    public void byKodiItself() throws Exception {
+        onMain(() -> {
+            CutStore.keepOwn(app, TALK, LENGTH, Cuts.of(0, 12_000, 42_000, LENGTH));
+            CutStore.keepOwn(app, WIDE, 90_000, null);
+            return null;
+        });
+        String library = "{\"library\":[{\"file\":\"" + TALK + "\",\"title\":\"Talk\",\"artist\":[\"Band\"],\"runtime\":60},{\"file\":\"" + WIDE
+                         + "\",\"title\":\"Wide\",\"artist\":[\"Band\"],\"runtime\":90}]}";
+        tellKodi("Test.Web", library);
+        open(CutListActivity.class);
+        until("the list", () -> resumed().findViewById(R.id.cut_list_chips).isShown());
+        SystemClock.sleep(1500);
+        assertFalse("without the add-on there's nothing about it", onMain(() -> resumed().findViewById(R.id.cut_list_kodi).isShown()));
+        closeAll();
+        tellKodi("Test.Receiver", "{\"is\":\"old\"}");
+        open(CutListActivity.class);
+        untilKodiSays(app.getString(R.string.cuts_kodi_old));
+        take("Kodi needs a newer add-on");
+        closeAll();
+        tellKodi("Test.Receiver", "{\"is\":\"there\"}");
+        open(CutListActivity.class);
+        untilKodiSays(app.getString(R.string.cuts_kodi_about));
+        take("Kodi can do it by itself");
+        onMain(() -> resumed().findViewById(R.id.cut_list_kodi_save).performClick());
+        node(app.getString(R.string.cuts_kodi_save_title));
+        take("let Kodi do it");
+        tap(app.getString(R.string.cuts_kodi_save));
+        untilKodiSays(app.getString(R.string.cuts_kodi_on, 1));
+        assertEquals("## Kinopilot {}\n0.000\t12.000\t0\n42.000\t60.000\t0\n", lists().path(TALK).asText());
+        take("Kodi does it by itself");
+
+        // A tablet has set something meanwhile
+        tellKodi("Test.Receiver", "{\"is\":\"there\",\"knows\":[{\"file\":\"" + WIDE + "\",\"own\":\"0-7000\",\"found\":\"\",\"by\":0,\"at\":0,\"length\":90000,\"hand\":"
+                                   + (System.currentTimeMillis() + 5000) + "}]}");
+        onMain(() -> resumed().findViewById(R.id.cut_list_kodi_save).performClick());
+        until("it's here, too", () -> String.valueOf(CutStore.of(app, WIDE).own).equals("0-7000"));
+        untilKodiSays(app.getString(R.string.cuts_kodi_on, 2) + "\n" + app.getString(R.string.cuts_kodi_newer, 1));
+        take("newer ones from Kodi");
+
+        // What changes here goes there
+        onMain(() -> {
+            CutStore.keepOwn(app, TALK, LENGTH, Cuts.of(0, 11_000, 42_000, LENGTH));
+            return null;
+        });
+        long end = SystemClock.uptimeMillis() + 20_000;
+        while (!lists().path(TALK).asText().contains("0.000\t11.000") && SystemClock.uptimeMillis() < end) SystemClock.sleep(300);
+        assertTrue(lists().toString(), lists().path(TALK).asText().contains("0.000\t11.000"));
+        closeAll();
+
+        // Kodi has read that: its video is 31 s long now
+        open(RemoteActivity.class);
+        tellKodi("Test.Tv", "{\"files\":[\"" + TALK + "\",\"" + WIDE + "\"],\"lengths\":[31,83]}");
+        SystemClock.sleep(5000);
+        tellKodi("Test.Tv", "{\"at\":28}");
+        untilTv("the next one", t -> t.path("now").asInt() == 1);
+        assertEquals("Kodi did it alone", "[\"end\"]", tv().path("did").toString());
+
+        // And where it is in the video is still right
+        tellKodi("Test.Tv", "{\"files\":[\"" + TALK + "\",\"" + WIDE + "\"],\"lengths\":[31,83]}");
+        onMain(() -> {
+            CutsSheet.show(resumed(), HostManager.getInstance(app).getHostInfo().getId(), TALK, "Band - Talk", true);
+            return null;
+        });
+        until("the sheet", () -> sheet() != null && text(R.id.cuts_says).equals(app.getString(R.string.cuts_by_you) + "\n" + app.getString(R.string.cuts_kodi_next_time)));
+        assertEquals(CutsSheet.clock(42_000), onMain(() -> text(R.id.cuts_ends_at)));
+        take("beginning and end, Kodi does it by itself");
+        press(R.id.cuts_ends_play);
+        untilTv("its end, as Kodi counts", t -> t.path("did").toString().contains("seek 26.0"));
+        closeAll();
+        tellKodi("Test.Tv", "{\"files\":[],\"lengths\":[]}");
+
+        // And no more
+        open(CutListActivity.class);
+        until("the button", () -> resumed().findViewById(R.id.cut_list_kodi_remove).isShown());
+        onMain(() -> resumed().findViewById(R.id.cut_list_kodi_remove).performClick());
+        node(app.getString(R.string.cuts_kodi_remove_title));
+        tap(app.getString(R.string.cuts_kodi_remove));
+        untilKodiSays(app.getString(R.string.cuts_kodi_removed, 2) + "\n" + app.getString(R.string.cuts_kodi_about));
+        assertEquals(0, lists().size());
+        assertEquals("what's known here stays", 11_000L, onMain(() -> CutStore.of(app, TALK).own.begins()).longValue());
+        onMain(() -> {
+            CutStore.keepOwn(app, WIDE, 90_000, null);
+            return null;
+        });
+    }
+
+    private void untilKodiSays(String what) throws Exception {
+        until("Kodi: " + what, () -> {
+            TextView t = resumed().findViewById(R.id.cut_list_kodi_says);
+            return t != null && t.isShown() && t.getText().toString().equals(what);
+        });
+    }
+
+    private static JsonNode lists() throws Exception {
+        return ask("Test.Receiver", "{\"is\":\"there\"}").path("lists");
+    }
+
     @Test
     public void inTheSettings() throws Exception {
         open(SettingsActivity.class);
@@ -390,9 +510,13 @@ public class CutsOnPhoneTest extends OnPhone {
     }
 
     private static JsonNode tv() throws Exception {
+        return ask("Test.Tv", "{}");
+    }
+
+    private static JsonNode ask(String what, String params) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL("http://10.0.2.2:8080/jsonrpc").openConnection();
         c.setDoOutput(true);
-        c.getOutputStream().write("{\"id\":1,\"method\":\"Test.Tv\",\"params\":{}}".getBytes(StandardCharsets.UTF_8));
+        c.getOutputStream().write(("{\"id\":1,\"method\":\"" + what + "\",\"params\":" + params + "}").getBytes(StandardCharsets.UTF_8));
         return new ObjectMapper().readTree(c.getInputStream()).path("result");
     }
 

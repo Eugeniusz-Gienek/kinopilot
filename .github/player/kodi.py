@@ -186,7 +186,52 @@ def addon(p):
     return {"addon": {"addonid": p["addonid"], "enabled": True}}
 
 
+# The add-on that can write next to the videos: "old" is one that can't yet
+receiver = {"is": "", "knows": {}, "answer": ""}
+
+
+def edl(path):
+    return os.path.join(ROOT, path.strip("/")).rsplit(".", 1)[0] + ".edl"
+
+
+def skips(p):
+    """Keeps what's newer, and writes it next to the videos that are there"""
+    answer = {"ask": p["ask"], "written": 0, "removed": 0, "same": 0, "here": [], "theirs": [], "failed": []}
+    for c in p["clips"]:
+        mine = receiver["knows"].get(c["file"])
+        if mine and (mine["hand"], mine["at"]) > (c["hand"], c["at"]):
+            answer["here"].append(dict(mine, file=c["file"]))
+            c = mine
+        cuts = c.get("own", c["found"])
+        if not os.path.exists(edl(c.get("file", "")).replace(".edl", ".mkv")) and not os.path.exists(edl(c.get("file", "")).replace(".edl", ".mp4")):
+            continue
+        receiver["knows"][c["file"]] = c
+        if cuts:
+            with open(edl(c["file"]), "w") as f:
+                f.write("## Kinopilot {}\n" + "".join("%.3f\t%.3f\t0\n" % tuple(int(x) / 1000 for x in one.split("-")) for one in cuts.split()))
+            answer["written"] += 1
+        elif os.path.exists(edl(c["file"])):
+            os.remove(edl(c["file"]))
+            answer["removed"] += 1
+    receiver["answer"] = json.dumps(answer)
+
+
+def skips_clear(p):
+    there = [f for f in receiver["knows"] if os.path.exists(edl(f))]
+    for f in there:
+        os.remove(edl(f))
+    receiver.update(knows={}, answer=json.dumps({"ask": p["ask"], "removed": len(there), "failed": []}))
+
+
+def try_receiver(p):
+    receiver["is"] = p["is"]
+    receiver["knows"].update({c["file"]: c for c in p.get("knows", [])})
+    return {"lists": {f: open(edl(f)).read() for f in receiver["knows"] if os.path.exists(edl(f))}}
+
+
 def notified(p):
+    if receiver["is"] == "there" and p["message"] in ("ytcast.skips", "ytcast.skips_clear"):
+        (skips if p["message"] == "ytcast.skips" else skips_clear)(p["data"])
     if p["message"].startswith("filenames.") and by_names["addon"] == "there":
         folder = p["data"]["folder"]
         if p["message"].endswith("use"):
@@ -200,6 +245,10 @@ def labels(p):
     say = {"Window(Home).Property(filenames.answer)": by_names["answer"], "Window(Home).Property(filenames.version)": "0.2.0" if there else "",
            "Window(Home).Property(ytcast.save.queue)": json.dumps({"jobs": [], "done": saved}) if saved else ""}
     say.update(PAD_LABELS)
+    say["Window(Home).Property(ytcast.version)"] = {"": "", "old": "0.14.0"}.get(receiver["is"], "0.15.0")
+    if receiver["is"] == "there":
+        say["Window(Home).Property(ytcast.skips)"] = json.dumps({"files": sum(os.path.exists(edl(f)) for f in receiver["knows"])})
+        say["Window(Home).Property(ytcast.skips.answer)"] = receiver["answer"]
     if pad["real"]:
         say.update({"Window(Home).Property(kmsvnc.port)": "5977", "Window(Home).Property(kmsvnc.running)": "true"})
     return {name: say.get(name, "") for name in p["labels"]}
@@ -402,6 +451,7 @@ ANSWERS = {
     "Player.PlayPause": play_pause,
     "Test.Tv": try_tv,
     "Test.Web": try_web,
+    "Test.Receiver": try_receiver,
     "Test.Play": lambda p: (playing.append(time.time()) if p["on"] else playing.clear()) or "OK",
 }
 

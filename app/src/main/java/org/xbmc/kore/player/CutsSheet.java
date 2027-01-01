@@ -157,7 +157,7 @@ public final class CutsSheet extends BottomSheetDialogFragment {
             dismiss();
             return;
         }
-        deck = b.getBoolean(ON_KODI) ? new CutsDeck.OnKodi(HostManager.getInstance(requireContext()).getConnection(), main, file) : new CutsDeck.OnPhone(file);
+        deck = b.getBoolean(ON_KODI) ? new CutsDeck.OnKodi(requireContext(), HostManager.getInstance(requireContext()).getConnection(), main, file) : new CutsDeck.OnPhone(file);
         say(getString(R.string.cuts_waiting), 0, null);
         show();
     }
@@ -225,9 +225,9 @@ public final class CutsSheet extends BottomSheetDialogFragment {
         if (ends <= 0) take(known.cuts(length));
         show();
         if (mine) begin();
-        else if (known.own != null && !known.cuts(length).isEmpty()) say(getString(R.string.cuts_by_you), 0, null);
+        else if (known.own != null && !known.cuts(length).isEmpty()) say(getString(R.string.cuts_by_you) + note(), 0, null);
         else if (known.own != null) say(getString(R.string.cuts_whole_by_you), 0, null);
-        else if (!known.cuts(length).isEmpty()) say(getString(R.string.cuts_by_others), 0, null);
+        else if (!known.cuts(length).isEmpty()) say(getString(R.string.cuts_by_others) + note(), 0, null);
         else begin();
         if (!PlayerSettings.on(requireContext(), PlayerSettings.CUTS)) say(getString(R.string.cuts_are_off), R.string.cuts_switch_on, () -> {
             PlayerSettings.set(requireContext(), PlayerSettings.CUTS, true);
@@ -235,8 +235,13 @@ public final class CutsSheet extends BottomSheetDialogFragment {
         });
     }
 
+    /** Kodi has read at its start what to leave out */
+    private String note() {
+        return deck.leavesOut() ? "\n" + getString(R.string.cuts_kodi_next_time) : "";
+    }
+
     private void begin() {
-        say(getString(R.string.cuts_how), 0, null);
+        say(getString(R.string.cuts_how) + note(), 0, null);
     }
 
     private void take(Cuts c) {

@@ -170,7 +170,9 @@ public final class Handoff {
                                         } else {
                                             List<PlayItem> one = new ArrayList<>();
                                             one.add(now);
-                                            go(activity, kodi, playerId, one, 0, at);
+                                            // Kodi's time is without what it leaves out
+                                            KodiEdl.of(activity, kodi.getHostInfo(), now.file, main, edl ->
+                                                    go(activity, kodi, playerId, one, 0, edl == null ? at : edl.real(at)));
                                         }
                                     }
 
@@ -281,8 +283,15 @@ public final class Handoff {
             done.done(null);
             return;
         }
-        HostConnection kodi = http(host);
         Handler main = new Handler(Looper.getMainLooper());
+        PlayItem item = queue.get(index);
+        if (!item.video) toKodi(activity, host, queue, index, at, sure, main, done);
+        else KodiEdl.of(activity, host, item.file, main, edl -> toKodi(activity, host, queue, index, edl == null ? at : edl.kodi(at), sure, main, done));
+    }
+
+    /** @param at In Kodi's time */
+    private static void toKodi(Activity activity, HostInfo host, List<PlayItem> queue, int index, long at, boolean sure, Handler main, Done done) {
+        HostConnection kodi = http(host);
         PlayItem item = queue.get(index);
         new GenericApiMethod("Player.GetActivePlayers").execute(kodi, new ApiCallback<JsonNode>() {
             @Override

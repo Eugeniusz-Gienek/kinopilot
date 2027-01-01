@@ -15,6 +15,7 @@
  */
 package org.xbmc.kore.player;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.SystemClock;
 
@@ -38,6 +39,11 @@ abstract class CutsDeck {
 
     /** From there on, also if it was paused */
     abstract void playFrom(long ms);
+
+    /** Some of it is left out by whoever plays it, and can't be listened to */
+    boolean leavesOut() {
+        return false;
+    }
 
     void close() { }
 
@@ -82,15 +88,26 @@ abstract class CutsDeck {
         private final Handler main;
         private final String file;
         private int player = -1, speed;
-        private long ms = -1, askedAt, length;
+        /** Kodi's */
+        private long ms = -1, askedAt, total;
+        /** Null: not known yet */
+        @Nullable private Edl edl;
         private final Runnable ask = this::ask;
         private boolean closed;
 
-        OnKodi(HostConnection kodi, Handler main, String file) {
+        OnKodi(Context context, HostConnection kodi, Handler main, String file) {
             this.kodi = kodi;
             this.main = main;
             this.file = file;
-            ask();
+            KodiEdl.of(context, kodi.getHostInfo(), file, main, is -> {
+                edl = is == null ? Edl.NONE : is;
+                if (!closed) ask();
+            });
+        }
+
+        @Override
+        boolean leavesOut() {
+            return edl != null && !edl.isEmpty();
         }
 
         private interface Then {
@@ -133,8 +150,8 @@ abstract class CutsDeck {
                         ms = Handoff.millis(p.path("time"));
                         speed = p.path("speed").asInt();
                         askedAt = SystemClock.elapsedRealtime();
-                        long total = Handoff.millis(p.path("totaltime"));
-                        if (total > 0) length = total;
+                        long all = Handoff.millis(p.path("totaltime"));
+                        if (all > 0) total = all;
                     });
                 });
             });
@@ -142,19 +159,19 @@ abstract class CutsDeck {
 
         @Override
         long at() {
-            return ms < 0 ? -1 : Math.min(length, ms + (speed == 1 ? SystemClock.elapsedRealtime() - askedAt : 0));
+            return ms < 0 || edl == null ? -1 : Math.min(length(), edl.real(ms + (speed == 1 ? SystemClock.elapsedRealtime() - askedAt : 0)));
         }
 
         @Override
         long length() {
-            return length;
+            return edl == null || total <= 0 ? 0 : edl.length(total);
         }
 
         @Override
         void playFrom(long to) {
-            if (ms < 0 || player < 0) return;
+            if (ms < 0 || player < 0 || edl == null) return;
             boolean stood = speed == 0;
-            call(new GenericApiMethod("Player.Seek").param("playerid", player).param("value", GenericApiMethod.object().set("time", Handoff.time(to))), r -> {
+            call(new GenericApiMethod("Player.Seek").param("playerid", player).param("value", GenericApiMethod.object().set("time", Handoff.time(edl.kodi(to)))), r -> {
                 if (stood) call(new GenericApiMethod("Player.PlayPause").param("playerid", player).param("play", true), x -> ask());
                 else ask();
             });

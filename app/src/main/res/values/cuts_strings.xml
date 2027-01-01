@@ -102,4 +102,24 @@
     <string name="cuts_all_go_on">Go on (%1$d)</string>
     <string name="cuts_all_waits">No answer right now, trying again…</string>
     <string name="cuts_all_unfinished">Updating them all isn’t finished. “Go on” does the rest.</string>
+
+    <string name="cuts_kodi_about">Kodi can also do this by itself, with any remote and without this phone.</string>
+    <string name="cuts_kodi_save">Save on Kodi</string>
+    <string name="cuts_kodi_save_title">Let Kodi skip by itself?</string>
+    <string name="cuts_kodi_save_about">A small text file (.edl) goes next to each music video with something to skip (%1$d). The videos themselves stay as they are. From then on, what changes here goes there by itself. The files can be removed again here.</string>
+    <string name="cuts_kodi_saving">Comparing with Kodi: %1$d of %2$d</string>
+    <string name="cuts_kodi_on">Kodi skips by itself (music videos: %1$d). What changes here goes there by itself.</string>
+    <string name="cuts_kodi_compare">Compare once more</string>
+    <string name="cuts_kodi_remove">Remove from Kodi</string>
+    <string name="cuts_kodi_remove_title">Remove it from Kodi?</string>
+    <string name="cuts_kodi_remove_about">The small files (.edl) next to the videos are deleted (%1$d). Kodi plays all of the videos then, unless this app is connected. What’s known here stays.</string>
+    <string name="cuts_kodi_removed">Removed from Kodi: %1$d</string>
+    <string name="cuts_kodi_newer">Newer ones taken from Kodi: %1$d</string>
+    <string name="cuts_kodi_theirs">With somebody else’s .edl file, which stays as it is: %1$d</string>
+    <string name="cuts_kodi_failed">Couldn’t be written: %1$d. Kodi needs to be allowed to write to the videos’ folder. For a network share that’s up to the user Kodi signs in with.</string>
+    <string name="cuts_kodi_no_answer">Kodi doesn’t answer. Is it still on? Then try it once more.</string>
+    <string name="cuts_kodi_old">Kodi can do this by itself, with any remote, but needs a newer YouTube Cast Receiver for it. To update it, open Add-ons, My add-ons, All and YouTube Cast Receiver on Kodi.</string>
+    <string name="cuts_kodi_next_time">Kodi skips this by itself. What you change applies the next time it starts the video.</string>
+    <string name="cuts_all_ask_these">Update these (%1$d)</string>
+    <string name="cuts_all_some">%1$d of %2$d checked. What’s known stays.</string>
 </resources>

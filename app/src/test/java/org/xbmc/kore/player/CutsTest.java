@@ -286,4 +286,29 @@ public class CutsTest {
         assertNull(music("0-1000:0"));
         assertNull("nobody has listened yet", new Wave().music(250_000));
     }
+
+    /** What Kodi does by its edit list, and what its time means then */
+    @Test
+    public void editLists() {
+        Edl e = Edl.parse("## Kinopilot {\"at\":5}\n0.000\t14.200\t0\n50.000\t62.400\t0\n");
+        // As seen in Kodi 20: a video of 60.371 s is 33.771 s long then, and its 31.12 is 45.32
+        assertEquals(60_371, e.length(33_771));
+        assertEquals(14_200, e.real(0));
+        assertEquals(45_320, e.real(31_120));
+        assertEquals(31_120, e.kodi(45_320));
+        assertEquals("what's left out is where it begins", 0, e.kodi(9000));
+        assertEquals(35_800, e.kodi(55_000));
+        // The same is nothing left to do. And more than that is only the rest
+        assertEquals(Cuts.NONE, e.left(Cuts.of(0, 14_200, 50_000, 60_371)));
+        assertEquals("25800-30800", e.left(Cuts.of(0, 14_200, 40_000, 45_000, 50_000, 60_371)).toString());
+        Cuts longer = e.left(Cuts.of(0, 14_200, 47_000, 60_371));
+        assertEquals("32800-35800", longer.toString());
+        assertTrue(longer.isEnd(0, 33_771));
+        assertEquals(Edl.parse("0 14.2 0\n50 62.371 0"), Edl.like(Cuts.of(300, 14_200, 50_000, 60_000), 60_371));
+        assertEquals(Edl.NONE, Edl.like(Cuts.of(0, 55_000), 60_000));
+        // Others' ones: other times, other things, and what Kodi doesn't take
+        assertEquals(Edl.parse("10 20 0\n70.5 80 0"), Edl.parse("0:01:10.5 00:01:20 0\r\n10.0  20 0\r\n30 40 3\n15 25 0\n5 90 0\n35 2\n\nsomething\n9 8 0"));
+        for (String nothing : new String[]{null, "", "10 20 3", "#100 #200 0"}) assertTrue(Edl.parse(nothing).isEmpty());
+        assertEquals(1234, Edl.NONE.real(1234));
+    }
 }
