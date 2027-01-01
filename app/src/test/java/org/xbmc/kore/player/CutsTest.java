@@ -105,35 +105,94 @@ public class CutsTest {
     }
 
     private static YouTube.Found one(String id, String title, String by, String length) {
-        return new YouTube.Found(id, title, by, YouTube.length(length));
+        return new YouTube.Found(id, title, by, YouTube.length(length), "of " + by);
+    }
+
+    private static String which(List<YouTube.Found> all, String band, String song, String length, String channel, boolean sure) {
+        StringBuilder ids = new StringBuilder();
+        for (YouTube.Found f : YouTube.which(all, new YouTube.Song(Arrays.asList(band.split(";")), song, YouTube.length(length)), channel, sure)) ids.append(ids.length() == 0 ? "" : " ").append(f.id);
+        return ids.toString();
+    }
+
+    private static String which(List<YouTube.Found> all, String band, String song, String length) {
+        return which(all, band, song, length, null, true);
     }
 
     @Test
-    public void whichVideoItIs() throws Exception {
+    public void whichVideoItIs() {
         List<YouTube.Found> all = Arrays.asList(
                 one("live", "NIGHTWISH - Storytime (Live at Wacken)", "Nuclear Blast Records", "4:20"),
                 one("long", "NIGHTWISH - Storytime (OFFICIAL MUSIC VIDEO)", "Nightwish", "5:20"),
                 one("other", "Nightwish - Amaranth (OFFICIAL VIDEO)", "Nightwish", "4:20"),
                 one("cover", "Storytime (Nightwish cover)", "Somebody", "4:21"),
-                one("right", "NIGHTWISH - Storytime (OFFICIAL MUSIC VIDEO)", "Nuclear Blast Records", "4:21"));
-        assertEquals("right", YouTube.best(all, "Nightwish", "Storytime", LENGTH).id);
-        assertEquals("with its live one", "live", YouTube.best(all, "Nightwish", "Storytime (Live at Wacken)", LENGTH).id);
-        assertNull(YouTube.best(all, "Nightwish", "Ghost Love Score", LENGTH));
-        assertNull(YouTube.best(all, "Epica", "Storytime", LENGTH));
-        assertNotNull("however it's written", YouTube.best(Arrays.asList(one("x", "ACDC - Thunderstruck", "acdcVEVO", "4:20")), "AC/DC", "Thunderstruck", LENGTH));
-        assertNotNull(YouTube.best(Arrays.asList(one("x", "Blind Guardian’s “Don’t Talk To Strangers”", "x", "4:19")), "Blind Guardian", "Don't Talk to Strangers", LENGTH));
-        assertNotNull("the band only as the channel", YouTube.best(Arrays.asList(one("x", "Où vont les rêves", "Therion", "4:20")), "Therion", "Ou Vont Les Reves", LENGTH));
+                one("label", "NIGHTWISH - Storytime (OFFICIAL MUSIC VIDEO)", "Nuclear Blast Records", "4:21"),
+                one("own", "Storytime", "Nightwish", "4:19"));
+        assertEquals("their own first", "own label", which(all, "Nightwish", "Storytime", "4:20"));
+        assertEquals("live", which(all, "Nightwish", "Storytime (Live at Wacken)", "4:20"));
+        assertEquals("", which(all, "Nightwish", "Ghost Love Score", "4:20"));
+        assertEquals("", which(all, "Epica", "Storytime", "4:20"));
+        assertEquals("somebody has to look, or its exact length", "label own", which(all, "Epica", "Storytime", "4:20", null, false));
+        assertEquals("however it's written", "x", which(Arrays.asList(one("x", "ACDC - Thunderstruck", "acdcVEVO", "4:20")), "AC/DC", "Thunderstruck", "4:20"));
+        assertEquals("x", which(Arrays.asList(one("x", "Blind Guardian’s “Don’t Talk To Strangers”", "x", "4:19")), "Blind Guardian", "Don't Talk to Strangers", "4:20"));
+        assertEquals("the band only as the channel", "x", which(Arrays.asList(one("x", "Où vont les rêves", "Therion", "4:20")), "Therion", "Ou Vont Les Reves", "4:20"));
+        assertEquals("x", which(Arrays.asList(one("x", "Dämmerland, Jennifer Haben, Eklipse feat. Beyond The Black - Rosenrot (Offizielles Musikvideo)", "Dämmerland and 2 more", "4:48")),
+                                "Beyond the Black;Dämmerland;Jennifer Haben;Eklipse", "Rosenrot", "4:48"));
+    }
+
+    /** Sershen & Zaritskaya are NOAPOLOGY now, and so is their channel. The titles are still the old ones */
+    @Test
+    public void aBandWithANewName() {
+        List<YouTube.Found> all = Arrays.asList(
+                one("copy", "AC-DC: Highway to hell cover by Sershen Zaritskaya ( feat. Kim Ross and Shturmak )", "maíz death", "3:35"),
+                one("hell", "AC/DC - Highway To Hell cover by Sershen&Zaritskaya (feat. Kim, Ross and Shturmak)", "NOAPOLOGY", "3:35"),
+                one("acdc", "AC/DC - Highway to Hell (Official Video)", "AC/DC", "3:28"),
+                one("leo", "AC/DC - Highway to Hell (metal cover by Leo Moracchioli)", "Frog Leap Studios", "3:35"),
+                one("black", "AC/DC - Back in Black (cover by Sershen&Zaritskaya feat. Kim and Shturmak)", "NOAPOLOGY", "5:18"),
+                one("kiss", "KISS - I Was Made For Lovin' You (cover by @Sershen & Zarítskaya feat. @Halocene)", "NOAPOLOGY", "4:48"));
+        assertEquals("hell", which(all, "NOAPOLOGY", "Highway To Hell (feat. Kim, Ross, Shturmak) (AC-DC Cover)", "3:35"));
+        assertEquals("hell", which(all, "Noapology", "Highway to hell", "3:35"));
+        assertEquals("copy hell", which(all, "Sershen & Zaritskaya", "Highway To Hell", "3:35"));
+        assertEquals("black", which(all, "Sershen & Zaritskaya", "Back In Black", "5:18"));
+        assertEquals("kiss", which(all, "NOAPOLOGY", "I Was Made For Lovin' You (feat. Halocene) (KISS Cover)", "4:47"));
+        assertEquals("not somebody's cover of it", "", which(all, "AC/DC", "Highway to Hell", "3:35"));
+        assertEquals("nobody's cover, if it isn't clear", "", which(all, "Daria Z.", "Highway to Hell", "3:35", null, false));
+        assertEquals("somebody has shown their channel once", "hell", which(all, "Daria Z.", "Highway to Hell", "3:35", "of NOAPOLOGY", true));
+        // Shorter and longer names
+        assertEquals("x", which(Arrays.asList(one("x", "Year Zero (Censored)", "Ghost", "5:12")), "Ghost B.C.", "Year Zero", "5:12"));
+        assertEquals("x", which(Arrays.asList(one("x", "Unholy Warcry", "Rhapsody of Fire", "5:54")), "Rhapsody", "Unholy Warcry", "5:54"));
+        List<YouTube.Found> old = Arrays.asList(one("x", "RHAPSODY - Emerald Sword (Official Video)", "Limb Music", "5:34"));
+        assertEquals("", which(old, "Rhapsody of Fire", "Emerald Sword", "5:34"));
+        assertEquals("x", which(old, "Rhapsody of Fire", "Emerald Sword", "5:34", null, false));
+        assertEquals("sershenzaritskaya", YouTube.joined("Sershen & Zarítskaya"));
+    }
+
+    @Test
+    public void toAFractionOfASecond() throws Exception {
+        assertEquals(317_347, SponsorBlock.exactLength(json("[{'videoID':'A','segments':[{'segment':[306.2,317.99],'videoDuration':317.347}]}]"), "A", 318_000));
+        assertEquals("a mark to the end", 214_261, SponsorBlock.exactLength(json("[{'videoID':'A','segments':[{'segment':[207.9,214.261],'videoDuration':0}]}]"), "A", 215_000));
+        assertEquals(0, SponsorBlock.exactLength(json("[{'videoID':'A','segments':[{'segment':[0,10],'videoDuration':0}]}]"), "A", 215_000));
+        assertEquals("a whole second says nothing", 0, SponsorBlock.exactLength(json("[{'videoID':'A','segments':[{'segment':[0,10],'videoDuration':215}]}]"), "A", 215_000));
+        assertEquals(0, SponsorBlock.exactLength(json("[{'videoID':'B','segments':[{'segment':[0,215],'videoDuration':0}]}]"), "A", 215_000));
+    }
+
+    @Test
+    public void forSomebodyToChoose() {
+        List<YouTube.Found> all = Arrays.asList(one("a", "a", "a", "3:00"), one("b", "b", "b", "4:20"), one("c", "c", "c", "5:00"), one("d", "d", "d", "4:21"));
+        StringBuilder ids = new StringBuilder();
+        for (YouTube.Found f : YouTube.toChoose(all, LENGTH, 3)) ids.append(f.id);
+        assertEquals("bda", ids.toString());
     }
 
     @Test
     public void whatYouTubeAnswers() throws Exception {
         List<YouTube.Found> all = YouTube.read(json("{'contents':{'x':[{'itemSectionRenderer':{'contents':["
-                + "{'videoRenderer':{'videoId':'dQw4w9WgXcQ','title':{'runs':[{'text':'Band - '},{'text':'Song'}]},'lengthText':{'simpleText':'4:20'},'ownerText':{'runs':[{'text':'Band'}]}}},"
+                + "{'videoRenderer':{'videoId':'dQw4w9WgXcQ','title':{'runs':[{'text':'Band - '},{'text':'Song'}]},'lengthText':{'simpleText':'4:20'},'ownerText':{'runs':[{'text':'Band','navigationEndpoint':{'browseEndpoint':{'browseId':'UC1'}}}]}}},"
                 + "{'videoRenderer':{'videoId':'BBBBBBBBBBB','title':{'runs':[{'text':'It is live now'}]}}},"
                 + "{'adSlotRenderer':{}}]}}]}}"));
         assertEquals(1, all.size());
         assertEquals("Band - Song", all.get(0).title);
         assertEquals("Band", all.get(0).by);
+        assertEquals("UC1", all.get(0).channel);
         assertEquals(LENGTH, all.get(0).lengthMs);
         assertEquals(3_723_000, YouTube.length("1:02:03"));
         assertEquals(0, YouTube.length("LIVE"));

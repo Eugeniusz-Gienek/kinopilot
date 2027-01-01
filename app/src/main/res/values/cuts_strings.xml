@@ -61,4 +61,7 @@
     <string name="cuts_setting_sponsorblock_about">Its volunteers mark what isn’t music. Only the first characters of a scrambled video number are sent, so SponsorBlock doesn’t learn which video it is. Data: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
     <string name="cuts_setting_search">Find out which video it is</string>
     <string name="cuts_setting_search_about">If Kodi doesn’t know the link: by band, song and length on YouTube, which gets to see that search</string>
+    <string name="cuts_choose">Choose it</string>
+    <string name="cuts_choose_title">Which one is it? Yours is %1$s long</string>
+    <string name="cuts_as_long">as long as yours</string>
 </resources>

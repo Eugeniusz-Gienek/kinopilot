@@ -237,7 +237,7 @@ def open_it(p):
 
 # A player with a clock: what it plays, one after the other, and what was done to it. And what SponsorBlock and YouTube know
 tv = {"files": [], "lengths": [], "now": 0, "from": 0.0, "since": 0.0, "speed": 1, "did": [], "left": {}}
-web = {"marks": {}, "videos": [], "asked": []}
+web = {"marks": {}, "videos": [], "links": {}, "asked": []}
 
 
 def tv_at():
@@ -267,7 +267,7 @@ def try_tv(p):
 
 
 def try_web(p):
-    web.update({"marks": p.get("marks", {}), "videos": p.get("videos", []), "asked": []})
+    web.update({"marks": p.get("marks", {}), "videos": p.get("videos", []), "links": p.get("links", {}), "asked": []})
     return "OK"
 
 
@@ -303,7 +303,7 @@ def play_pause(p):
 
 def file_details(p):
     """Where it was left, as Kodi writes it down"""
-    return {"filedetails": dict(item(p["file"]), playcount=2, resume={"position": tv["left"].get(p["file"], 0), "total": 60})}
+    return {"filedetails": dict(item(p["file"]), uniqueid={"youtube": web["links"][p["file"]]} if p["file"] in web["links"] else {}, playcount=2, resume={"position": tv["left"].get(p["file"], 0), "total": 60})}
 
 
 def put_right(p):
@@ -331,7 +331,7 @@ def marked(path):
 def looked_up(question):
     web["asked"].append("YouTube: " + question["query"])
     return {"contents": [{"videoRenderer": {"videoId": v["id"], "title": {"runs": [{"text": v["title"]}]}, "lengthText": {"simpleText": v["length"]},
-                                            "ownerText": {"runs": [{"text": v["by"]}]}}} for v in web["videos"]]}
+                                            "ownerText": {"runs": [{"text": v["by"], "navigationEndpoint": {"browseEndpoint": {"browseId": "UC of " + v["by"]}}}]}}} for v in web["videos"]]}
 
 
 def properties(p):

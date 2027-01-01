@@ -61,4 +61,7 @@
     <string name="cuts_setting_sponsorblock_about">Jego wolontariusze zaznaczają to, co nie jest muzyką. Wysyłane są tylko pierwsze znaki zaszyfrowanego numeru filmu, więc SponsorBlock nie dowiaduje się, który to film. Dane: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
     <string name="cuts_setting_search">Ustalaj, który to film</string>
     <string name="cuts_setting_search_about">Gdy Kodi nie zna linku: po zespole, utworze i długości na YouTube, który widzi wtedy to wyszukiwanie</string>
+    <string name="cuts_choose">Wybierz</string>
+    <string name="cuts_choose_title">Który to film? Twój trwa %1$s</string>
+    <string name="cuts_as_long">tak długi jak twój</string>
 </resources>

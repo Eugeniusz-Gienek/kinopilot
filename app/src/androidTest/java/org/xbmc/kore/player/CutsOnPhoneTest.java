@@ -77,8 +77,10 @@ public class CutsOnPhoneTest extends OnPhone {
 
     private void forget() throws Exception {
         prefs.edit().remove(PlayerSettings.CUTS).remove(PlayerSettings.SPONSORBLOCK).remove(PlayerSettings.CUTS_SEARCH).commit();
+        CutFinder.forgetLooks();
+        CutStore.keepChannel(app, "band", "nobody's", "Band");
         onMain(() -> {
-            CutStore.keepFound(app, TALK, LENGTH, null, Cuts.NONE, 0);
+            CutStore.keepFound(app, TALK, LENGTH, null, CutStore.BY_NAME, Cuts.NONE, 0);
             CutStore.keepOwn(app, TALK, LENGTH, null);
             return null;
         });
@@ -153,6 +155,70 @@ public class CutsOnPhoneTest extends OnPhone {
         onMain(() -> { it().player().seekTo(0, 0); return null; });
         until("the music again", () -> it().player().getCurrentMediaItemIndex() == 0 && at() >= 13_000);
         assertEquals(2, tv().path("web").size());
+    }
+
+    /** The band is called something else there: its exact length tells, or somebody who knows, or the link once Kodi has it */
+    @Test
+    public void aBandWithANewName() throws Exception {
+        prefs.edit().putBoolean(PlayerSettings.SPONSORBLOCK, true).commit();
+        String videos = "\"videos\":[{\"id\":\"BBBBBBBBBBB\",\"title\":\"Another Song\",\"length\":\"3:00\",\"by\":\"Others\"},{\"id\":\"" + ID
+                        + "\",\"title\":\"Talk (Official Video)\",\"length\":\"1:00\",\"by\":\"New Name\"}]";
+        tellKodi("Test.Web", "{\"marks\":{\"" + ID + "\":[[0,13],[41,60]]}," + videos + "}");
+        play(TALK);
+        until("by its exact length", () -> ID.equals(CutStore.of(app, TALK).video));
+        until("the music", () -> at() >= 13_000);
+
+        // Without a mark that goes to its end, nobody knows how long it is
+        again("{\"marks\":{\"" + ID + "\":[[0,14]]}," + videos + "}");
+        play(TALK);
+        until("it has asked", () -> CutStore.of(app, TALK).askedAt > 0);
+        assertEquals(null, onMain(() -> CutStore.of(app, TALK).video));
+        onMain(() -> {
+            it().showCuts();
+            return null;
+        });
+        until("the sheet", () -> sheet() != null && sheet().findViewById(R.id.cuts_save).isEnabled());
+        press(R.id.cuts_by_sponsorblock);
+        until("which one", () -> text(R.id.cuts_says).equals(app.getString(R.string.cuts_which_one)));
+        press(R.id.cuts_does);
+        node("Talk (Official Video)");
+        take("choose the video");
+        tap("Talk (Official Video)");
+        until("marked", () -> text(R.id.cuts_says).equals(app.getString(R.string.cuts_by_others)));
+        assertEquals(14_000, onMain(() -> CutStore.of(app, TALK).cuts(LENGTH).begins()).longValue());
+        assertEquals(CutStore.BY_HAND, onMain(() -> CutStore.of(app, TALK).by).intValue());
+        assertEquals("the next one of them is found by itself", "UC of New Name", CutStore.channelOf(app, "band")[0]);
+        again("{\"marks\":{\"" + ID + "\":[[0,14]]}," + videos + "}");
+        play(TALK);
+        until("by the channel", () -> ID.equals(CutStore.of(app, TALK).video) && CutStore.of(app, TALK).by == CutStore.BY_NAME);
+        assertEquals("with its new name", "YouTube: New Name Talk", tv().path("web").path(0).asText());
+
+        // YouTube knows nothing like it. But by now Kodi has the link
+        again("{\"videos\":[]}");
+        play(TALK);
+        until("not found", () -> CutStore.of(app, TALK).askedAt > 0 && CutStore.of(app, TALK).video == null);
+        onMain(() -> { it().finish(); return null; });
+        until("gone", () -> it() == null);
+        CutFinder.forgetLooks();
+        tellKodi("Test.Web", "{\"marks\":{\"CCCCCCCCCCC\":[[0,15]]},\"links\":{\"" + TALK + "\":\"CCCCCCCCCCC\"}}");
+        play(TALK);
+        until("by the link", () -> "CCCCCCCCCCC".equals(CutStore.of(app, TALK).video) && CutStore.of(app, TALK).by == CutStore.BY_LINK);
+        until("the music by the link", () -> at() >= 15_000);
+        assertEquals("YouTube isn't asked", 1, tv().path("web").size());
+    }
+
+    private void again(String web) throws Exception {
+        onMain(() -> {
+            if (it() != null) it().finish();
+            return null;
+        });
+        until("gone", () -> it() == null);
+        CutFinder.forgetLooks();
+        onMain(() -> {
+            CutStore.keepFound(app, TALK, LENGTH, null, CutStore.BY_NAME, Cuts.NONE, 0);
+            return null;
+        });
+        tellKodi("Test.Web", web);
     }
 
     /** Kodi does it with what any Kodi can do */

@@ -33,8 +33,10 @@ import java.util.concurrent.CopyOnWriteArraySet;
  * video's path, and neither the video nor Kodi knows about it. For the main thread: it's a few rows.
  */
 final class CutStore extends SQLiteOpenHelper {
-    private static final String NAME = "cuts.db", TABLE = "cuts";
-    private static final int VERSION = 1;
+    private static final String NAME = "cuts.db", TABLE = "cuts", BANDS = "bands";
+    private static final int VERSION = 2;
+    /** How it's known which video it is: found by its name, by a link in Kodi or in the file's name, or somebody has said so */
+    static final int BY_NAME = 0, BY_LINK = 1, BY_HAND = 2;
     /** A video with another length than it had then is another video */
     static final long SAME_LENGTH_MS = 2500;
 
@@ -45,12 +47,14 @@ final class CutStore extends SQLiteOpenHelper {
         @NonNull final Cuts found;
         /** On YouTube */
         @Nullable final String video;
+        final int by;
         final long askedAt, lengthMs;
 
-        private Known(@Nullable Cuts own, @NonNull Cuts found, @Nullable String video, long askedAt, long lengthMs) {
+        private Known(@Nullable Cuts own, @NonNull Cuts found, @Nullable String video, int by, long askedAt, long lengthMs) {
             this.own = own;
             this.found = found;
             this.video = video;
+            this.by = by;
             this.askedAt = askedAt;
             this.lengthMs = lengthMs;
         }
@@ -65,7 +69,7 @@ final class CutStore extends SQLiteOpenHelper {
         }
     }
 
-    private static final Known NOTHING = new Known(null, Cuts.NONE, null, 0, 0);
+    private static final Known NOTHING = new Known(null, Cuts.NONE, null, BY_NAME, 0, 0);
 
     interface Changed {
         void changed(String file);
@@ -85,11 +89,24 @@ final class CutStore extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE + " (file TEXT PRIMARY KEY, length INTEGER NOT NULL, own TEXT, found TEXT, video TEXT, asked INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE " + TABLE + " (file TEXT PRIMARY KEY, length INTEGER NOT NULL, own TEXT, found TEXT, video TEXT, asked INTEGER NOT NULL DEFAULT 0, by INTEGER NOT NULL DEFAULT 0)");
+        bands(db);
+    }
+
+    /** A band's channel, whatever either is called by now */
+    private static void bands(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + BANDS + " (band TEXT PRIMARY KEY, channel TEXT NOT NULL, name TEXT NOT NULL)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int from, int to) { }
+    public void onUpgrade(SQLiteDatabase db, int from, int to) {
+        if (from < 2) {
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN by INTEGER NOT NULL DEFAULT 0");
+            // It finds more by now
+            db.execSQL("UPDATE " + TABLE + " SET asked=0 WHERE video IS NULL");
+            bands(db);
+        }
+    }
 
     static void listen(Changed l) {
         LISTENERS.add(l);
@@ -118,9 +135,9 @@ final class CutStore extends SQLiteOpenHelper {
     private static Known last = NOTHING;
 
     private static Known read(Context context, String file) {
-        try (Cursor c = get(context).getReadableDatabase().query(TABLE, new String[]{"own", "found", "video", "asked", "length"}, "file=?", new String[]{key(file)}, null, null, null)) {
+        try (Cursor c = get(context).getReadableDatabase().query(TABLE, new String[]{"own", "found", "video", "asked", "length", "by"}, "file=?", new String[]{key(file)}, null, null, null)) {
             if (!c.moveToFirst()) return NOTHING;
-            return new Known(c.isNull(0) ? null : Cuts.parse(c.getString(0)), Cuts.parse(c.getString(1)), c.getString(2), c.getLong(3), c.getLong(4));
+            return new Known(c.isNull(0) ? null : Cuts.parse(c.getString(0)), Cuts.parse(c.getString(1)), c.getString(2), c.getInt(5), c.getLong(3), c.getLong(4));
         } catch (SQLiteException e) {
             Log.w("CutStore", e);
             return NOTHING;
@@ -134,10 +151,11 @@ final class CutStore extends SQLiteOpenHelper {
         keep(context, file, lengthMs, v);
     }
 
-    static void keepFound(Context context, String file, long lengthMs, @Nullable String video, Cuts found, long askedAt) {
+    static void keepFound(Context context, String file, long lengthMs, @Nullable String video, int by, Cuts found, long askedAt) {
         ContentValues v = new ContentValues();
         v.put("found", found.toString());
         v.put("video", video);
+        v.put("by", by);
         v.put("asked", askedAt);
         keep(context, file, lengthMs, v);
     }
@@ -156,6 +174,30 @@ final class CutStore extends SQLiteOpenHelper {
         }
         lastFile = null;
         for (Changed l : LISTENERS) l.changed(file);
+    }
+
+    /** From any thread */
+    static void keepChannel(Context context, String band, String channel, String name) {
+        ContentValues v = new ContentValues();
+        v.put("band", band);
+        v.put("channel", channel);
+        v.put("name", name);
+        try {
+            get(context).getWritableDatabase().insertWithOnConflict(BANDS, null, v, SQLiteDatabase.CONFLICT_REPLACE);
+        } catch (SQLiteException e) {
+            Log.w("CutStore", e);
+        }
+    }
+
+    /** Its id, and what it's called. Null: nobody has shown it yet */
+    @Nullable
+    static String[] channelOf(Context context, String band) {
+        try (Cursor c = get(context).getReadableDatabase().query(BANDS, new String[]{"channel", "name"}, "band=?", new String[]{band}, null, null, null)) {
+            return c.moveToFirst() ? new String[]{c.getString(0), c.getString(1)} : null;
+        } catch (SQLiteException e) {
+            Log.w("CutStore", e);
+            return null;
+        }
     }
 
     static boolean same(@Nullable String one, @Nullable String other) {

@@ -5,7 +5,7 @@ Kinopilot 1.8.0
 ---------------
 Music videos without what isn't music: the talking before the song, the credits after it. "Beginning and end" in a video's menu, on the remote or in the built-in player, shows the whole video as the wave of its sound, with two handles for where the music begins and ends. Kinopilot suggests both where it's quiet, and you can listen to them right there. From then on the video is played like that, and the next one follows.
 
-If you like, Kinopilot asks SponsorBlock for music videos, where people have marked that for many of them. It's off until you switch it on in the settings. Only the first characters of a scrambled video number are sent, so SponsorBlock doesn't learn which video it is. If Kodi doesn't know a video's link, it can be found on YouTube by band, song and length; that has a switch of its own.
+If you like, Kinopilot asks SponsorBlock for music videos, where people have marked that for many of them. It's off until you switch it on in the settings. Only the first characters of a scrambled video number are sent, so SponsorBlock doesn't learn which video it is. If Kodi doesn't know a video's link, it can be found on YouTube by band, song and length; that has a switch of its own. A link that Kodi knows always comes first. Bands that have another name by now are found, too, and if it isn't clear which video it is, you choose it from a list: then the band's other videos are found by themselves.
 
 It works in the built-in player, and on any Kodi as long as Kinopilot is connected to it, without an add-on. Your videos and Kodi's settings stay as they are. Who goes into such a part by hand sees it, and a video can be set to always play from beginning to end.
 

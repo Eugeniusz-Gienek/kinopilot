@@ -60,6 +60,23 @@ final class SponsorBlock {
         }
     }
 
+    /**
+     * How long the video is, to a fraction of a second: YouTube itself only tells whole ones. By what it was when somebody
+     * marked it, or by a mark that goes to its end. 0: it can't be told
+     */
+    static long exactLength(JsonNode answer, String video, long aboutMs) {
+        double end = 0;
+        for (JsonNode v : answer) {
+            if (!video.equals(v.path("videoID").asText())) continue;
+            for (JsonNode s : v.path("segments")) {
+                double was = s.path("videoDuration").asDouble(0);
+                if (was > 0 && Math.abs(was * 1000 - aboutMs) < 1500 && was != Math.rint(was)) return Math.round(was * 1000);
+                end = Math.max(end, s.path("segment").path(1).asDouble(0));
+            }
+        }
+        return Math.abs(end * 1000 - aboutMs) < 1000 ? Math.round(end * 1000) : 0;
+    }
+
     /** Out of everything it answered, what's about this video */
     static Cuts read(JsonNode answer, String video, long lengthMs) {
         for (JsonNode v : answer) {

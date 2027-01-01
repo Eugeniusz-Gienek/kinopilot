@@ -36,7 +36,9 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -49,8 +51,11 @@ import java.util.concurrent.TimeUnit;
 final class CutFinder {
     /** Marks that were found stay as they are for longer: they hardly change */
     private static final long AGAIN_MS = TimeUnit.DAYS.toMillis(30), FOUND_AGAIN_MS = TimeUnit.DAYS.toMillis(120);
-    /** After it didn't work, by the video */
+    /** Between two looks at the same video, also when it didn't work */
     private static final long REST_MS = TimeUnit.MINUTES.toMillis(5);
+    /** A copy of a video is as long as the video, to that. Another one hardly ever is */
+    private static final long EXACT_MS = 350;
+    private static final int TO_ASK = 4, TO_CHOOSE = 12;
     private static final long SHORTEST_MS = 45_000, LONGEST_MS = 15 * 60_000;
     private static final int WAIT_MS = 10_000, MOST_BYTES = 8_000_000;
 
@@ -67,9 +72,14 @@ final class CutFinder {
         return t;
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final Map<String, Long> FAILED = new HashMap<>();
+    private static final Map<String, Long> LOOKED = new HashMap<>();
 
     private CutFinder() { }
+
+    /** For the tests */
+    static void forgetLooks() {
+        MAIN.post(LOOKED::clear);
+    }
 
     /** While it plays, if it's wanted and hasn't been asked lately. Who listens to the store hears about it */
     static void maybe(Context context, HostInfo host, String file, long lengthMs) {
@@ -78,66 +88,124 @@ final class CutFinder {
         CutStore.Known known = CutStore.of(context, file);
         if (known.own != null) return;
         long now = System.currentTimeMillis();
-        boolean other = Math.abs(known.lengthMs - lengthMs) > CutStore.SAME_LENGTH_MS;
-        if (!other && Math.abs(now - known.askedAt) < (known.found.isEmpty() ? AGAIN_MS : FOUND_AGAIN_MS)) return;
-        Long failed = FAILED.get(file);
-        if (failed != null && Math.abs(now - failed) < REST_MS) return;
-        // Not twice at the same time either
-        FAILED.put(file, now);
-        ask(context, host, file, lengthMs, null, false, r -> {
-            if (r != Result.NO_ANSWER) FAILED.remove(file);
+        boolean other = Math.abs(known.lengthMs - lengthMs) > CutStore.SAME_LENGTH_MS,
+                lately = !other && Math.abs(now - known.askedAt) < (known.found.isEmpty() ? AGAIN_MS : FOUND_AGAIN_MS);
+        if (lately && known.by == CutStore.BY_HAND) return;
+        Long last = LOOKED.get(file);
+        if (last != null && Math.abs(now - last) < REST_MS) return;
+        LOOKED.put(file, now);
+        // Kodi may have got to know the link since then. That one is certain, and asking Kodi costs nothing
+        start(context, host, file, lengthMs, known, lately, false, r -> { });
+    }
+
+    /** Because somebody wants to know */
+    static void ask(Context context, HostInfo host, String file, long lengthMs, Done done) {
+        start(context, host, file, lengthMs, CutStore.of(context, file), false, true, done);
+    }
+
+    /** Somebody has shown which one it is. What's on that channel is by that band then, whatever it's called there */
+    static void is(Context context, HostInfo host, String file, long lengthMs, String video, @Nullable YouTube.Found on, Done done) {
+        Context app = context.getApplicationContext();
+        ONE.execute(() -> {
+            if (on != null && on.channel != null) {
+                Song s = song(host, file);
+                if (!s.bands.isEmpty()) CutStore.keepChannel(app, YouTube.joined(s.bands.get(0)), on.channel, on.by);
+            }
+            Answer a = new Answer();
+            a.video = video;
+            a.by = CutStore.BY_HAND;
+            try {
+                a.marks(get(SponsorBlock.address(video), null), lengthMs);
+            } catch (IOException | RuntimeException e) {
+                a.failed(e);
+            }
+            tell(app, file, lengthMs, a, done);
         });
     }
 
-    /** @param video Somebody says which one it is, or null */
-    static void ask(Context context, HostInfo host, String file, long lengthMs, @Nullable String video, boolean byHand, Done done) {
+    private static void start(Context context, HostInfo host, String file, long lengthMs, CutStore.Known known, boolean onlyLink, boolean byHand, Done done) {
         Context app = context.getApplicationContext();
         boolean search = byHand || PlayerSettings.on(app, PlayerSettings.CUTS_SEARCH);
-        // What somebody has said once is still true
-        String known = video != null ? video : CutStore.of(app, file).video;
         ONE.execute(() -> {
-            Result r;
-            String is = known;
-            Cuts cuts = Cuts.NONE;
+            Answer a = new Answer();
             try {
-                Song song = is == null ? song(host, file) : null;
-                if (song != null && !song.music && !byHand) {
-                    r = Result.NOT_ASKED;
-                } else {
-                    if (song != null) is = song.video != null ? song.video : search ? look(song, lengthMs) : null;
-                    if (is == null) {
-                        r = Result.WHICH_ONE;
-                    } else {
-                        JsonNode answer = get(SponsorBlock.address(is), null);
-                        if (answer != null) cuts = SponsorBlock.read(answer, is, lengthMs);
-                        r = cuts.isEmpty() ? Result.NOTHING : Result.FOUND;
-                    }
+                Song song = song(host, file);
+                if (known.by == CutStore.BY_HAND) {
+                    // What somebody has said is still true
+                    a.video = known.video;
+                    a.by = known.by;
+                } else if (song.video != null) {
+                    a.video = song.video;
+                    a.by = CutStore.BY_LINK;
                 }
+                if (onlyLink && (a.video == null || a.video.equals(known.video))) return;
+                if (!song.music && !byHand) a.result = Result.NOT_ASKED;
+                else if (a.video != null) a.marks(get(SponsorBlock.address(a.video), null), lengthMs);
+                else if (search) look(app, song, lengthMs, a);
             } catch (IOException | RuntimeException e) {
-                // Without the address: it's about what somebody listens to
-                Log.i("CutFinder", "No answer: " + e.getClass().getSimpleName());
-                r = Result.NO_ANSWER;
+                a.failed(e);
             }
-            Result result = r;
-            String which = is;
-            Cuts found = cuts;
-            MAIN.post(() -> {
-                if (result != Result.NO_ANSWER) CutStore.keepFound(app, file, lengthMs, which, found, System.currentTimeMillis());
-                done.done(result);
-            });
+            tell(app, file, lengthMs, a, done);
+        });
+    }
+
+    private static void tell(Context app, String file, long lengthMs, Answer a, Done done) {
+        MAIN.post(() -> {
+            if (a.result != Result.NO_ANSWER) CutStore.keepFound(app, file, lengthMs, a.video, a.by, a.cuts, System.currentTimeMillis());
+            done.done(a.result);
+        });
+    }
+
+    interface Choice {
+        /** Null: YouTube doesn't answer */
+        void of(@Nullable List<YouTube.Found> all);
+    }
+
+    /** For when it can't be told: what it could be */
+    static void choice(HostInfo host, String file, long lengthMs, Choice then) {
+        ONE.execute(() -> {
+            List<YouTube.Found> all = null;
+            try {
+                Song s = song(host, file);
+                all = YouTube.toChoose(search(s, s.bands.isEmpty() ? "" : s.bands.get(0)), lengthMs, TO_CHOOSE);
+            } catch (IOException | RuntimeException e) {
+                Log.i("CutFinder", "No answer: " + e.getClass().getSimpleName());
+            }
+            List<YouTube.Found> which = all;
+            MAIN.post(() -> then.of(which));
         });
     }
 
     // ---- On its own thread
 
+    private static final class Answer {
+        Result result = Result.WHICH_ONE;
+        @Nullable String video;
+        int by = CutStore.BY_NAME;
+        Cuts cuts = Cuts.NONE;
+
+        void marks(@Nullable JsonNode answer, long lengthMs) {
+            cuts = answer == null ? Cuts.NONE : SponsorBlock.read(answer, video, lengthMs);
+            result = cuts.isEmpty() ? Result.NOTHING : Result.FOUND;
+        }
+
+        void failed(Exception e) {
+            // Without the address: it's about what somebody listens to
+            Log.i("CutFinder", "No answer: " + e.getClass().getSimpleName());
+            result = Result.NO_ANSWER;
+        }
+    }
+
     private static final class Song {
-        String band = "", title = "";
+        /** The first one is the one it's filed under */
+        final List<String> bands = new ArrayList<>();
+        String title = "";
         @Nullable String video;
         boolean music;
     }
 
     /** What Kodi knows about it, and otherwise what its name says */
-    static Song song(HostInfo host, String file) {
+    private static Song song(HostInfo host, String file) {
         Song s = new Song();
         String type = "";
         try {
@@ -145,7 +213,7 @@ final class CutFinder {
                                                                        .params("properties", "title", "artist", "uniqueid")).get(WAIT_MS, TimeUnit.MILLISECONDS).path("filedetails");
             type = d.path("type").asText("");
             s.title = d.path("title").asText("");
-            s.band = d.path("artist").path(0).asText("");
+            for (JsonNode a : d.path("artist")) if (!a.asText("").isEmpty()) s.bands.add(a.asText());
             String id = d.path("uniqueid").path("youtube").asText(null);
             if (YouTube.isId(id)) s.video = id;
         } catch (Exception e) {
@@ -157,8 +225,9 @@ final class CutFinder {
         String[] parts = FileListView.artistTitleFromFileName(name.replaceFirst("\\s*\\[[A-Za-z0-9_-]{11}](?=\\.[A-Za-z0-9]+$)", ""));
         boolean said = PlayItem.MUSIC_VIDEO.equals(type);
         s.music = said || parts != null && !PlayItem.MOVIE.equals(type) && !PlayItem.EPISODE.equals(type);
-        if (parts != null && (s.band.isEmpty() || s.title.isEmpty() || !said)) {
-            s.band = parts[0];
+        if (parts != null && (s.bands.isEmpty() || s.title.isEmpty() || !said)) {
+            s.bands.clear();
+            s.bands.add(parts[0]);
             s.title = parts[1];
         } else if (s.title.isEmpty()) {
             s.title = name.replaceFirst("\\.[A-Za-z0-9]{2,5}$", "");
@@ -166,11 +235,37 @@ final class CutFinder {
         return s;
     }
 
-    @Nullable
-    private static String look(Song song, long lengthMs) throws IOException {
-        JsonNode answer = get(YouTube.search, YouTube.question(song.band, song.title));
-        YouTube.Found f = answer == null ? null : YouTube.best(YouTube.read(answer), song.band, song.title, lengthMs);
-        return f == null ? null : f.id;
+    private static List<YouTube.Found> search(Song song, String band) throws IOException {
+        JsonNode answer = get(YouTube.search, YouTube.question(band, song.title));
+        return answer == null ? new ArrayList<>() : YouTube.read(answer);
+    }
+
+    /**
+     * By band, song and length. The same video is there more than once sometimes, and then it's the one somebody has marked. If
+     * the band isn't named (it may have another name by now), only its exact length tells
+     */
+    private static void look(Context app, Song song, long lengthMs, Answer a) throws IOException {
+        String band = song.bands.isEmpty() ? "" : song.bands.get(0);
+        String[] theirs = band.isEmpty() ? null : CutStore.channelOf(app, YouTube.joined(band));
+        String channel = theirs == null ? null : theirs[0];
+        // By the name it has there
+        List<YouTube.Found> all = search(song, theirs == null ? band : theirs[1]);
+        YouTube.Song ours = new YouTube.Song(song.bands, song.title, lengthMs);
+        int asked = 0;
+        for (boolean sure : new boolean[]{true, false}) {
+            for (YouTube.Found f : YouTube.which(all, ours, channel, sure)) {
+                if (asked++ == TO_ASK) return;
+                JsonNode marks = get(SponsorBlock.address(f.id), null);
+                if (!sure && (marks == null || Math.abs(SponsorBlock.exactLength(marks, f.id, f.lengthMs) - lengthMs) > EXACT_MS)) continue;
+                String before = a.video;
+                a.video = f.id;
+                a.marks(marks, lengthMs);
+                if (a.result == Result.FOUND) return;
+                // Nobody has marked it. Then it's the first one of them
+                if (before != null) a.video = before;
+            }
+            if (a.video != null) return;
+        }
     }
 
     /** Null: it has nothing about that */

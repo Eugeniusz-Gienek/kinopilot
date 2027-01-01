@@ -61,4 +61,7 @@
     <string name="cuts_setting_sponsorblock_about">Його волонтери позначають те, що не є музикою. Надсилаються лише перші символи зашифрованого номера відео, тож SponsorBlock не дізнається, яке це відео. Дані: sponsor.ajay.app, CC BY-NC-SA 4.0</string>
     <string name="cuts_setting_search">З’ясовувати, яке це відео</string>
     <string name="cuts_setting_search_about">Якщо Kodi не знає посилання: за гуртом, піснею й тривалістю на YouTube, який тоді бачить цей пошук</string>
+    <string name="cuts_choose">Вибрати</string>
+    <string name="cuts_choose_title">Яке це відео? Ваше триває %1$s</string>
+    <string name="cuts_as_long">така сама тривалість</string>
 </resources>

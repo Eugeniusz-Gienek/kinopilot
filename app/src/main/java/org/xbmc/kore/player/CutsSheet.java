@@ -148,7 +148,7 @@ public final class CutsSheet extends BottomSheetDialogFragment {
             if (deck.at() >= 0) set(begins, Math.max(deck.at(), begins + CutsBar.LEAST_MS));
         });
         on(v, R.id.cuts_by_sound, this::bySound);
-        on(v, R.id.cuts_by_sponsorblock, () -> askSponsorBlock(null));
+        on(v, R.id.cuts_by_sponsorblock, this::askSponsorBlock);
         on(v, R.id.cuts_save, this::save);
         on(v, R.id.cuts_whole, () -> {
             CutStore.keepOwn(requireContext(), file, length, Cuts.NONE);
@@ -338,29 +338,70 @@ public final class CutsSheet extends BottomSheetDialogFragment {
 
     // ---- By those who have seen it before
 
-    private void askSponsorBlock(@Nullable String video) {
+    private void askSponsorBlock() {
         if (!ready) return;
         say(getString(R.string.cuts_asking), 0, null);
-        Context c = requireContext();
-        CutFinder.ask(c, host, file, length, video, true, r -> {
+        CutFinder.ask(requireContext(), host, file, length, r -> answered(r, this::askSponsorBlock));
+    }
+
+    private void itIs(String video, @Nullable YouTube.Found on) {
+        if (!ready) return;
+        say(getString(R.string.cuts_asking), 0, null);
+        CutFinder.is(requireContext(), host, file, length, video, on, r -> answered(r, () -> itIs(video, on)));
+    }
+
+    private void answered(CutFinder.Result r, Runnable again) {
+        if (!isAdded() || getView() == null) return;
+        switch (r) {
+            case FOUND:
+                take(CutStore.of(requireContext(), file).found);
+                mine = true;
+                show();
+                say(getString(R.string.cuts_by_others), R.string.cuts_another_video, this::choose);
+                break;
+            case NOTHING:
+                say(getString(R.string.cuts_nobody), R.string.cuts_another_video, this::choose);
+                break;
+            case WHICH_ONE:
+                say(getString(R.string.cuts_which_one), R.string.cuts_choose, this::choose);
+                break;
+            default:
+                say(getString(R.string.cuts_no_answer), R.string.live_view_try_again, again);
+        }
+    }
+
+    /** What it could be, by what YouTube finds */
+    private void choose() {
+        does.setEnabled(false);
+        CutFinder.choice(host, file, length, all -> {
             if (!isAdded() || getView() == null) return;
-            switch (r) {
-                case FOUND:
-                    take(CutStore.of(c, file).found);
-                    mine = true;
-                    show();
-                    say(getString(R.string.cuts_by_others), 0, null);
-                    break;
-                case NOTHING:
-                    say(getString(R.string.cuts_nobody), R.string.cuts_another_video, this::askWhichOne);
-                    break;
-                case WHICH_ONE:
-                    say(getString(R.string.cuts_which_one), R.string.cuts_enter_link, this::askWhichOne);
-                    break;
-                default:
-                    say(getString(R.string.cuts_no_answer), R.string.live_view_try_again, () -> askSponsorBlock(video));
+            does.setEnabled(true);
+            if (all == null || all.isEmpty()) {
+                askWhichOne();
+                return;
             }
+            Context c = requireContext();
+            android.widget.ArrayAdapter<YouTube.Found> rows = new android.widget.ArrayAdapter<YouTube.Found>(c, R.layout.item_cuts_video, android.R.id.text1, all) {
+                @NonNull
+                @Override
+                public View getView(int position, @Nullable View v, @NonNull ViewGroup parent) {
+                    View row = super.getView(position, v, parent);
+                    YouTube.Found f = all.get(position);
+                    boolean same = Math.abs(f.lengthMs - length) <= CutStore.SAME_LENGTH_MS;
+                    ((TextView) row.findViewById(android.R.id.text1)).setText(f.title);
+                    ((TextView) row.findViewById(android.R.id.text2)).setText(f.by + " · " + seconds(f.lengthMs) + (same ? " · " + getString(R.string.cuts_as_long) : ""));
+                    return row;
+                }
+            };
+            new MaterialAlertDialogBuilder(c).setTitle(getString(R.string.cuts_choose_title, seconds(length)))
+                    .setAdapter(rows, (d, n) -> itIs(all.get(n).id, all.get(n)))
+                    .setNegativeButton(android.R.string.cancel, null).setNeutralButton(R.string.cuts_enter_link, (d, n) -> askWhichOne()).show();
         });
+    }
+
+    private static String seconds(long ms) {
+        long s = Math.round(ms / 1000.);
+        return String.format(Locale.getDefault(), "%d:%02d", s / 60, s % 60);
     }
 
     private void askWhichOne() {
@@ -383,7 +424,7 @@ public final class CutsSheet extends BottomSheetDialogFragment {
                     return;
                 }
                 d.dismiss();
-                askSponsorBlock(id);
+                itIs(id, null);
             });
             // It stays open for when somebody comes back with the link
             d.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener(v -> lookOnYouTube());
