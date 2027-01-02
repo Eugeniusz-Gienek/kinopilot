@@ -74,7 +74,7 @@
     <string name="cuts_all_marked">Позначені %1$d</string>
     <string name="cuts_all_unclear">Незрозумілі %1$d</string>
     <string name="cuts_all_none">Без позначок %1$d</string>
-    <string name="cuts_all_new">Нові %1$d</string>
+    <string name="cuts_all_new">Неперевірені %1$d</string>
     <string name="cuts_all_ask_new">Перевірити нові (%1$d)</string>
     <string name="cuts_all_ask_all">Оновити всі</string>
     <string name="cuts_all_no_kodi">Kodi не відповідає. Чи він увімкнений і чи телефон у тій самій мережі?</string>
@@ -85,7 +85,6 @@
     <string name="cuts_all_no_answer">Перевірено %1$d з %2$d, про решту відповіді немає. Те, що відомо, лишається. Чи є на телефоні інтернет? «Продовжити» згодом перевірить решту.</string>
     <string name="cuts_all_help">Де незрозуміло, яке це відео, торкніться його й виберіть.</string>
     <string name="cuts_all_about">SponsorBlock можна запитати про всі музичні відео одразу. Тоді все відомо ще до відтворення, також без інтернету. Для кількох сотень це може тривати чверть години, а тим часом можна робити щось інше.</string>
-    <string name="cuts_all_known">Усе, що відомо, є на цьому телефоні. Воно діє і без інтернету.</string>
     <string name="cuts_all_off_title">SponsorBlock вимкнено. Увімкнути?</string>
     <string name="cuts_all_again_title">Запитати про всі ще раз?</string>
     <string name="cuts_all_again_about">Для позначок, які відтоді додали або виправили. Те, що налаштовано вручну, лишається. Якщо SponsorBlock не відповість, усе лишиться як є.</string>
@@ -122,4 +121,9 @@
     <string name="cuts_kodi_next_time">Kodi пропускає це самостійно. Зміни подіють, коли він наступного разу ввімкне це відео.</string>
     <string name="cuts_all_ask_these">Оновити ці (%1$d)</string>
     <string name="cuts_all_some">Перевірено %1$d з %2$d. Те, що відомо, лишається.</string>
+    <string name="cuts_all_look">Шукати нові</string>
+    <string name="cuts_all_nothing_new">Нічого нового: усе, що Kodi має в бібліотеці, перевірено.</string>
+    <string name="cuts_all_checked">Перевірено: %1$d з %2$d. Є що пропустити: %3$d.</string>
+    <string name="cuts_all_never">Закороткі або задовгі для музичного відео, тому не перевіряються: %1$d.</string>
+    <string name="cuts_all_not_there">Якщо його немає на YouTube, торкніться його й виберіть «%1$s»: тоді воно зникне з цього списку.</string>
 </resources>

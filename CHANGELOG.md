@@ -9,9 +9,9 @@ If you like, Kinopilot asks SponsorBlock for music videos, where people have mar
 
 What's known stays on the phone, so it's there without the internet, too, and whatever happens to SponsorBlock. "Skipped in music videos", in the settings and in the menu of the music videos, lists all of them with what's skipped in each, and asks about all new ones or all of them again, also in the background. What you've set by hand goes along when the settings are exported.
 
-It works in the built-in player, and on any Kodi as long as Kinopilot is connected to it, without an add-on.
+It works in the built-in player, and on any Kodi as long as Kinopilot is connected to it, without an add-on. Your videos and Kodi's settings stay as they are. Who goes into such a part by hand sees it, and a video can be set to always play from beginning to end.
 
-With the YouTube Cast Receiver add-on (0.15.0 or newer), Kodi can also do it by itself, with any remote and with the phone switched off. "Save on Kodi" on that page puts a small text file (.edl) next to each music video with something to skip, and from then on changes go there by themselves. With several phones the newer one counts, and what somebody has set by hand counts for more than what SponsorBlock says. "Remove from Kodi" takes the files away again. Your videos and Kodi's settings stay as they are. Who goes into such a part by hand sees it, and a video can be set to always play from beginning to end.
+With the YouTube Cast Receiver add-on (0.15.0 or newer), Kodi can also do it by itself, with any remote and with the phone switched off. "Save on Kodi" on that page puts a small text file (.edl) next to each music video with something to skip, and from then on changes go there by themselves. With several phones the newer one counts, and what somebody has set by hand counts for more than what SponsorBlock says. "Remove from Kodi" takes the files away again.
 
 Also: when Wi-Fi is away for a moment, the notification with Kodi's controls stays and goes on afterwards.
 

@@ -234,11 +234,13 @@ public class CutsOnPhoneTest extends OnPhone {
         prefs.edit().putBoolean(PlayerSettings.SPONSORBLOCK, true).commit();
         CutSweep.hurry = 20;
         String[] files = {"/clips/Band - Linked.mkv", "/clips/Band - Named.mkv", "/clips/Band - Unclear.mkv", "/clips/Band - Nothing.mkv", "/clips/Band - Mine.mkv"};
+        String later = "/clips/Band - Later.mkv";
         onMain(() -> {
             for (String f : files) {
                 CutStore.keepFound(app, f, 200_000, null, CutStore.BY_NAME, Cuts.NONE, 0);
                 CutStore.keepOwn(app, f, 200_000, f.contains("Mine") ? Cuts.of(0, 5000) : null);
             }
+            CutStore.keepFound(app, later, 200_000, null, CutStore.BY_NAME, Cuts.NONE, 0);
             return null;
         });
         String web = "\"marks\":{\"LLLLLLLLLLL\":[[0,10],[190,200]],\"MMMMMMMMMMM\":[[0,20]]},"
@@ -285,6 +287,19 @@ public class CutsOnPhoneTest extends OnPhone {
         });
         onMain(() -> resumed().findViewById(R.id.cut_list_ask_new).performClick());
         until("the rest is done", () -> CutSweep.end() == CutSweep.End.DONE && CutSweep.done() == 3 && CutSweep.unfinished(app) == 0);
+
+        // Everything is done. Is there something new? No, and then there is
+        until("look for new ones", () -> ((TextView) resumed().findViewById(R.id.cut_list_ask_new)).getText().toString().equals(app.getString(R.string.cuts_all_look)));
+        onMain(() -> resumed().findViewById(R.id.cut_list_ask_new).performClick());
+        until("nothing new", () -> ((TextView) resumed().findViewById(R.id.cut_list_says)).getText().toString()
+                .startsWith(app.getString(R.string.cuts_all_nothing_new) + "\n" + app.getString(R.string.cuts_all_checked, 5, 5, 3)));
+        SystemClock.sleep(500);
+        take("nothing new among the music videos");
+        tellKodi("Test.Web", "{" + web.substring(0, web.length() - 1) + ",{\"file\":\"" + later + "\",\"title\":\"Later\",\"artist\":[\"Band\"],\"runtime\":200,\"link\":\"LLLLLLLLLLL\"}]}");
+        onMain(() -> resumed().findViewById(R.id.cut_list_ask_new).performClick());
+        until("the new one is checked", () -> CutSweep.end() == CutSweep.End.DONE && CutSweep.done() == 1 && CutStore.of(app, later).found.toString().equals("0-10000 190000-200000"));
+        assertEquals("only the new one", 1, tv().path("web").size());
+        tellKodi("Test.Web", "{" + web + "}");
 
         // The unclear one
         tap("Band - Unclear");

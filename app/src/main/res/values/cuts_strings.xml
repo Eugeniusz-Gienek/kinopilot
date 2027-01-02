@@ -74,7 +74,7 @@
     <string name="cuts_all_marked">Marked %1$d</string>
     <string name="cuts_all_unclear">Unclear %1$d</string>
     <string name="cuts_all_none">No marks %1$d</string>
-    <string name="cuts_all_new">New %1$d</string>
+    <string name="cuts_all_new">Not checked %1$d</string>
     <string name="cuts_all_ask_new">Check new ones (%1$d)</string>
     <string name="cuts_all_ask_all">Update all</string>
     <string name="cuts_all_no_kodi">Kodi doesn’t answer. Is it on, and is the phone in the same network?</string>
@@ -85,7 +85,6 @@
     <string name="cuts_all_no_answer">%1$d of %2$d checked, no answer about the rest. What’s known stays. Is the phone online? “Go on” does the rest later.</string>
     <string name="cuts_all_help">Where it’s unclear which video it is, tap it and choose.</string>
     <string name="cuts_all_about">SponsorBlock can be asked about all music videos at once. Then it’s known before you play them, also when you’re offline. For some hundred that can take a quarter of an hour, and you can do something else meanwhile.</string>
-    <string name="cuts_all_known">Everything that’s known is on this phone. It’s used when you’re offline, too.</string>
     <string name="cuts_all_off_title">SponsorBlock is switched off. Switch it on?</string>
     <string name="cuts_all_again_title">Ask about all of them again?</string>
     <string name="cuts_all_again_about">For marks that have been added or corrected since then. What you’ve set yourself stays. If SponsorBlock doesn’t answer, everything stays as it is.</string>
@@ -122,4 +121,9 @@
     <string name="cuts_kodi_next_time">Kodi skips this by itself. What you change applies the next time it starts the video.</string>
     <string name="cuts_all_ask_these">Update these (%1$d)</string>
     <string name="cuts_all_some">%1$d of %2$d checked. What’s known stays.</string>
+    <string name="cuts_all_look">Look for new ones</string>
+    <string name="cuts_all_nothing_new">Nothing new: everything Kodi has in its library is checked.</string>
+    <string name="cuts_all_checked">Checked: %1$d of %2$d. Something to skip: %3$d.</string>
+    <string name="cuts_all_never">Too short or too long for a music video, so never checked: %1$d.</string>
+    <string name="cuts_all_not_there">If it isn’t on YouTube, tap it and choose “%1$s”: then it’s off this list.</string>
 </resources>

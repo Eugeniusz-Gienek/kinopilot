@@ -15,7 +15,6 @@
  */
 package org.xbmc.kore.player;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
@@ -30,6 +29,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -75,14 +75,19 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
     private Button kodiSave, kodiRemove;
     /** Of those that are shown, the ones that can be asked about again */
     private final Set<String> these = new HashSet<>();
-    private int marked;
+    private int marked, fresh;
+    private final Chip[] filters = new Chip[CHIPS.length];
+    /** Kodi's list is on its way, because somebody wants to know whether there's something new, and then there wasn't */
+    private boolean looking, nothingNew;
     private boolean failed;
     private final Runnable refresh = this::refresh;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
-        View v = inflater.inflate(R.layout.fragment_cut_list, container, false);
+        RecyclerView list = (RecyclerView) inflater.inflate(R.layout.fragment_cut_list, container, false);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        View v = inflater.inflate(R.layout.cut_list_header, list, false);
         says = v.findViewById(R.id.cut_list_says);
         bar = v.findViewById(R.id.cut_list_bar);
         news = v.findViewById(R.id.cut_list_ask_new);
@@ -97,28 +102,29 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         kodiRemove = v.findViewById(R.id.cut_list_kodi_remove);
         kodiSave.setOnClickListener(x -> saveOnKodi());
         kodiRemove.setOnClickListener(x -> removeFromKodi());
-        news.setOnClickListener(x -> ask(false, null));
+        news.setOnClickListener(x -> {
+            if (fresh > 0) ask(false, null);
+            else lookForNew();
+        });
         all.setOnClickListener(x -> ask(true, shows == ALL ? null : new HashSet<>(these)));
         stop.setOnClickListener(x -> {
             CutSweep.stop();
             stop.setEnabled(false);
         });
-        again.setOnClickListener(x -> load());
+        again.setOnClickListener(x -> lookForNew());
         if (state != null) shows = state.getInt(SHOWS);
         for (int n = 0; n < CHIPS.length; n++) {
             int which = n;
-            Chip chip = v.findViewById(CHIPS[n]);
+            Chip chip = filters[n] = v.findViewById(CHIPS[n]);
             chip.setChecked(n == shows);
             chip.setOnClickListener(x -> {
                 shows = which;
                 refresh();
             });
         }
-        RecyclerView list = v.findViewById(R.id.cut_list);
-        list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        list.setAdapter(rows);
+        list.setAdapter(new ConcatAdapter(new Head(v), rows));
         list.setItemAnimator(null);
-        return v;
+        return list;
     }
 
     @Override
@@ -135,6 +141,7 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         CutStore.listen(this);
         KodiSkips.listen(this);
         if (host != null) KodiSkips.look(requireContext(), host);
+        nothingNew = false;
         load();
     }
 
@@ -145,6 +152,13 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         CutStore.leave(this);
         KodiSkips.leave(this);
         main.removeCallbacksAndMessages(null);
+    }
+
+    /** What Kodi has by now. If something of it hasn't been checked yet, that's done right away */
+    private void lookForNew() {
+        looking = true;
+        nothingNew = false;
+        load();
     }
 
     private void load() {
@@ -163,7 +177,16 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
             main.post(() -> {
                 failed = them == null;
                 if (them != null) clips = them;
+                boolean wanted = looking && !failed;
+                looking = false;
                 refresh();
+                if (!wanted || !isAdded() || CutSweep.runs()) return;
+                if (fresh > 0) {
+                    ask(false, null);
+                } else {
+                    nothingNew = true;
+                    refresh();
+                }
             });
         }, "cut-list").start();
     }
@@ -193,13 +216,14 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         return k.video == null ? UNCLEAR : NONE;
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private void refresh() {
         if (!isAdded() || getView() == null) return;
         known = CutStore.all(requireContext());
         int[] count = new int[CHIPS.length];
-        int fresh = 0, asked = 0;
+        int asked = 0, never = 0;
+        fresh = 0;
         long now = System.currentTimeMillis(), since = CutSweep.unfinished(requireContext());
+        int before = shown.size();
         shown.clear();
         these.clear();
         if (clips != null) for (CutSweep.Clip c : clips) {
@@ -209,22 +233,29 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
             count[kind]++;
             if (c.isNew(k, now, since)) fresh++;
             if (k.askedAt > 0 && k.own == null) asked++;
+            if (kind == NEW && !c.canBe()) never++;
             if (shows != ALL && shows != kind) continue;
             shown.add(c);
             if (k.own == null && c.canBe()) these.add(c.file);
         }
         marked = count[MARKED];
-        for (int n = 0; n < CHIPS.length; n++) ((Chip) requireView().findViewById(CHIPS[n])).setText(getString(NAMES[n], count[n]));
-        rows.notifyDataSetChanged();
+        for (int n = 0; n < CHIPS.length; n++) filters[n].setText(getString(NAMES[n], count[n]));
+        // Not "everything has changed": that would take the buttons above away from under somebody's finger
+        int both = Math.min(before, shown.size());
+        if (before > both) rows.notifyItemRangeRemoved(both, before - both);
+        if (shown.size() > both) rows.notifyItemRangeInserted(both, shown.size() - both);
+        rows.notifyItemRangeChanged(0, both);
 
         boolean runs = CutSweep.runs();
-        bar.setVisibility(runs || clips == null && !failed ? View.VISIBLE : View.GONE);
+        boolean loads = looking || clips == null && !failed;
+        if (runs) nothingNew = false;
+        bar.setVisibility(runs || loads ? View.VISIBLE : View.GONE);
         boolean unknown = !runs || CutSweep.total() == 0;
         if (bar.isIndeterminate() != unknown) {
             // It can't change from one to the other while it's seen
             bar.setVisibility(View.INVISIBLE);
             bar.setIndeterminate(unknown);
-            if (runs || clips == null && !failed) bar.setVisibility(View.VISIBLE);
+            if (runs || loads) bar.setVisibility(View.VISIBLE);
         }
         if (!unknown) {
             bar.setMax(CutSweep.total());
@@ -232,14 +263,16 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         }
         stop.setVisibility(runs ? View.VISIBLE : View.GONE);
         if (!runs) stop.setEnabled(true);
-        news.setVisibility(!runs && fresh > 0 ? View.VISIBLE : View.GONE);
+        // It's always there: without it nobody would know whether everything is done, or how to find out
+        news.setVisibility(!runs && clips != null && !failed ? View.VISIBLE : View.GONE);
+        news.setEnabled(!looking);
         boolean goesOn = since > 0 || !CutSweep.some() && (CutSweep.end() == CutSweep.End.STOPPED || CutSweep.end() == CutSweep.End.NO_ANSWER);
-        news.setText(getString(goesOn ? R.string.cuts_all_go_on : R.string.cuts_all_ask_new, fresh));
+        news.setText(fresh == 0 ? getString(R.string.cuts_all_look) : getString(goesOn ? R.string.cuts_all_go_on : R.string.cuts_all_ask_new, fresh));
         all.setVisibility(!runs && asked > 0 && shows != NEW && (shows == ALL || !these.isEmpty()) ? View.VISIBLE : View.GONE);
         all.setText(shows == ALL ? getString(R.string.cuts_all_ask_all) : getString(R.string.cuts_all_ask_these, these.size()));
         again.setVisibility(!runs && failed ? View.VISIBLE : View.GONE);
         chips.setVisibility(count[ALL] > 0 ? View.VISIBLE : View.GONE);
-        says.setText(text(runs, fresh, goesOn, count));
+        says.setText(text(runs, goesOn, never, count));
         refreshKodi();
     }
 
@@ -296,11 +329,11 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
                 .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.cuts_kodi_remove, (d, w) -> KodiSkips.remove(c, h)).show();
     }
 
-    private String text(boolean runs, int fresh, boolean goesOn, int[] count) {
+    private String text(boolean runs, boolean goesOn, int never, int[] count) {
         if (runs) return CutSweep.total() == 0 ? getString(R.string.cuts_all_begins) : getString(R.string.cuts_all_so_far, CutSweep.done(), CutSweep.total())
                 + "\n" + (CutSweep.waits() ? getString(R.string.cuts_all_waits) : CutSweep.current() == null ? "" : CutSweep.current());
         if (host == null || failed) return getString(R.string.cuts_all_no_kodi);
-        if (clips == null) return getString(R.string.cuts_all_loads);
+        if (clips == null || looking) return getString(R.string.cuts_all_loads);
         if (clips.isEmpty()) return getString(R.string.cuts_all_no_clips);
         String how = "";
         boolean some = CutSweep.some();
@@ -312,9 +345,14 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
             case NO_KODI: how = getString(R.string.cuts_all_no_kodi); break;
             default:
         }
-        String unclear = count[UNCLEAR] > 0 ? getString(R.string.cuts_all_help) : "";
-        if (how.isEmpty() && fresh > 0) return getString(goesOn ? R.string.cuts_all_unfinished : R.string.cuts_all_about);
-        return how.isEmpty() ? unclear.isEmpty() ? getString(R.string.cuts_all_known) : unclear : unclear.isEmpty() ? how : how + "\n" + unclear;
+        List<String> all = new ArrayList<>();
+        if (nothingNew) all.add(getString(R.string.cuts_all_nothing_new));
+        else if (!how.isEmpty()) all.add(how);
+        all.add(getString(R.string.cuts_all_checked, count[ALL] - count[NEW], count[ALL], count[MARKED]));
+        if (never > 0) all.add(getString(R.string.cuts_all_never, never));
+        if (how.isEmpty() && fresh > 0) all.add(getString(goesOn ? R.string.cuts_all_unfinished : R.string.cuts_all_about));
+        else if (count[UNCLEAR] > 0) all.add(getString(R.string.cuts_all_help) + (shows == UNCLEAR ? " " + getString(R.string.cuts_all_not_there, getString(R.string.cuts_whole)) : ""));
+        return android.text.TextUtils.join("\n", all);
     }
 
     // ---- What somebody wants
@@ -400,6 +438,32 @@ public final class CutListFragment extends Fragment implements CutSweep.Listener
         if (k.own != null) return getString(R.string.cuts_whole_by_you);
         if (k.askedAt == 0) return getString(c.canBe() ? R.string.cuts_all_is_new : R.string.cuts_all_is_no_clip);
         return getString(k.video == null ? R.string.cuts_all_is_unclear : R.string.cuts_all_is_none);
+    }
+
+    /** One row with everything that's above the list */
+    private static final class Head extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private final View head;
+
+        Head(View head) {
+            this.head = head;
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            RecyclerView.ViewHolder h = new RecyclerView.ViewHolder(head) { };
+            // There's only this one, and it's written to while it's out of sight, too
+            h.setIsRecyclable(false);
+            return h;
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int n) { }
+
+        @Override
+        public int getItemCount() {
+            return 1;
+        }
     }
 
     private final class Rows extends RecyclerView.Adapter<Row> {

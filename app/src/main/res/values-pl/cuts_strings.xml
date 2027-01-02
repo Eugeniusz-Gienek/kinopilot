@@ -74,7 +74,7 @@
     <string name="cuts_all_marked">Zaznaczone %1$d</string>
     <string name="cuts_all_unclear">Niejasne %1$d</string>
     <string name="cuts_all_none">Bez zaznaczeń %1$d</string>
-    <string name="cuts_all_new">Nowe %1$d</string>
+    <string name="cuts_all_new">Niesprawdzone %1$d</string>
     <string name="cuts_all_ask_new">Sprawdź nowe (%1$d)</string>
     <string name="cuts_all_ask_all">Zaktualizuj wszystkie</string>
     <string name="cuts_all_no_kodi">Kodi nie odpowiada. Czy jest włączone i czy telefon jest w tej samej sieci?</string>
@@ -85,7 +85,6 @@
     <string name="cuts_all_no_answer">Sprawdzone %1$d z %2$d, o reszcie nie ma odpowiedzi. To, co wiadomo, zostaje. Czy telefon ma internet? „Kontynuuj” sprawdzi później resztę.</string>
     <string name="cuts_all_help">Gdzie nie wiadomo, który to film, dotknij go i wybierz.</string>
     <string name="cuts_all_about">SponsorBlock można zapytać o wszystkie teledyski naraz. Wtedy wszystko wiadomo, zanim je włączysz, także bez internetu. Przy kilkuset może to potrwać kwadrans, a w tym czasie można robić coś innego.</string>
-    <string name="cuts_all_known">Wszystko, co wiadomo, jest na tym telefonie. Działa też bez internetu.</string>
     <string name="cuts_all_off_title">SponsorBlock jest wyłączony. Włączyć go?</string>
     <string name="cuts_all_again_title">Zapytać o wszystkie jeszcze raz?</string>
     <string name="cuts_all_again_about">Dla zaznaczeń, które od tego czasu dodano lub poprawiono. To, co ustawiono samemu, zostaje. Jeśli SponsorBlock nie odpowie, wszystko zostaje bez zmian.</string>
@@ -122,4 +121,9 @@
     <string name="cuts_kodi_next_time">Kodi pomija to samo. Zmiany zadziałają, gdy następnym razem włączy ten film.</string>
     <string name="cuts_all_ask_these">Zaktualizuj te (%1$d)</string>
     <string name="cuts_all_some">Sprawdzone %1$d z %2$d. To, co wiadomo, zostaje.</string>
+    <string name="cuts_all_look">Szukaj nowych</string>
+    <string name="cuts_all_nothing_new">Nic nowego: wszystko, co Kodi ma w bibliotece, jest sprawdzone.</string>
+    <string name="cuts_all_checked">Sprawdzone: %1$d z %2$d. Jest co pomijać: %3$d.</string>
+    <string name="cuts_all_never">Za krótkie lub za długie na teledysk, więc niesprawdzane: %1$d.</string>
+    <string name="cuts_all_not_there">Jeśli nie ma go na YouTube, dotknij go i wybierz „%1$s”: wtedy zniknie z tej listy.</string>
 </resources>

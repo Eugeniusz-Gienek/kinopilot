@@ -74,7 +74,7 @@
     <string name="cuts_all_marked">Markiert %1$d</string>
     <string name="cuts_all_unclear">Unklar %1$d</string>
     <string name="cuts_all_none">Ohne Marken %1$d</string>
-    <string name="cuts_all_new">Neu %1$d</string>
+    <string name="cuts_all_new">Nicht geprüft %1$d</string>
     <string name="cuts_all_ask_new">Neue prüfen (%1$d)</string>
     <string name="cuts_all_ask_all">Alle aktualisieren</string>
     <string name="cuts_all_no_kodi">Kodi antwortet nicht. Ist es an, und ist das Handy im selben Netz?</string>
@@ -85,7 +85,6 @@
     <string name="cuts_all_no_answer">%1$d von %2$d geprüft, für den Rest kam keine Antwort. Was bekannt ist, bleibt. Ist das Handy online? „Weitermachen“ erledigt später den Rest.</string>
     <string name="cuts_all_help">Wo unklar ist, welches Video es ist, tippe es an und wähle es aus.</string>
     <string name="cuts_all_about">SponsorBlock kann nach allen Musikvideos auf einmal gefragt werden. Dann ist es schon bekannt, bevor du sie abspielst, auch ohne Internet. Bei einigen Hundert kann das eine Viertelstunde dauern, und du kannst inzwischen etwas anderes tun.</string>
-    <string name="cuts_all_known">Alles, was bekannt ist, ist auf diesem Handy. Es gilt auch ohne Internet.</string>
     <string name="cuts_all_off_title">SponsorBlock ist ausgeschaltet. Einschalten?</string>
     <string name="cuts_all_again_title">Noch einmal nach allen fragen?</string>
     <string name="cuts_all_again_about">Für Marken, die seitdem dazugekommen oder verbessert worden sind. Was du selbst eingestellt hast, bleibt. Wenn SponsorBlock nicht antwortet, bleibt alles, wie es ist.</string>
@@ -122,4 +121,9 @@
     <string name="cuts_kodi_next_time">Kodi überspringt das selbst. Was du änderst, gilt, wenn es das Video das nächste Mal startet.</string>
     <string name="cuts_all_ask_these">Diese aktualisieren (%1$d)</string>
     <string name="cuts_all_some">%1$d von %2$d geprüft. Was bekannt ist, bleibt.</string>
+    <string name="cuts_all_look">Nach neuen suchen</string>
+    <string name="cuts_all_nothing_new">Nichts Neues: Alles, was Kodi in der Bibliothek hat, ist geprüft.</string>
+    <string name="cuts_all_checked">Geprüft: %1$d von %2$d. Etwas zu überspringen: %3$d.</string>
+    <string name="cuts_all_never">Zu kurz oder zu lang für ein Musikvideo, deshalb nie geprüft: %1$d.</string>
+    <string name="cuts_all_not_there">Wenn es nicht auf YouTube ist, tippe es an und wähle „%1$s“: Dann ist es aus dieser Liste weg.</string>
 </resources>
